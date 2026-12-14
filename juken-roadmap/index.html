@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>鎌倉国際文理×山手学院 合同分析と学習ロードマップ</title>
+<style>
+:root{--ink:#26304a;--sub:#69728a;--k:#4168a7;--y:#2f7a6b;--acc:#6a4fb0;--bg:#f5f5fb;--line:#e6e6f0}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Yu Gothic",sans-serif;color:var(--ink);line-height:1.7;-webkit-text-size-adjust:100%}
+main{max-width:1050px;margin:auto;padding:20px max(16px,env(safe-area-inset-right)) 70px max(16px,env(safe-area-inset-left))}
+a{color:var(--acc)}
+.back{font-size:14px;text-decoration:none;font-weight:700}
+.hero{padding:26px 0 14px}
+.eyebrow{color:var(--acc);font-size:13px;font-weight:800;letter-spacing:.12em}
+h1{font-size:clamp(23px,4vw,36px);line-height:1.35;margin:8px 0}
+h2{font-size:20px;margin:0 0 12px}
+h3{font-size:16px;margin:16px 0 6px}
+p{margin:8px 0}
+.muted{color:var(--sub);font-size:14px}
+.panel{background:#fff;border-radius:18px;padding:22px;margin:18px 0;box-shadow:0 5px 20px #3a2f6b0b}
+.toc{display:flex;flex-wrap:wrap;gap:8px}
+.toc a{padding:7px 13px;border-radius:999px;background:#eeeaf8;text-decoration:none;font-size:13px;font-weight:700}
+.key{border-left:4px solid var(--acc);background:#f3f0fb;border-radius:8px;padding:12px 14px;font-weight:700}
+.tablewrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 -4px;padding:0 4px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;border-bottom:1px solid var(--line);padding:9px 10px;vertical-align:top}
+th{background:#f6f5fb;color:#545d75;white-space:nowrap}
+td.unit{font-weight:800;white-space:nowrap}
+table.wide{min-width:860px}
+.pri{display:inline-block;min-width:26px;text-align:center;border-radius:8px;padding:1px 7px;font-size:13px;font-weight:900;color:#fff}
+.pA{background:#d0584a}.pB{background:#e0943a}.pC{background:#8f97a8}
+.tag{display:inline-block;border-radius:6px;padding:0 7px;font-size:12px;font-weight:800;margin-right:4px}
+.tk{background:#e7eefa;color:var(--k)}.ty{background:#e2f2ec;color:var(--y)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.card{border-radius:14px;padding:16px}
+.card.k{background:#eef3fb}.card.y{background:#eaf6f1}
+.card b.t{display:block;font-size:16px;margin-bottom:4px}
+.card.k b.t{color:var(--k)}.card.y b.t{color:var(--y)}
+.big{font-size:26px;font-weight:900}
+.ladder{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px}
+.step{border-radius:12px;padding:12px 14px;background:#f6f5fb;font-size:14px}
+.step b{display:block;color:var(--acc)}
+.phase{border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin:14px 0}
+.phase .when{font-size:13px;font-weight:800;color:var(--acc)}
+.phase h3{margin:2px 0 6px;font-size:18px}
+.goal{background:#fff8e8;border-radius:10px;padding:8px 12px;font-size:14px;margin:8px 0}
+ul.tasks{list-style:none;padding:0;margin:8px 0}
+ul.tasks li{margin:6px 0}
+ul.tasks label{display:flex;gap:10px;align-items:flex-start;cursor:pointer;padding:6px 8px;border-radius:10px}
+ul.tasks label:hover{background:#f6f5fb}
+ul.tasks input{width:20px;height:20px;margin-top:3px;flex:none;accent-color:var(--acc)}
+ul.tasks input:checked+span{color:var(--sub);text-decoration:line-through}
+.prog{height:10px;background:#ebe9f3;border-radius:99px;overflow:hidden;margin:6px 0 2px}
+.prog div{height:100%;background:var(--acc);width:0;transition:width .3s}
+.daily{background:#f3f0fb;border-radius:14px;padding:14px 16px}
+.notice{border-left:4px solid #dba456;padding:10px 14px;background:#fff9ee;border-radius:6px;font-size:13px}
+.links{display:flex;flex-wrap:wrap;gap:8px}
+.links a{padding:6px 12px;border-radius:999px;background:#eeeaf8;text-decoration:none;font-size:13px;font-weight:700}
+.footer{font-size:12px;color:var(--sub);margin-top:25px}
+@media(max-width:650px){.two,.ladder{grid-template-columns:1fr}.panel{padding:16px}th,td{padding:8px 7px;font-size:13px}}
+</style></head><body><main>
+
+<a class="back" href="../">← まなびゲーム ひろば</a>
+
+<header class="hero">
+ <div class="eyebrow">2 SCHOOLS · ROADMAP</div>
+ <h1>鎌倉国際文理×山手学院<br>合同分析と学習ロードマップ</h1>
+ <p class="muted">鎌倉国際文理（令和6〜8年度・3年分）と山手学院（2020〜2026年度・7年分）の算数を合わせて分析し、単元を軸に入試までの学習計画を立てました。</p>
+</header>
+
+<section class="panel">
+ <p class="key">2校の頻出単元はほとんど重なっています。「鎌倉国際で満点を取れる基礎」を作ることが、そのまま「山手学院の基礎問題」の得点になります。そのうえで、山手学院だけに出る単元と応用問題を足していきます。</p>
+ <nav class="toc" aria-label="もくじ">
+  <a href="#target">得点の目標</a><a href="#map">2校の単元マップ</a><a href="#ladder">レベルの3段階</a><a href="#roadmap">ロードマップ</a><a href="#daily">毎日の習慣</a><a href="#units">単元別の進め方</a>
+ </nav>
+</section>
+
+<section class="panel" id="target">
+ <h2>1. 得点の目標</h2>
+ <div class="two">
+  <div class="card k"><b class="t">鎌倉国際文理</b>
+   <p>いま：合格ライン60点を少し超える</p>
+   <p>目標：<span class="big">80点</span> 台</p>
+   <p style="font-size:14px">大問1・2の16〜17問（基礎）を<strong>全問正解</strong>にし、大問3・4の(1)を確実に取る。ここが固まると、山手学院の基礎問題の土台になる。</p></div>
+  <div class="card y"><b class="t">山手学院</b>
+   <p>基礎問題をまんべんなく＋応用の3分の1</p>
+   <p>目標：<span class="big">65点</span> 前後</p>
+   <p style="font-size:14px">基礎＝大問1（2問）＋大問2（3問）＋大問3〜7の(1)（5問）の<strong>10問</strong>。応用＝大問3〜7の(2)(3)の10問のうち<strong>3〜4問</strong>。</p></div>
+ </div>
+ <p class="notice">山手学院は配点が公表資料にないため、20問を各5点と仮定した目安です（基礎10問で約50点＋応用3問で約15点）。鎌倉国際文理も配点の記載がないため、点数は目安として見てください。</p>
+</section>
+
+<section class="panel" id="map">
+ <h2>2. 2校の単元マップ</h2>
+ <p class="muted">数字は「何年中何年出たか」。優先度は <span class="pri pA">A</span> 両校で頻出 → <span class="pri pB">B</span> 山手学院で頻出 → <span class="pri pC">C</span> 片方だけ・ときどき。表は横にスクロールできます。</p>
+ <div class="tablewrap"><table class="wide">
+  <thead><tr><th>優先</th><th>単元</th><th>鎌倉国際（3年）</th><th>山手学院（7年）</th><th>山手学院で上がるレベル</th></tr></thead>
+  <tbody>
+   <tr><td><span class="pri pA">A</span></td><td class="unit">計算・逆算</td><td>3/3 大問1・2(2)</td><td>7/7 大問1</td><td>分数・小数の混合、3.14をまとめる工夫、逆算が分数</td></tr>
+   <tr><td><span class="pri pA">A</span></td><td class="unit">食塩水</td><td>3/3 大問2(6)</td><td>6/7 小問〜大問</td><td>3つの混合、混合比から濃度を逆算</td></tr>
+   <tr><td><span class="pri pA">A</span></td><td class="unit">場合の数</td><td>3/3 大問2(7)</td><td>6/7 小問〜大問</td><td>条件つきの並べ方、順位、組分け、さいころ</td></tr>
+   <tr><td><span class="pri pA">A</span></td><td class="unit">平面図形</td><td>3/3 大問2(8)(9)・大問4</td><td>7/7 大問2(3)ほか</td><td>正三角形・正六角形の角度、面積比、中点</td></tr>
+   <tr><td><span class="pri pA">A</span></td><td class="unit">速さとグラフ</td><td>3/3 大問3</td><td>5/7 大問</td><td>ダイヤグラム、通過算、流水算、周回の旅人算</td></tr>
+   <tr><td><span class="pri pB">B</span></td><td class="unit">立体・水量グラフ</td><td>3/3 大問2(10) 体積</td><td>5/7 大問</td><td>段差のある水そう、排水、展開図、投影図</td></tr>
+   <tr><td><span class="pri pB">B</span></td><td class="unit">仕事算</td><td>—</td><td>4/7（直近3年連続）</td><td>全体を最小公倍数で置く、2人ずつの組</td></tr>
+   <tr><td><span class="pri pB">B</span></td><td class="unit">整数の性質</td><td>—（R7 偶数・奇数）</td><td>4/7（2023〜25 連続）</td><td>約数・倍数の個数、最大公約数、余り</td></tr>
+   <tr><td><span class="pri pB">B</span></td><td class="unit">規則性・数列</td><td>R6 大問5で一部</td><td>4/7 大問</td><td>ご石の図形、群数列</td></tr>
+   <tr><td><span class="pri pB">B</span></td><td class="unit">割合・売買</td><td>3/3 大問2(5)</td><td>3/7（売買・相当算）</td><td>原価・定価・値引きの利益、相当算</td></tr>
+   <tr><td><span class="pri pC">C</span></td><td class="unit">平均・比例の式・単位</td><td>3/3 大問2(1)(3)(4)</td><td>平均 1/7</td><td>鎌倉国際で確実に取る単元</td></tr>
+   <tr><td><span class="pri pC">C</span></td><td class="unit">条件整理・思考力</td><td>3/3 大問5</td><td>誘導形式の(3)</td><td>表・図を書いて試す力（両校共通の土台）</td></tr>
+   <tr><td><span class="pri pC">C</span></td><td class="unit">その他の特殊算</td><td>—</td><td>ときどき</td><td>時計算、ニュートン算、植木・過不足、約束記号、集合</td></tr>
+  </tbody>
+ </table></div>
+</section>
+
+<section class="panel" id="ladder">
+ <h2>3. レベルの3段階</h2>
+ <p>どの単元も、次の3段階で進めます。<strong>Step1・2が両校の「基礎」</strong>、Step3が山手学院の「応用」です。</p>
+ <div class="ladder">
+  <div class="step"><b>Step1 鎌倉国際レベル</b>一行題・公式・基本の型。<br>→ 鎌倉国際の大問1・2、山手学院の大問1</div>
+  <div class="step"><b>Step2 山手学院の小問・(1)</b>条件が1つ増えた問題。<br>→ 山手学院の大問2と各大問の(1)</div>
+  <div class="step"><b>Step3 山手学院の(2)(3)</b>誘導を使って考える応用。<br>→ 3分の1取れればよい</div>
+ </div>
+</section>
+
+<section class="panel" id="roadmap">
+ <h2>4. 入試までのロードマップ</h2>
+ <p class="muted">2026年12月15日スタート、2月初めの入試までの約7週間。チェックはこの端末に保存されます。</p>
+ <div class="prog" aria-hidden="true"><div id="progbar"></div></div>
+ <p class="muted" id="progtxt">0 / 0 完了</p>
+
+ <div class="phase">
+  <div class="when">第1期 ｜ 12/15〜12/27（2週間）</div>
+  <h3>A単元の土台固め（Step1→Step2）</h3>
+  <p class="goal">ゴール：A単元5つを鎌倉国際レベルで全問正解。山手学院の大問2レベルに手が届く。</p>
+  <ul class="tasks">
+   <li><label><input type="checkbox" data-id="p1a"><span>鎌倉国際の過去問3年分で落とした問題を単元ごとに書き出す（弱点リスト）</span></label></li>
+   <li><label><input type="checkbox" data-id="p1b"><span>食塩水：鎌倉国際の大問2(6)型 → 山手学院の混合比（てんびん図）まで</span></label></li>
+   <li><label><input type="checkbox" data-id="p1c"><span>場合の数：並べ方・0を含む数・総当たり → 条件つき（隣り合わない、順位）</span></label></li>
+   <li><label><input type="checkbox" data-id="p1d"><span>平面図形：角度（正三角形・正六角形・折り返し）と円の面積の3.14まとめ計算</span></label></li>
+   <li><label><input type="checkbox" data-id="p1e"><span>速さ：グラフの読み取り（区間ごとの速さ、2人の動き）</span></label></li>
+   <li><label><input type="checkbox" data-id="p1f"><span>鎌倉国際の大問1・2を時間を計って解き直し、全問正解を確認</span></label></li>
+  </ul>
+ </div>
+
+ <div class="phase">
+  <div class="when">第2期 ｜ 12/28〜1/10（2週間）</div>
+  <h3>山手学院の頻出単元を足す（B単元のStep1→2）</h3>
+  <p class="goal">ゴール：B単元を山手学院の大問2・(1)レベルで解ける。A単元はStep3に挑戦し始める。</p>
+  <ul class="tasks">
+   <li><label><input type="checkbox" data-id="p2a"><span>仕事算：全体を最小公倍数で置く、2人ずつの組（A＋B、B＋C、C＋A）</span></label></li>
+   <li><label><input type="checkbox" data-id="p2b"><span>整数：約数・倍数の個数（ベン図で重なりを引く）、最大公約数、余り</span></label></li>
+   <li><label><input type="checkbox" data-id="p2c"><span>水量グラフ：段差のある水そう、グラフの折れ目の意味、排水</span></label></li>
+   <li><label><input type="checkbox" data-id="p2d"><span>規則性：ご石の図形（正三角形・正六角形）、群数列</span></label></li>
+   <li><label><input type="checkbox" data-id="p2e"><span>割合・売買：原価・定価・値引きの利益、相当算</span></label></li>
+   <li><label><input type="checkbox" data-id="p2f"><span>A単元のStep3：食塩水（3つの混合）と面積比に挑戦</span></label></li>
+  </ul>
+ </div>
+
+ <div class="phase">
+  <div class="when">第3期 ｜ 1/11〜1/24（2週間）</div>
+  <h3>過去問演習で実戦力（Step3を3分の1）</h3>
+  <p class="goal">ゴール：山手学院の過去問で基礎10問をほぼ全問、応用10問のうち3問以上。</p>
+  <ul class="tasks">
+   <li><label><input type="checkbox" data-id="p3a"><span>山手学院の過去問を50分で解く（新しい年度から：2026→2025→2024→2023）</span></label></li>
+   <li><label><input type="checkbox" data-id="p3b"><span>山手学院の過去問の残り（2022→2021→2020）</span></label></li>
+   <li><label><input type="checkbox" data-id="p3c"><span>解き終わったら「基礎10問」と「応用10問」に分けて採点し、基礎の失点を弱点リストへ</span></label></li>
+   <li><label><input type="checkbox" data-id="p3d"><span>鎌倉国際の過去問3年分を2周目（50分、80点を目標）</span></label></li>
+   <li><label><input type="checkbox" data-id="p3e"><span>(3)は「(1)(2)の答えをどう使うか」を見直す</span></label></li>
+  </ul>
+ </div>
+
+ <div class="phase">
+  <div class="when">第4期 ｜ 1/25〜入試前日</div>
+  <h3>仕上げ（弱点リストをつぶす）</h3>
+  <p class="goal">ゴール：基礎問題で落とさない状態で本番へ。新しい問題は増やしすぎない。</p>
+  <ul class="tasks">
+   <li><label><input type="checkbox" data-id="p4a"><span>弱点リストの問題を解き直し、全部〇にする</span></label></li>
+   <li><label><input type="checkbox" data-id="p4b"><span>C単元の確認：時計算、ニュートン算、植木・過不足、約束記号、集合（ベン図）</span></label></li>
+   <li><label><input type="checkbox" data-id="p4c"><span>鎌倉国際形式の大問1・2を毎日1セット（20分）</span></label></li>
+   <li><label><input type="checkbox" data-id="p4d"><span>本番の時間配分を決める（山手学院：大問1・2を15分以内、各大問(1)を先に全部解く）</span></label></li>
+  </ul>
+ </div>
+</section>
+
+<section class="panel" id="daily">
+ <h2>5. 毎日の習慣（全期間）</h2>
+ <div class="daily">
+  <p><strong>計算・逆算 10分</strong>：鎌倉国際の大問1形式2問＋山手学院の大問1形式2問。3.14のまとめ計算と分数・小数の混合を毎日入れる。</p>
+  <p><strong>見直しのルール</strong>：まちがえた問題は「計算ミス」「考え方」「時間切れ」に分けて弱点リストへ。</p>
+ </div>
+</section>
+
+<section class="panel" id="units">
+ <h2>6. 単元別の進め方</h2>
+ <div class="tablewrap"><table class="wide">
+  <thead><tr><th>単元</th><th>Step1（鎌倉国際）</th><th>Step2（山手学院 小問・(1)）</th><th>Step3（山手学院 (2)(3)）</th><th>時期</th></tr></thead>
+  <tbody>
+   <tr><td class="unit"><span class="pri pA">A</span> 計算・逆算</td><td>整数・分数・小数の四則、□を求める</td><td>分数・小数の混合、3.14・西暦の工夫計算</td><td>—</td><td>毎日</td></tr>
+   <tr><td class="unit"><span class="pri pA">A</span> 食塩水</td><td>水・食塩を加える、2つを混ぜる</td><td>混合比、蒸発、てんびん図</td><td>3つの混合、混合比から濃度</td><td>第1期〜</td></tr>
+   <tr><td class="unit"><span class="pri pA">A</span> 場合の数</td><td>並べ方、0を含む数、総当たり</td><td>隣り合わない、倍数になる数</td><td>順位の条件、組分け、立体の移動</td><td>第1期〜</td></tr>
+   <tr><td class="unit"><span class="pri pA">A</span> 平面図形</td><td>角度、円・おうぎ形の面積</td><td>正多角形の角度、折り返し、中点</td><td>面積比（台形・正三角形）</td><td>第1期〜</td></tr>
+   <tr><td class="unit"><span class="pri pA">A</span> 速さとグラフ</td><td>グラフから速さ、往復</td><td>2人の間の距離、ダイヤグラム</td><td>通過算、流水算、周回の旅人算</td><td>第1期〜</td></tr>
+   <tr><td class="unit"><span class="pri pB">B</span> 立体・水量</td><td>角柱の体積</td><td>水そうとおもり、展開図</td><td>段差・排水のグラフ、投影図</td><td>第2期〜</td></tr>
+   <tr><td class="unit"><span class="pri pB">B</span> 仕事算</td><td>—</td><td>1人ずつ・3人でする仕事</td><td>2人ずつの組、途中で交代、皮むき</td><td>第2期〜</td></tr>
+   <tr><td class="unit"><span class="pri pB">B</span> 整数の性質</td><td>—</td><td>約数・倍数の個数、余り</td><td>最大公約数のしきつめ、約数の個数</td><td>第2期〜</td></tr>
+   <tr><td class="unit"><span class="pri pB">B</span> 規則性</td><td>—</td><td>ご石の図形の個数</td><td>群数列の和、差から何番目</td><td>第2期〜</td></tr>
+   <tr><td class="unit"><span class="pri pB">B</span> 割合・売買</td><td>割引＋消費税</td><td>原価・定価・利益</td><td>値引きした個数、相当算</td><td>第2期〜</td></tr>
+   <tr><td class="unit"><span class="pri pC">C</span> 平均・比例の式</td><td>合計に直す、y＝決まった数×x</td><td>—</td><td>—</td><td>第1期に確認</td></tr>
+   <tr><td class="unit"><span class="pri pC">C</span> その他の特殊算</td><td>—</td><td>時計算、植木・過不足、ニュートン算</td><td>約束記号、集合（ベン図）</td><td>第4期</td></tr>
+  </tbody>
+ </table></div>
+ <h3>Step1の解説ページ（鎌倉国際 分析その2）</h3>
+ <div class="links">
+  <a href="../kamakura-kokusai/part2/units/gyakusan.html">□を求める計算</a><a href="../kamakura-kokusai/part2/units/shokuensui.html">食塩水</a><a href="../kamakura-kokusai/part2/units/baai.html">場合の数</a><a href="../kamakura-kokusai/part2/units/en.html">円・おうぎ形</a><a href="../kamakura-kokusai/part2/units/hayasa.html">速さとグラフ</a><a href="../kamakura-kokusai/part2/units/rittai.html">立体</a><a href="../kamakura-kokusai/part2/units/wariai.html">割合・売買</a><a href="../kamakura-kokusai/part2/units/heikin.html">平均</a><a href="../kamakura-kokusai/part2/units/hirei.html">比例の式</a>
+ </div>
+ <h3>各校の分析ページ</h3>
+ <div class="links"><a href="../kamakura-kokusai/part2/">鎌倉国際文理 分析その2</a><a href="../yamate-gakuin/">山手学院 分析</a></div>
+</section>
+
+<p class="footer">鎌倉国際文理（令和6〜8年度）・山手学院（2020〜2026年度）の提供PDFをもとに独自に分析しています。過去の傾向は次の年の出題を保証するものではありません。</p>
+</main>
+<script>
+(function(){
+ var KEY='juken-roadmap-v1', saved={};
+ try{saved=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){saved={}}
+ var boxes=[].slice.call(document.querySelectorAll('ul.tasks input'));
+ function update(){
+  var done=boxes.filter(function(b){return b.checked}).length;
+  document.getElementById('progbar').style.width=(boxes.length?done/boxes.length*100:0)+'%';
+  document.getElementById('progtxt').textContent=done+' / '+boxes.length+' 完了';
+ }
+ boxes.forEach(function(b){
+  b.checked=!!saved[b.dataset.id];
+  b.addEventListener('change',function(){
+   saved[b.dataset.id]=b.checked;
+   try{localStorage.setItem(KEY,JSON.stringify(saved))}catch(e){}
+   update();
+  });
+ });
+ update();
+})();
+</script>
+</body></html>
