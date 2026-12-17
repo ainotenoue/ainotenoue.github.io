@@ -11,10 +11,33 @@
 @media(min-width:850px) and (max-width:1150px){.part{flex-direction:column;justify-content:center;gap:5px;padding:7px 2px;font-size:13px}.parts-panel{padding:12px}}
 @media(max-width:849px){main{padding:12px;gap:10px}.lab{grid-template-columns:1fr 190px;gap:10px}.parts-panel{grid-column:1/-1;padding:10px}.parts{grid-template-columns:repeat(4,1fr);gap:5px}.part{justify-content:center;flex-direction:column;gap:4px;padding:7px 2px;font-size:12px;min-height:64px}.stage{min-height:450px}.controls{padding:11px;gap:10px}.brand small{display:none}}
 @media(max-width:560px){.lab{grid-template-columns:1fr}.stage{min-height:360px}.controls{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:9px}.controls .control-sep{display:none}.controls .angle-label{grid-column:1/-1}.readout{font-size:35px;grid-column:1/-1}.range,.ticks,.presets{grid-column:1/-1}.reset{margin:0}.hint{grid-column:1/-1}.room{display:none}.stage-top{top:10px;left:10px;right:10px}.viewbar button{padding:7px 9px;font-size:12px}.brand{font-size:26px}.part{min-width:0}}
+
+/* Eight parts remain visible at once, including iPad landscape. */
+:root{--ink:#304358;--muted:#6b8196;--paper:#f4f8fc;--teal:#568caa;--orange:#efb485;--line:#dce7ef}
+.lab{grid-template-columns:minmax(172px,1fr) minmax(0,3.2fr) minmax(200px,1.15fr)}
+.parts-panel{padding:12px}
+.parts{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.part{flex-direction:column;justify-content:center;gap:5px;padding:8px 2px;min-height:78px;font-size:12px;white-space:normal;line-height:1.25;text-align:center;background:#f7fafc}
+.part.active{background:#e5f2fb;border-color:#84b8d6}
+.mini b{background:#f4bd98}
+.mini .step{width:32px;height:34px;clip-path:polygon(0 0,48% 0,48% 50%,100% 50%,100% 100%,0 100%)}
+.mini .pentagon{width:32px;height:34px;clip-path:polygon(45% 0,100% 0,100% 100%,0 100%,0 50%)}
+.mini .diamond{width:32px;height:34px;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)}
+.mini .bent{width:32px;height:34px;clip-path:polygon(12% 0,64% 0,100% 50%,52% 100%,0 100%,48% 50%)}
+.stage{background:radial-gradient(ellipse at 50% 38%,#fff 40%,#eef5fc 100%)}
+.primary{background:#77a9c6;box-shadow:0 3px 0 #5486a4;color:#173950}
+.primary.set{background:#f6c097;box-shadow:0 3px 0 #dda175;color:#67482e}
+.viewbar button.active,.axis button.active{background:#e3f1fc;border-color:#9dc8e0;color:#365e7b}
+.dragGhost{background:#f8d0b4ee;border-color:#d79e79}
+.face-key{position:absolute;top:42px;right:16px;display:flex;gap:9px;flex-wrap:wrap;justify-content:flex-end;z-index:2;pointer-events:none;font-size:11px;font-weight:700;color:var(--muted)}
+.face-key span{display:flex;align-items:center;gap:4px}.face-key i{width:11px;height:11px;border-radius:3px;display:inline-block;border:1px solid #0001}
+@media(max-width:849px){.lab{grid-template-columns:1fr 190px}.parts{grid-template-columns:repeat(4,minmax(0,1fr))}.part{min-height:62px}.parts-panel .hint{display:none}}
+@media(max-width:560px){.lab{grid-template-columns:1fr}.face-key{top:37px;right:10px;gap:6px;font-size:10px}}
+@media(min-width:850px) and (orientation:landscape) and (max-height:650px){.part{min-height:60px;padding:5px 1px;gap:2px}.mini{height:29px}.mini b{max-height:28px}.parts-panel .hint{display:none}}
 </style>
 </head>
 <body><main>
-<header><a href="../">‹ ひろば</a><div class="brand"><i aria-hidden="true"></i>SOLID LAB <small>v0.1</small></div><div class="room">ROTATE｜回転</div></header>
+<header><a href="../">‹ ひろば</a><div class="brand"><i aria-hidden="true"></i>SOLID LAB <small>v0.2</small></div><div class="room">ROTATE｜回転</div></header>
 <div class="lab">
 <aside class="panel parts-panel"><p class="label">パーツを選ぶ</p>
 <div class="parts" role="group" aria-label="パーツ">
@@ -22,9 +45,14 @@
 <button class="part" data-shape="triangle"><span class="mini"><b class="triangle"></b></span>直角三角形</button>
 <button class="part" data-shape="trapezoid"><span class="mini"><b class="trapezoid"></b></span>台形</button>
 <button class="part" data-shape="semicircle"><span class="mini"><b class="semicircle"></b></span>半円</button>
+<button class="part" data-shape="step"><span class="mini"><b class="step"></b></span>L字形</button>
+<button class="part" data-shape="pentagon"><span class="mini"><b class="pentagon"></b></span>五角形</button>
+<button class="part" data-shape="diamond"><span class="mini"><b class="diamond"></b></span>ひし形</button>
+<button class="part" data-shape="bent"><span class="mini"><b class="bent"></b></span>折れ曲がり形</button>
 </div><p class="hint">パーツを作業台へ<br>ドラッグしてもOK</p></aside>
 <section class="stage" id="stage" aria-label="立体の作業台">
 <div class="stage-top"><span class="state" id="state">セットしよう</span><span class="axis-key">回転軸</span></div>
+<div class="face-key" aria-label="面の色"><span><i style="background:#a4d9ed"></i>側面</span><span><i style="background:#ffdf89"></i>水平な面</span><span><i style="background:#c7a3e4"></i>内側</span></div>
 <canvas id="canvas" aria-label="回転体。ドラッグで見る角度を変更"></canvas>
 <div class="viewbar" aria-label="見る角度"><button data-view="free" class="active">斜め</button><button data-view="front">正面</button><button data-view="top">真上</button><button data-view="side">真横</button></div>
 </section>
@@ -49,41 +77,95 @@ function profile(){
  const rows=[];if(shape==='semicircle'){for(let i=0;i<=48;i++){let y=-1.4+2.8*i/48;rows.push([y,0,Math.sqrt(Math.max(0,1.96-y*y))]);}}
  else if(shape==='rectangle')rows.push([-1.35,0,1.6],[1.35,0,1.6]);
  else if(shape==='triangle')rows.push([-1.35,0,1.75],[1.35,0,0]);
- else rows.push([-1.35,0,1.75],[1.35,0,.73]);
+ else if(shape==='trapezoid')rows.push([-1.35,0,1.75],[1.35,0,.73]);
+ else if(shape==='step')rows.push([-1.35,0,1.75],[0,0,1.75],[0,0,.85],[1.35,0,.85]);
+ else if(shape==='pentagon')rows.push([-1.35,0,1.75],[0,0,1.75],[1.35,.78,1.75]);
+ else if(shape==='diamond')rows.push([-1.35,.95,.95],[0,0,1.9],[1.35,.95,.95]);
+ else if(shape==='bent')rows.push([-1.35,0,.92],[0,.86,1.78],[1.35,.22,1.14]);
  const max=Math.max(...rows.map(r=>r[2]));
  return rows.map(([y,l,r])=>axis==='right'?[y,max-r,max-l]:axis==='outside'?[y,l+.65,r+.65]:[y,l,r]);
 }
 function project([x,y,z]){const a=x*Math.cos(yaw)-z*Math.sin(yaw),d=x*Math.sin(yaw)+z*Math.cos(yaw);return [W*.5+S*a,H*.51-S*(y*Math.cos(pitch)-d*Math.sin(pitch)),y*Math.sin(pitch)+d*Math.cos(pitch)];}
 function pt(r,y,a){return [r*Math.cos(a),y,r*Math.sin(a)];}
 function line(a,b,color,width=1,dash=[]){let p=project(a),q=project(b);ctx.beginPath();ctx.setLineDash(dash);ctx.moveTo(p[0],p[1]);ctx.lineTo(q[0],q[1]);ctx.strokeStyle=color;ctx.lineWidth=width;ctx.stroke();ctx.setLineDash([])}
+// An offscreen WebGL pass resolves the depth of outer walls, cavities and
+// horizontal ledges. The original canvas renderer is retained as a fallback.
+let glCanvas=null,gl=null,glProgram=null,glBuffer=null,glPos=-1,glColor=-1;
+try{
+ glCanvas=document.createElement('canvas');
+ gl=glCanvas.getContext('webgl',{alpha:true,antialias:true,premultipliedAlpha:false});
+ if(gl){
+  const compile=(type,src)=>{const sh=gl.createShader(type);gl.shaderSource(sh,src);gl.compileShader(sh);if(!gl.getShaderParameter(sh,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(sh));return sh;};
+  glProgram=gl.createProgram();
+  gl.attachShader(glProgram,compile(gl.VERTEX_SHADER,'attribute vec3 aPos;attribute vec3 aColor;varying vec3 vColor;void main(){gl_Position=vec4(aPos,1.0);vColor=aColor;}'));
+  gl.attachShader(glProgram,compile(gl.FRAGMENT_SHADER,'precision mediump float;varying vec3 vColor;void main(){gl_FragColor=vec4(vColor,1.0);}'));
+  gl.linkProgram(glProgram);if(!gl.getProgramParameter(glProgram,gl.LINK_STATUS))throw Error('link');
+  glPos=gl.getAttribLocation(glProgram,'aPos');glColor=gl.getAttribLocation(glProgram,'aColor');glBuffer=gl.createBuffer();
+ }
+}catch(e){gl=null;}
+const mix=(a,b,t)=>a.map((v,i)=>Math.round(v+(b[i]-v)*t));
+const rgb=c=>'rgb('+c.join(',')+')';
+const palette={outerDark:[124,184,216],outerLight:[197,234,247],innerDark:[154,120,190],innerLight:[220,194,241],top:[255,221,139],bottom:[244,194,120],start:[254,217,189],part:[244,176,131]};
+function renderFaces(faces){
+ if(gl&&!gl.isContextLost()){
+  try{
+   if(glCanvas.width!==canvas.width||glCanvas.height!==canvas.height){glCanvas.width=canvas.width;glCanvas.height=canvas.height;}
+   const vertices=[];
+   const push=(p,color)=>vertices.push(p[0]/W*2-1,1-p[1]/H*2,-p[2]/10,...color.map(v=>v/255));
+   for(const f of faces)for(let i=1;i<f.p.length-1;i++){push(f.p[0],f.color);push(f.p[i],f.color);push(f.p[i+1],f.color);}
+   gl.viewport(0,0,glCanvas.width,glCanvas.height);gl.clearColor(0,0,0,0);gl.clearDepth(1);gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+   gl.useProgram(glProgram);gl.bindBuffer(gl.ARRAY_BUFFER,glBuffer);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(vertices),gl.DYNAMIC_DRAW);
+   gl.enableVertexAttribArray(glPos);gl.vertexAttribPointer(glPos,3,gl.FLOAT,false,24,0);
+   gl.enableVertexAttribArray(glColor);gl.vertexAttribPointer(glColor,3,gl.FLOAT,false,24,12);
+   gl.drawArrays(gl.TRIANGLES,0,vertices.length/6);ctx.drawImage(glCanvas,0,0,W,H);return;
+  }catch(e){gl=null;}
+ }
+ faces.sort((a,b)=>a.z-b.z);for(const f of faces){ctx.beginPath();f.p.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.closePath();ctx.fillStyle=rgb(f.color);ctx.fill();ctx.strokeStyle=rgb(f.color);ctx.lineWidth=.65;ctx.stroke();}
+}
 function draw(){
  if(!W||!H)return;ctx.clearRect(0,0,W,H);
  const ground=-1.48;
- for(let i=-3;i<=3;i++){line([i,ground,-3],[i,ground,3],'#dce9e6');line([-3,ground,i],[3,ground,i],'#dce9e6')}
+ for(let i=-3;i<=3;i++){line([i,ground,-3],[i,ground,3],'#dce8f0');line([-3,ground,i],[3,ground,i],'#dce8f0')}
  const rows=profile(),faces=[];
- const max=Math.max(...rows.map(r=>r[2]));if(Math.abs(pitch)<1.55){for(let i=0;i<64;i++){line(pt(max,-1.54,i*T/64),pt(max,-1.54,(i+1)*T/64),'#aec9c3',.8)}}
- const add=(verts,color,stroke=color)=>{let p=verts.map(project);faces.push({p,z:p.reduce((s,v)=>s+v[2],0)/p.length,color,stroke});};
- const tint=(a,inner=false)=>{let k=.5+.5*Math.cos(a-yaw-.45);return 'hsl(181 37% '+(inner?35+18*k:43+22*k)+'%)'};
- const flat=(a,offset,color)=>{let polygon=rows.map(([y,l,r])=>pt(r+offset,y,a)).concat(rows.slice().reverse().map(([y,l])=>pt(l+offset,y,a)));add(polygon,color,'#b16a35')};
- const theta=angle*PI/180,sign=axis==='right'?-1:1, start=axis==='right'?PI:0;
- if(!installed||angle===0){flat(start,installed?0:.26,'#edac71');}
+ const max=Math.max(...rows.map(r=>r[2]));if(Math.abs(pitch)<1.55){for(let i=0;i<64;i++)line(pt(max,-1.54,i*T/64),pt(max,-1.54,(i+1)*T/64),'#abccd9',.8);}
+ const add=(verts,color)=>{let p=verts.map(project);faces.push({p,z:p.reduce((s,v)=>s+v[2],0)/p.length,color});};
+ const tint=(a,inner=false)=>{let k=.5+.5*Math.cos(a-yaw-.45);return inner?mix(palette.innerDark,palette.innerLight,1-k):mix(palette.outerDark,palette.outerLight,k);};
+ // The cross-section is divided into trapezoids, not a triangle fan:
+ // concave outlines such as the L and bent piece remain exact.
+ const flat=(a,offset,color)=>{for(let j=0;j<rows.length-1;j++){let [y,l,r]=rows[j],[Y,L,R]=rows[j+1];if(Y-y>1e-8)add([pt(l+offset,y,a),pt(r+offset,y,a),pt(R+offset,Y,a),pt(L+offset,Y,a)],color);}};
+ const ring=(l,r,y,a,b,color)=>{if(r-l>1e-7)add([pt(l,y,a),pt(r,y,a),pt(r,y,b),pt(l,y,b)],color);};
+ const theta=angle*PI/180,sign=axis==='right'?-1:1,start=axis==='right'?PI:0;
+ if(!installed||angle===0)flat(start,installed?0:.26,palette.part);
  else{
- const N=Math.max(1,Math.ceil(angle/5));
+ const N=Math.max(1,Math.ceil(angle/4));
  for(let i=0;i<N;i++){
  let a=start+sign*theta*i/N,b=start+sign*theta*(i+1)/N,m=(a+b)/2;
- for(let j=0;j<rows.length-1;j++){let [y,l,r]=rows[j],[Y,L,R]=rows[j+1];
+ for(let j=0;j<rows.length-1;j++){
+ let [y,l,r]=rows[j],[Y,L,R]=rows[j+1];
+ if(Y-y<1e-8){
+  // A radial discontinuity exposes only the non-overlapping part of
+  // the two cross sections, not a full disk through the solid.
+  ring(l,Math.min(r,L),y,a,b,palette.top);
+  ring(Math.max(l,R),r,y,a,b,palette.top);
+  ring(L,Math.min(R,l),y,a,b,palette.bottom);
+  ring(Math.max(L,r),R,y,a,b,palette.bottom);
+  continue;
+ }
  add([pt(r,y,a),pt(r,y,b),pt(R,Y,b),pt(R,Y,a)],tint(m));
  if(l>1e-7||L>1e-7)add([pt(l,y,a),pt(L,Y,a),pt(L,Y,b),pt(l,y,b)],tint(m,true));
  }
- for(let j of [0,rows.length-1]){let [y,l,r]=rows[j];if(r-l>1e-7)add([pt(l,y,a),pt(r,y,a),pt(r,y,b),pt(l,y,b)],j?'#8ac9c4':'#4e9694');}
+ for(let j of [0,rows.length-1]){let [y,l,r]=rows[j];ring(l,r,y,a,b,j?palette.top:palette.bottom);}
  }
- if(angle<360){flat(start,0,'#a6d4ce');flat(start+sign*theta,0,'#edac71');}
+ if(angle<360){flat(start,0,palette.start);flat(start+sign*theta,0,palette.part);}
  }
- faces.sort((a,b)=>a.z-b.z);for(let f of faces){ctx.beginPath();f.p.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.closePath();ctx.fillStyle=f.color;ctx.fill();ctx.strokeStyle=f.stroke;ctx.lineWidth=.7;ctx.stroke();}
- // Axis is an intentional diagram overlay, so it stays visible inside the solid.
- line([0,-1.58,0],[0,1.92,0],'#396d70',2,[7,5]);
- 
-
+ renderFaces(faces);
+ // Outline only the unrotated piece to make the planar silhouette crisp.
+ if(!installed||angle===0){let offset=installed?0:.26;
+ let outline=rows.map(([y,l,r])=>pt(r+offset,y,start)).concat(rows.slice().reverse().map(([y,l])=>pt(l+offset,y,start)));
+ for(let i=0;i<outline.length;i++)line(outline[i],outline[(i+1)%outline.length],'#bd805b',1.5);
+ }
+ // Axis remains visible as a diagram overlay.
+ line([0,-1.58,0],[0,1.92,0],'#638ca0',2,[7,5]);
 }
 function resize(){let r=canvas.getBoundingClientRect(),d=Math.min(window.devicePixelRatio||1,2);W=r.width;H=r.height;canvas.width=Math.round(W*d);canvas.height=Math.round(H*d);ctx.setTransform(d,0,0,d,0,0);S=Math.min(W/6.1,H/5.35);draw();}
 new ResizeObserver(resize).observe(stage);
