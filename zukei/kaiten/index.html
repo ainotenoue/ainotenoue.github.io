@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>回転の部屋</title>
+<meta name="claude:search" content="中学受験算数の立体図形「回転体」を体感する学習ゲーム。方眼の図形を軸のまわりに回して立体を作り、予想してから回して確かめる。作業台ではパーツと軸の位置を選び、見る方向や角度を切り替えられる。発見カードを10こ集める。iPad向けの3D教材。">
+<style>
+:root{--o:#ff7a2f;--t:#1fb5a8;--ink:#2b2b3a;--mut:#8a8a99;--bg:#fffaf3;--line:#efe3d3;color-scheme:light}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1.55 -apple-system,"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;-webkit-user-select:none;user-select:none;overflow:hidden;touch-action:manipulation}
+button{font:inherit;font-size:16px;font-weight:700;border-radius:14px;padding:10px 14px;min-height:44px;cursor:pointer;background:#fff;color:var(--ink);border:2px solid var(--line);box-shadow:0 2px 0 #e5d9c9}
+button:disabled{opacity:.3}
+button.main{background:var(--o);color:#fff;border-color:var(--o);box-shadow:0 3px 0 #d65f1c}
+button.sel{background:#e4f6f3;border-color:var(--t);color:#147d74}
+.hide{display:none!important}
+.mut{color:var(--mut);font-size:14px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{height:58px;display:flex;align-items:center;gap:8px;padding:0 12px;background:#fff;border-bottom:2px solid var(--line)}
+header a{color:var(--t);font-weight:800;text-decoration:none;font-size:15px;white-space:nowrap;padding:10px 4px}
+.ttl{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ttl b{font-size:22px}.ttl span{margin-left:10px;color:var(--mut);font-size:14px}
+#btnBook b{color:var(--o);font-size:18px}
+</style>
+<header>
+  <a href="../">‹ 図形の部屋</a>
+  <div class="ttl"><b>回転の部屋</b><span>予想して、まわして、たしかめよう</span></div>
+  <button id="btnIntro">はじめに</button>
+  <button id="btnBook">発見 <b id="cnt">0</b>/10</button>
+</header>
+
+<style>
+main{display:grid;grid-template-columns:minmax(300px,40%) minmax(0,1fr);height:calc(100% - 58px)}
+#left{padding:10px 12px;display:flex;flex-direction:column;gap:10px;overflow-y:auto;border-right:2px solid var(--line)}
+#chips{display:flex;flex-wrap:wrap;gap:5px}
+.chip{padding:6px 10px;font-size:13px;min-height:38px;border-radius:12px}
+.chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.chip.done::after{content:" ★";color:var(--o)}
+.chip.on.done::after{color:#ffd166}
+.chip.bench{border-color:var(--t);color:#147d74}
+.chip.bench.on{background:var(--t);color:#fff}
+.lab2{font-size:13px;font-weight:800;color:var(--mut);margin:0 0 4px}
+#tray{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+#tray button{display:flex;align-items:center;gap:6px;padding:6px 8px;font-size:13px;min-height:46px;touch-action:none;text-align:left;line-height:1.25}
+#tray svg{width:28px;height:28px;flex:none}
+#axisRow{display:flex;gap:5px;flex-wrap:wrap}
+#axisRow button{flex:1;font-size:13px;padding:6px 4px;min-width:58px}
+#gridWrap{position:relative;width:min(100%,52vh);aspect-ratio:1/1;background:#fff;border-radius:16px;border:2px solid var(--line);align-self:center;flex:none}
+#gridWrap.drop{outline:3px dashed var(--t);outline-offset:-6px}
+#grid{width:100%;height:100%;display:block;touch-action:none}
+#gridHint{position:absolute;left:12px;right:12px;top:6px;font-size:14px;font-weight:700;color:var(--o);pointer-events:none}
+#drawTools{display:flex;gap:6px;flex-wrap:wrap}
+#drawTools button{flex:1;font-size:14px;padding:8px}
+#nums{position:absolute;left:10px;bottom:10px;max-width:min(560px,calc(100% - 20px));background:rgba(255,255,255,.93);border-radius:14px;border:2px solid var(--line);padding:6px 12px;font-size:14px;line-height:1.7;pointer-events:none}
+body.bench #gridWrap{width:min(100%,40vh)}
+#nums b.o{color:var(--o);font-size:18px}
+.dot{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+.ghost{position:fixed;z-index:20;pointer-events:none;transform:translate(-50%,-50%);background:#fff;border:2px solid var(--o);border-radius:12px;padding:6px;box-shadow:0 8px 20px rgba(0,0,0,.18)}
+.ghost svg{width:54px;height:54px;display:block}
+</style>
+<main>
+  <section id="left">
+    <div id="chips"></div>
+    <div id="benchBox" class="hide">
+      <p class="lab2">パーツを方眼へドラッグ（タップでもOK）</p>
+      <div id="tray"></div>
+      <p class="lab2" style="margin-top:10px">軸の位置</p>
+      <div id="axisRow"></div>
+    </div>
+    <div id="gridWrap"><canvas id="grid"></canvas><div id="gridHint"></div></div>
+    <div id="drawTools" class="hide"><button id="undo">1つもどす</button><button id="clear">ぜんぶ消す</button><button id="closeShape">とじる</button></div>
+  </section>
+
+<style>
+#right{position:relative;display:flex;flex-direction:column;min-height:0}
+#three{flex:1;position:relative;touch-action:none;min-height:0;background:radial-gradient(ellipse at 50% 40%,#ffffff 0%,#f3ede3 100%)}
+#three canvas{display:block}
+#legend{position:absolute;top:8px;left:10px;font-size:12px;color:var(--ink);background:rgba(255,255,255,.85);border-radius:10px;padding:4px 8px;pointer-events:none;line-height:1.7}
+#views{position:absolute;top:8px;right:8px;display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end;max-width:60%}
+#views button{font-size:13px;padding:6px 10px;min-height:40px}
+#bar{display:flex;align-items:center;gap:7px;padding:8px 10px;background:#fff;border-top:2px solid var(--line);flex-wrap:wrap}
+#angTxt{min-width:58px;font-size:24px;font-weight:800;color:var(--o);text-align:right}
+#slider{flex:1;min-width:150px;height:44px;accent-color:var(--o)}
+.pre{font-size:14px;padding:8px 10px}
+.pulse{animation:pl 1s ease-in-out infinite}
+@keyframes pl{50%{transform:scale(1.08)}}
+#predict{position:absolute;z-index:3;left:12px;right:12px;bottom:12px;background:#fff;border-radius:18px;padding:14px;box-shadow:0 8px 28px rgba(60,40,20,.16);border:3px solid var(--o)}
+.lab{font-size:13px;color:var(--o);font-weight:800}
+#pq{font-size:19px;font-weight:800;margin-bottom:10px;line-height:1.45}
+#pch{display:flex;gap:8px;flex-wrap:wrap}
+#pch button{flex:1;min-width:130px;font-size:17px;padding:14px 10px}
+#toast{position:absolute;left:50%;top:58px;z-index:4;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:30px;font-weight:700;font-size:15px;pointer-events:none;transition:opacity .4s;opacity:0;white-space:nowrap}
+@media (orientation:portrait){
+  main{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr)}
+  #left{border-right:none;border-bottom:2px solid var(--line);max-height:52vh}
+  #gridWrap{width:min(100%,34vh)}
+}
+</style>
+  <section id="right">
+    <div id="three">
+      <div id="legend"><span class="dot" style="background:#ffd45e"></span>平らな面　<span class="dot" style="background:#6cc3e0"></span>外側の曲面　<span class="dot" style="background:#b98de0"></span>内側の曲面</div>
+      <div id="views"><button data-v="naname" class="sel">斜め</button><button data-v="shomen">正面</button><button data-v="ue">真上</button><button data-v="yoko">真横</button></div>
+      <div id="toast"></div>
+      <div id="nums"></div>
+      <div id="predict" class="hide"><div id="pq"></div><div id="pch"></div></div>
+    </div>
+    <div id="bar">
+      <span id="angTxt">0°</span>
+      <input type="range" id="slider" min="0" max="360" step="1" value="0" aria-label="まわす角度">
+      <button class="pre" data-a="0">0°</button><button class="pre" data-a="90">90°</button><button class="pre" data-a="180">180°</button><button class="pre" data-a="360">360°</button>
+      <button id="play" class="main">▶ まわす</button>
+      <button id="cut">半分に切る</button>
+    </div>
+  </section>
+</main>
+
+<style>
+#modal{position:fixed;inset:0;background:rgba(40,30,20,.38);display:flex;align-items:center;justify-content:center;z-index:10;padding:16px}
+.card{background:#fff;border-radius:22px;padding:22px;width:min(560px,100%);max-height:88vh;overflow:auto;text-align:center;box-shadow:0 12px 40px rgba(0,0,0,.2)}
+.big{font-size:36px;font-weight:900;margin:2px 0 6px}
+.big.ok{color:var(--o)}.big.ng{color:var(--t)}
+.find{background:#fff5ea;border-radius:14px;padding:12px 14px;text-align:left;margin:12px 0;line-height:1.75}
+.calc{font-size:18px;margin:8px 0 16px}
+.row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.medal{background:var(--o);color:#fff;border-radius:14px;padding:12px;font-size:20px;font-weight:900;margin-bottom:14px}
+.book{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:12px 0;text-align:left}
+.bk{border-radius:12px;border:2px solid var(--line);padding:10px;font-size:13px;line-height:1.5;min-height:90px}
+.bk.got{background:#fff5ea;border-color:#ffd3b4}
+.bk b{display:block;font-size:14px;margin-bottom:2px}
+.bk.no{display:flex;align-items:center;justify-content:center;color:#ccc;font-size:28px;font-weight:900}
+.intro{text-align:left;line-height:1.85;font-size:16px}
+.intro p{margin:6px 0}
+.red{color:#e8364f;font-weight:800}
+</style>
+<div id="modal" class="hide"><div class="card" id="mcard"></div></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const PI=Math.PI, N=8;
+document.addEventListener('gesturestart',e=>e.preventDefault());
+
+/* ---------- パーツ ---------- */
+const semi=[];for(let i=0;i<=24;i++){const t=i/24*PI;semi.push([+(3*Math.sin(t)).toFixed(4),+(3-3*Math.cos(t)).toFixed(4)]);}
+const PARTS=[
+ {id:'rect',name:'長方形',pts:[[0,0],[3,0],[3,4],[0,4]],half:[[0,0],[1.5,0],[1.5,4],[0,4]]},
+ {id:'tri',name:'直角三角形',pts:[[0,0],[3,0],[0,4]]},
+ {id:'trap',name:'台形',pts:[[0,0],[5,0],[2,3],[0,3]]},
+ {id:'semi',name:'半円',pts:semi},
+ {id:'L',name:'L字形',pts:[[0,0],[4,0],[4,2],[2,2],[2,5],[0,5]]},
+ {id:'pent',name:'五角形',pts:[[0,0],[4,0],[4,4],[2,4],[0,2]]},
+ {id:'dia',name:'ひし形',pts:[[2,0],[4,3],[2,6],[0,3]],half:[[0,0],[2,3],[0,6]]},
+ {id:'bent',name:'折れ曲がり形',pts:[[0,0],[3,0],[4,2],[3,4],[0,4],[1,2]]},
+ {id:'draw',name:'じぶんで描く'}
+];
+const AXES=[{id:'left',name:'左の辺'},{id:'right',name:'右の辺'},{id:'out',name:'はなす'},{id:'center',name:'まん中'},{id:'bottom',name:'下の辺（横）'}];
+const P=id=>PARTS.find(p=>p.id===id);
+
+/* ---------- 発見ミッション ---------- */
+const M=[
+ {id:1,name:'長方形',part:'rect',axis:'left',q:'この長方形を、軸のまわりに1回転させると？',ch:['円柱','円錐','球'],ans:0,target:360,
+  find:'長方形をまわすと<b>円柱</b>。軸にくっついた辺が「高さ」、軸からいちばん遠い辺までが「半径」になる。',calc:'3×3×4 = <b>36×3.14</b>'},
+ {id:2,name:'直角三角形',part:'tri',axis:'left',q:'この直角三角形を1回転させると？',ch:['円柱','円錐','円錐台'],ans:1,target:360,
+  find:'直角三角形をまわすと<b>円錐</b>。同じ半径・高さの円柱（36×3.14）の<b>3分の1</b>。',calc:'3×3×4÷3 = <b>12×3.14</b>'},
+ {id:3,name:'向きをかえた三角形',pts:[[0,0],[4,0],[0,3]],axis:'left',q:'さっきと同じ三角形。軸につける辺をかえると、体積は？',ch:['さっきより大きい','同じ','さっきより小さい'],ans:0,target:360,
+  find:'同じ三角形でも、<b>どの辺を軸にするか</b>で立体がかわる。半径が大きくなるほうが体積は大きい。',calc:'4×4×3÷3 = <b>16×3.14</b>（さっきは12×3.14）'},
+ {id:4,name:'台形',pts:[[0,0],[6,0],[3,3],[0,3]],axis:'left',q:'この台形を1回転させると？',ch:['円錐','円錐台（円錐の先を切った形）','円柱'],ans:1,target:360,
+  find:'台形をまわすと<b>円錐台</b>。ななめの辺をのばすと、<b>大きい円錐 引く 小さい円錐</b>と見られる。',calc:'6×6×6÷3 − 3×3×3÷3 = 72 − 9 = <b>63×3.14</b>'},
+ {id:5,name:'はなれた長方形',pts:[[0,0],[2,0],[2,3],[0,3]],axis:'out',q:'軸からはなれた長方形を1回転させると？',ch:['円柱','穴のあいた円柱','円錐'],ans:1,target:360,
+  find:'軸からはなすと、<b>まん中に穴</b>があく。<b>大きい円柱 引く 小さい円柱</b>。むらさきの面が穴の内側。',calc:'4×4×3 − 2×2×3 = 48 − 12 = <b>36×3.14</b>'},
+ {id:6,name:'L字',part:'L',axis:'left',q:'このL字の図形を1回転させると？',ch:['円柱が2だん','円錐台','穴のあいた円柱'],ans:0,target:360,
+  find:'でこぼこの図形は、<b>円柱を2つ足した形</b>になる。',calc:'4×4×2 + 2×2×3 = 32 + 12 = <b>44×3.14</b>'},
+ {id:7,name:'切り口',part:'tri',axis:'left',q:'この円錐を、軸を通るように半分に切ると、切り口は？<br><span class="mut">「半分に切る」ボタンでたしかめよう</span>',ch:['元の三角形を2つならべた形','元の三角形1つ','円'],ans:0,target:180,cut:true,
+  find:'軸を通る切り口は、<b>元の図形を軸で折り返して2つならべた形</b>（軸で線対称）。',calc:'切り口は 底辺6cm・高さ4cm の二等辺三角形'},
+ {id:8,name:'半円',part:'semi',axis:'left',q:'半円を、直径を軸にして1回転させると？',ch:['円柱','円錐','球'],ans:2,target:360,exactV:36,exactS:36,
+  find:'半円をまわすと<b>球</b>。体積は 半径×半径×半径×4÷3×3.14。',calc:'3×3×3×4÷3 = <b>36×3.14</b>'},
+ {id:9,name:'ひし形',part:'dia',axis:'center',q:'ひし形を、たての対角線を軸にして1回転させると？',ch:['円錐が2つ（そろばん玉）','円柱','球'],ans:0,target:360,
+  find:'ひし形を対角線のまわりにまわすと、<b>円錐が2つくっついた形</b>。軸の左右は重なるので、<b>半分だけ</b>考えればいい。',calc:'2×2×3÷3 × 2 = <b>8×3.14</b>'},
+];
+const BENCH={id:10,name:'作業台',find:'パーツと軸を自由に組み合わせた。<b>同じ図形でも、軸がかわれば立体がかわる</b>。'};
+
+/* ---------- 保存 ---------- */
+const ld=(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}};
+const sv=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+let found=ld('kaiten_found',{});
+
+/* ---------- 状態 ---------- */
+let mode='mission',cur=M[0],predicted=null,angle=0,resultShown=false;
+let bPart=null,bAxis='left',freePts=[],freeClosed=false;
+const EMPTY=()=>({grid:[],ax:{t:'v',x:0},loc:[],horiz:false,flip:false,half:false,closed:false});
+let G=EMPTY();
+
+/* ---------- 計算 ---------- */
+function area2(p){let s=0;for(let i=0;i<p.length;i++){const a=p[i],b=p[(i+1)%p.length];s+=a[0]*b[1]-b[0]*a[1];}return s;}
+function volPi(p){let s=0;for(let i=0;i<p.length;i++){const a=p[i],b=p[(i+1)%p.length];s+=(a[0]+b[0])*(a[0]*b[1]-b[0]*a[1]);}return Math.abs(s)/3;} // 体積÷π
+function kind(p,i,ori){const a=p[i],b=p[(i+1)%p.length];if(a[0]===0&&b[0]===0)return null;const dh=b[1]-a[1];if(Math.abs(dh)<1e-9)return'flat';const nr=ori>0?dh:-dh;return nr<0?'in':'out';}
+function surfPi(p){const ori=area2(p);const r={flat:0,out:0,in:0,nice:true};for(let i=0;i<p.length;i++){const k=kind(p,i,ori);if(!k)continue;const a=p[i],b=p[(i+1)%p.length];const L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(Math.abs(L-Math.round(L))>1e-6)r.nice=false;r[k]+=(a[0]+b[0])*L;}return r;}
+const fmt=x=>String(Math.round(x*100)/100);
+function piS(v){if(Math.abs(v-Math.round(v))<1e-6)return String(Math.round(v));const t=v*3;if(Math.abs(t-Math.round(t))<1e-6)return Math.round(t)+'/3';return fmt(v);}
+
+/* 図形と軸から、方眼の絵と3D用の座標（r＝軸からの距離, h＝軸方向）をつくる */
+function setup(pts,axis,half){
+  const w=Math.max(...pts.map(v=>v[0]));
+  let grid=pts,ax={t:'v',x:0},loc=pts,horiz=false,flip=false,isHalf=false;
+  if(axis==='right'){ax={t:'v',x:w};loc=pts.map(([x,y])=>[w-x,y]);flip=true;}
+  else if(axis==='out'){grid=pts.map(([x,y])=>[x+2,y]);loc=grid;}
+  else if(axis==='center'&&half){ax={t:'v',x:w/2};loc=half;isHalf=true;}
+  else if(axis==='bottom'){ax={t:'h',y:0};loc=pts.map(([x,y])=>[y,-x]);horiz=true;}
+  G={grid,ax,loc,horiz,flip,half:isHalf,closed:true};
+}
+
+/* ---------- 3D ---------- */
+const host=$('three');
+const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
+renderer.setPixelRatio(Math.min(2,window.devicePixelRatio||1));
+host.insertBefore(renderer.domElement,host.firstChild);
+const scene=new THREE.Scene();
+const camera=new THREE.PerspectiveCamera(38,1,0.1,300);
+scene.add(new THREE.HemisphereLight(0xffffff,0xc9c2b8,0.85));
+const dl=new THREE.DirectionalLight(0xffffff,0.6);dl.position.set(6,12,9);scene.add(dl);
+const gh=new THREE.GridHelper(20,20,0xd9cfc2,0xebe3d8);scene.add(gh);
+const rig=new THREE.Group();scene.add(rig);
+const solid=new THREE.Group();rig.add(solid);
+const axisMat=new THREE.LineDashedMaterial({color:0xe8364f,dashSize:.3,gapSize:.18});
+let axisLine=null;
+const mk=c=>new THREE.MeshStandardMaterial({color:c,transparent:true,opacity:.55,side:THREE.DoubleSide,depthWrite:false,roughness:.55});
+const MAT={flat:mk(0xffd45e),out:mk(0x6cc3e0),in:mk(0xb98de0)};
+const flagMat=new THREE.MeshStandardMaterial({color:0xff7a2f,side:THREE.DoubleSide,roughness:.5});
+const flag0Mat=new THREE.MeshStandardMaterial({color:0xff7a2f,side:THREE.DoubleSide,transparent:true,opacity:.4,depthWrite:false});
+const arcMat=new THREE.LineBasicMaterial({color:0xd65f1c});
+const edgeMat=new THREE.LineBasicMaterial({color:0xb8480f});
+let flagGeo=null;
+
+function clearGroup(){while(solid.children.length){const o=solid.children.pop();if(o.geometry&&o.geometry!==flagGeo)o.geometry.dispose();}}
+function outline(p,rot){const l=new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(p.map(v=>new THREE.Vector3(v[0],v[1],0))),edgeMat);l.rotation.y=rot;return l;}
+function buildSolid(){
+  clearGroup();
+  const p=G.loc;if(!p.length)return;
+  const a=angle*PI/180;
+  if(G.closed&&p.length>=3){
+    if(a>0.001){
+      const segs=Math.max(2,Math.ceil(72*a/(2*PI))),ori=area2(p);
+      for(let i=0;i<p.length;i++){
+        const k=kind(p,i,ori);if(!k)continue;const u=p[i],v=p[(i+1)%p.length];
+        const g=new THREE.LatheGeometry([new THREE.Vector2(u[0],u[1]),new THREE.Vector2(v[0],v[1])],segs,0,a);
+        const m=new THREE.Mesh(g,MAT[k]);m.rotation.y=PI/2;solid.add(m);
+      }
+    }
+    solid.add(new THREE.Mesh(flagGeo,a>0.01?flag0Mat:flagMat));
+    if(G.half&&a<PI){const g=new THREE.Mesh(flagGeo,flag0Mat);g.rotation.y=PI;solid.add(g);}
+    if(a>0.01){const f=new THREE.Mesh(flagGeo,flagMat);f.rotation.y=a;solid.add(f);solid.add(outline(p,a));}
+    else solid.add(outline(p,0));
+    let vs=p.filter(v=>v[0]>0);
+    if(vs.length>6){const mx=Math.max(...vs.map(v=>v[0]));vs=vs.filter(v=>v[0]===mx).slice(0,1);}
+    if(a>0.01)vs.forEach(v=>{const n=Math.max(2,Math.ceil(60*a/(2*PI)));const pts=[];for(let k=0;k<=n;k++){const t=a*k/n;pts.push(new THREE.Vector3(v[0]*Math.cos(t),v[1],-v[0]*Math.sin(t)));}solid.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),arcMat));});
+  }else{
+    solid.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(p.map(v=>new THREE.Vector3(v[0],v[1],0))),edgeMat));
+  }
+}
+/* 軸の向き・カメラの中心を合わせる */
+const cam={th:.55,ph:.3,r:18},tgt=new THREE.Vector3(0,2.5,0);
+function placeRig(){
+  rig.rotation.set(0,G.flip?PI:0,G.horiz?PI/2:0);
+  const p=G.loc.length?G.loc:[[0,0],[0,4]];
+  const hs=p.map(v=>v[1]),rs=p.map(v=>v[0]);
+  const h0=Math.min(...hs),h1=Math.max(...hs),rm=Math.max(3,...rs);
+  if(axisLine){rig.remove(axisLine);axisLine.geometry.dispose();}
+  axisLine=new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0,h0-1.5,0),new THREE.Vector3(0,h1+1.5,0)]),axisMat);
+  axisLine.computeLineDistances();rig.add(axisLine);
+  if(G.horiz){gh.position.y=-rm-.02;tgt.set((-h0-h1)/2,0,0);}
+  else{gh.position.y=0;tgt.set(0,(h0+h1)/2,0);}
+  cam.r=Math.max(2*rm,h1-h0)*1.9+7;
+}
+function updCam(){camera.position.set(tgt.x+cam.r*Math.cos(cam.ph)*Math.sin(cam.th),tgt.y+cam.r*Math.sin(cam.ph),tgt.z+cam.r*Math.cos(cam.ph)*Math.cos(cam.th));camera.lookAt(tgt);}
+let camAnim=null;
+function camTo(th,ph){if(camAnim)cancelAnimationFrame(camAnim);const s={...cam},t0=performance.now();let dth=th-s.th;dth=Math.atan2(Math.sin(dth),Math.cos(dth));
+  camAnim=requestAnimationFrame(function st(now){const k=Math.min(1,(now-t0)/800),e=1-Math.pow(1-k,3);cam.th=s.th+dth*e;cam.ph=s.ph+(ph-s.ph)*e;if(k<1)camAnim=requestAnimationFrame(st);else camAnim=null;});}
+function fixGrid(){requestAnimationFrame(drawGrid);}
+const VIEWS={naname:[.55,.3],shomen:[0,.03],ue:[0,1.54],yoko:[PI/2,.03]};
+function view(v){camTo(...VIEWS[v]);document.querySelectorAll('#views button').forEach(b=>b.classList.toggle('sel',b.dataset.v===v));}
+document.querySelectorAll('#views button').forEach(b=>b.onclick=()=>view(b.dataset.v));
+const ptrs=new Map();let pinch0=0,r0=0;const cv=renderer.domElement;
+cv.style.touchAction='none';
+cv.addEventListener('pointerdown',e=>{try{cv.setPointerCapture(e.pointerId)}catch(_){};ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});if(ptrs.size===2){const [a,b]=[...ptrs.values()];pinch0=Math.hypot(a.x-b.x,a.y-b.y);r0=cam.r;}});
+cv.addEventListener('pointermove',e=>{const p=ptrs.get(e.pointerId);if(!p)return;const dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;
+  if(ptrs.size===1){if(camAnim){cancelAnimationFrame(camAnim);camAnim=null;}document.querySelectorAll('#views button').forEach(b=>b.classList.remove('sel'));cam.th-=dx*.008;cam.ph=Math.max(-.3,Math.min(1.54,cam.ph+dy*.008));}
+  else if(ptrs.size===2&&pinch0>0){const [a,b]=[...ptrs.values()];const d=Math.hypot(a.x-b.x,a.y-b.y);cam.r=Math.max(6,Math.min(50,r0*pinch0/Math.max(d,1)));}});
+const up=e=>{ptrs.delete(e.pointerId);if(ptrs.size<2)pinch0=0;};
+cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+cv.addEventListener('wheel',e=>{e.preventDefault();cam.r=Math.max(6,Math.min(50,cam.r*(1+e.deltaY*.001)));},{passive:false});
+function resize(){const w=host.clientWidth,h=host.clientHeight;if(!w||!h)return;renderer.setSize(w,h);camera.aspect=w/h;camera.updateProjectionMatrix();drawGrid();}
+new ResizeObserver(resize).observe(host);
+window.addEventListener('resize',resize);
+(function loop(){requestAnimationFrame(loop);updCam();renderer.render(scene,camera);})();
+
+/* ---------- 方眼 ---------- */
+const gcv=$('grid');
+function gg(){const W=gcv.clientWidth,H=gcv.clientHeight;const cell=Math.min((W-46)/N,(H-56)/N);const ox=30,oy=32+N*cell;return{W,H,cell,ox,oy};}
+function drawGrid(){
+  const dpr=Math.min(2,window.devicePixelRatio||1);const{W,H,cell,ox,oy}=gg();if(!W)return;
+  gcv.width=W*dpr;gcv.height=H*dpr;const x=gcv.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,W,H);
+  x.strokeStyle='#eee3d4';x.lineWidth=1;
+  for(let i=0;i<=N;i++){x.beginPath();x.moveTo(ox+i*cell,oy);x.lineTo(ox+i*cell,oy-N*cell);x.stroke();x.beginPath();x.moveTo(ox,oy-i*cell);x.lineTo(ox+N*cell,oy-i*cell);x.stroke();}
+  x.fillStyle='#a09a90';x.font='11px sans-serif';x.textAlign='center';
+  for(let i=1;i<=N;i++)x.fillText(i,ox+i*cell,oy+15);
+  x.textAlign='right';for(let i=1;i<=N;i++)x.fillText(i,ox-10,oy-i*cell+4);
+  const p=G.grid,Q=v=>[ox+v[0]*cell,oy-v[1]*cell];
+  if(p.length){
+    x.beginPath();p.forEach((v,i)=>{const[a,b]=Q(v);i?x.lineTo(a,b):x.moveTo(a,b);});
+    if(G.closed){x.closePath();x.fillStyle='rgba(255,122,47,.42)';x.fill();}
+    x.strokeStyle='#ff7a2f';x.lineWidth=3;x.lineJoin='round';x.stroke();
+    if(mode==='bench'&&bPart==='draw')p.forEach((v,i)=>{const[a,b]=Q(v);const first=i===0&&!freeClosed;x.beginPath();x.arc(a,b,first?10:6,0,2*PI);x.fillStyle=first?'#ff7a2f':'#fff';x.fill();x.strokeStyle='#ff7a2f';x.lineWidth=2;x.stroke();});
+  }
+  x.strokeStyle='#e8364f';x.lineWidth=3;x.setLineDash([8,5]);x.beginPath();
+  if(G.ax.t==='v'){const ax=ox+G.ax.x*cell;x.moveTo(ax,oy+8);x.lineTo(ax,oy-N*cell-4);}
+  else{x.moveTo(ox-8,oy);x.lineTo(ox+N*cell+6,oy);}
+  x.stroke();x.setLineDash([]);
+  x.fillStyle='#e8364f';x.font='bold 14px sans-serif';x.textAlign='left';
+  if(G.ax.t==='v')x.fillText('軸',ox+G.ax.x*cell+6,oy-N*cell+12);else x.fillText('軸',ox+N*cell-14,oy-6);
+  let hint='';
+  if(mode==='bench'){
+    if(!bPart)hint='上のパーツを、ここへドラッグしよう';
+    else if(bPart==='draw')hint=freeClosed?'できた！右でまわしてみよう':(G.grid.length<3?'方眼の点をタップして図形を描こう':'さいしょの点をタップか「とじる」で完成');
+  }
+  $('gridHint').textContent=hint;
+}
+function openShape(){G={...EMPTY(),grid:freePts.slice(),loc:freePts.slice()};}
+gcv.addEventListener('pointerdown',e=>{
+  if(mode!=='bench'||bPart!=='draw'||freeClosed)return;
+  const r=gcv.getBoundingClientRect(),{cell,ox,oy}=gg();
+  const fx=(e.clientX-r.left-ox)/cell,fy=(oy-(e.clientY-r.top))/cell,gx=Math.round(fx),gy=Math.round(fy);
+  if(Math.hypot(fx-gx,fy-gy)>.45||gx<0||gx>N||gy<0||gy>N)return;
+  if(freePts.length>=3&&gx===freePts[0][0]&&gy===freePts[0][1]){closeFree();return;}
+  if(freePts.some(v=>v[0]===gx&&v[1]===gy))return;
+  freePts.push([gx,gy]);openShape();refresh(true);
+});
+
+/* ---------- 画面の更新 ---------- */
+function refresh(keepCam){
+  if(flagGeo){flagGeo.dispose();flagGeo=null;}
+  if(G.closed&&G.loc.length>=3)flagGeo=new THREE.ShapeGeometry(new THREE.Shape(G.loc.map(v=>new THREE.Vector2(v[0],v[1]))));
+  const r=cam.r;placeRig();if(keepCam)cam.r=r;else view('naname');
+  buildSolid();drawGrid();updNums();
+}
+function updNums(){
+  const p=G.loc,el=$('nums');
+  if(!G.closed||p.length<3){el.innerHTML='<span class="mut">図形ができると、ここに数が出るよ</span>';return;}
+  const ms=mode==='mission'?cur:{};
+  const V=ms.exactV||volPi(p);
+  const r=Math.max(...p.map(v=>v[0])),hs=p.map(v=>v[1]),h=Math.max(...hs)-Math.min(...hs);
+  let s=`<div>軸からいちばん遠い点 <b>${fmt(r)}cm</b>　軸の方向の長さ <b>${fmt(h)}cm</b></div>`;
+  if(angle>=360){
+    s+=`<div>体積 <b class="o">${piS(V)}×3.14 = ${fmt(V*3.14)}cm³</b></div>`;
+    if(ms.exactS)s+=`<div>表面積 <b>${piS(ms.exactS)}×3.14 = ${fmt(ms.exactS*3.14)}cm²</b></div>`;
+    else{const S=surfPi(p);if(S.nice){const tot=S.flat+S.out+S.in;
+      s+=`<div>表面積 <b>${piS(tot)}×3.14 = ${fmt(tot*3.14)}cm²</b></div><div class="mut">`+
+        [['flat','#ffd45e','平らな面'],['out','#6cc3e0','外側'],['in','#b98de0','内側']].filter(k=>S[k[0]]>0).map(k=>`<span class="dot" style="background:${k[1]}"></span>${k[2]} ${piS(S[k[0]])}×3.14`).join('　')+'</div>';}}
+  }else{
+    s+=`<div>いまの体積（${angle}°ぶん）≒ <b>${fmt(V*3.14*angle/360)}cm³</b></div><div class="mut">1回転（360°）すると、どこまでふえるかな？</div>`;
+  }
+  el.innerHTML=s;
+}
+function lock(v){['slider','play','cut'].forEach(id=>$(id).disabled=v);document.querySelectorAll('.pre').forEach(b=>b.disabled=v);}
+function setAngle(a){
+  angle=Math.max(0,Math.min(360,Math.round(a)));$('slider').value=angle;$('angTxt').textContent=angle+'°';
+  buildSolid();updNums();
+  if(!resultShown){
+    if(mode==='mission'&&predicted!==null&&angle>=cur.target)showResult();
+    else if(mode==='bench'&&G.closed&&angle>=360)benchDone();
+  }
+}
+let anim=null;
+function stopAnim(){if(anim)cancelAnimationFrame(anim);anim=null;}
+function animTo(t,dur){
+  stopAnim();if(t<360&&mode==='bench')resultShown=false;
+  const a0=angle,t0=performance.now();
+  anim=requestAnimationFrame(function st(now){const k=Math.min(1,(now-t0)/Math.max(dur,1));setAngle(a0+(t-a0)*k);if(anim===null)return;if(k<1)anim=requestAnimationFrame(st);else anim=null;});
+}
+let toastT;
+function toast(t){const el=$('toast');el.textContent=t;el.style.opacity=1;clearTimeout(toastT);toastT=setTimeout(()=>el.style.opacity=0,2800);}
+
+/* ---------- 部屋えらび ---------- */
+function count(){return Object.keys(found).filter(k=>found[k]).length;}
+function renderChips(){
+  const c=$('chips');
+  c.innerHTML=M.map(m=>`<button class="chip${m===cur&&mode==='mission'?' on':''}${found[m.id]?' done':''}" data-id="${m.id}">${m.id} ${m.name}</button>`).join('')+
+    `<button class="chip bench${mode==='bench'?' on':''}${found[10]?' done':''}" data-id="10">10 作業台</button>`;
+  c.querySelectorAll('button').forEach(b=>b.onclick=()=>{const id=+b.dataset.id;id===10?selectBench():selectMission(M[id-1]);});
+  $('cnt').textContent=count();
+}
+function resetAngle(){stopAnim();resultShown=false;angle=0;$('slider').value=0;$('angTxt').textContent='0°';$('play').classList.remove('pulse');$('cut').classList.remove('pulse');}
+function selectMission(m){
+  mode='mission';document.body.classList.remove('bench');cur=m;predicted=null;resetAngle();
+  $('benchBox').classList.add('hide');$('drawTools').classList.add('hide');
+  const pt=m.part?P(m.part):null;setup(m.pts||pt.pts,m.axis,pt&&pt.half);
+  refresh();lock(true);showPredict(m);renderChips();fixGrid();
+}
+function selectBench(){
+  mode='bench';document.body.classList.add('bench');resetAngle();$('predict').classList.add('hide');
+  $('benchBox').classList.remove('hide');
+  if(bPart)placePart(bPart);else{G=EMPTY();refresh();lock(true);renderTray();}
+  renderChips();fixGrid();
+}
+function svgOf(pts){const xs=pts.map(v=>v[0]),ys=pts.map(v=>v[1]);const w=Math.max(...xs),h=Math.max(...ys),s=Math.max(w,h);
+  return `<svg viewBox="-.4 -.4 ${s+.8} ${s+.8}"><polygon points="${pts.map(([x,y])=>`${x+(s-w)/2},${s-y-(s-h)/2}`).join(' ')}" fill="#ffb07c" stroke="#e8743a" stroke-width=".25" stroke-linejoin="round"/></svg>`;}
+const PEN='<svg viewBox="0 0 24 24"><path d="M4 20l1-5L16 4l4 4L9 19z" fill="#ffb07c" stroke="#e8743a" stroke-width="1.5" stroke-linejoin="round"/></svg>';
+function renderTray(){
+  $('tray').innerHTML=PARTS.map(p=>`<button data-p="${p.id}" class="${bPart===p.id?'sel':''}">${p.pts?svgOf(p.pts):PEN}<span>${p.name}</span></button>`).join('');
+  $('tray').querySelectorAll('button').forEach(b=>dragable(b,b.dataset.p));
+  const pt=bPart&&P(bPart);
+  $('axisRow').innerHTML=AXES.map(a=>{const dis=!pt||(bPart==='draw'&&a.id!=='left')||(a.id==='center'&&!pt.half);return `<button data-a="${a.id}" class="${bAxis===a.id?'sel':''}"${dis?' disabled':''}>${a.name}</button>`;}).join('');
+  $('axisRow').querySelectorAll('button').forEach(b=>b.onclick=()=>{bAxis=b.dataset.a;placePart(bPart);});
+}
+function placePart(id){
+  bPart=id;const pt=P(id);resetAngle();
+  if(id==='draw'){bAxis='left';freePts=[];freeClosed=false;$('drawTools').classList.remove('hide');G=EMPTY();refresh();lock(true);}
+  else{$('drawTools').classList.add('hide');if(bAxis==='center'&&!pt.half)bAxis='left';setup(pt.pts,bAxis,pt.half);refresh();lock(false);$('play').classList.add('pulse');}
+  renderTray();
+}
+/* パーツのドラッグ */
+function over(e){const r=$('gridWrap').getBoundingClientRect();return e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom;}
+function dragable(btn,id){
+  let st=null,ghost=null;
+  btn.addEventListener('pointerdown',e=>{st={x:e.clientX,y:e.clientY,moved:false};try{btn.setPointerCapture(e.pointerId)}catch(_){}});
+  btn.addEventListener('pointermove',e=>{if(!st)return;
+    if(!st.moved&&Math.hypot(e.clientX-st.x,e.clientY-st.y)>10){st.moved=true;ghost=document.createElement('div');ghost.className='ghost';ghost.innerHTML=btn.querySelector('svg').outerHTML;document.body.appendChild(ghost);}
+    if(ghost){ghost.style.left=e.clientX+'px';ghost.style.top=e.clientY+'px';$('gridWrap').classList.toggle('drop',over(e));}});
+  const end=e=>{if(!st)return;const ok=e.type==='pointerup'&&(!st.moved||over(e));if(ghost){ghost.remove();ghost=null;}$('gridWrap').classList.remove('drop');st=null;if(ok)placePart(id);};
+  btn.addEventListener('pointerup',end);btn.addEventListener('pointercancel',end);
+}
+function closeFree(){
+  if(freePts.length<3||volPi(freePts)===0)return;
+  freeClosed=true;setup(freePts.slice(),'left');refresh(true);lock(false);$('play').classList.add('pulse');
+}
+$('undo').onclick=()=>{if(freeClosed){freeClosed=false;resetAngle();lock(true);}else freePts.pop();openShape();refresh(true);};
+$('clear').onclick=()=>placePart('draw');
+$('closeShape').onclick=closeFree;
+
+function showPredict(m){
+  $('pq').innerHTML=`<span class="lab">まず予想しよう</span><br>${m.q}`;
+  $('pch').innerHTML=m.ch.map((t,i)=>`<button data-i="${i}">${t}</button>`).join('');
+  $('pch').querySelectorAll('button').forEach(b=>b.onclick=()=>{
+    predicted=+b.dataset.i;$('predict').classList.add('hide');lock(false);
+    (m.cut?$('cut'):$('play')).classList.add('pulse');
+    toast('予想：'+m.ch[predicted]+'　まわしてたしかめよう！');
+  });
+  $('predict').classList.remove('hide');
+}
+
+/* ---------- 操作 ---------- */
+$('slider').addEventListener('input',e=>{stopAnim();$('play').classList.remove('pulse');$('cut').classList.remove('pulse');if(+e.target.value<360&&mode==='bench')resultShown=false;setAngle(+e.target.value);});
+$('play').onclick=()=>{$('play').classList.remove('pulse');if(angle>=360)setAngle(0);if(mode==='bench')resultShown=false;animTo(360,(360-angle)/360*4000);};
+$('cut').onclick=()=>{$('cut').classList.remove('pulse');view('shomen');animTo(180,Math.abs(180-angle)/360*4000+300);};
+document.querySelectorAll('.pre').forEach(b=>b.onclick=()=>{const t=+b.dataset.a;$('play').classList.remove('pulse');animTo(t,Math.abs(t-angle)/360*3000+200);});
+
+/* ---------- 結果・図鑑 ---------- */
+function modal(html){$('mcard').innerHTML=html;$('modal').classList.remove('hide');}
+function closeModal(){$('modal').classList.add('hide');}
+$('modal').addEventListener('pointerdown',e=>{if(e.target.id==='modal')closeModal();});
+const medal=()=>count()===10?'<div class="medal">★ 10この発見をぜんぶ集めた！ 回転マスター！</div>':'';
+function showResult(){
+  resultShown=true;stopAnim();const m=cur,ok=predicted===m.ans,isNew=!found[m.id];
+  found[m.id]=true;sv('kaiten_found',found);renderChips();
+  if(m.cut)view('shomen');
+  setTimeout(()=>{
+    modal(`<div class="big ${ok?'ok':'ng'}">${ok?'予想どおり！':'おしい！'}</div>
+      <div>${ok?'':'じつは… '}こたえは <b>${m.ch[m.ans]}</b></div>
+      <div class="find"><div class="lab">★ 発見 No.${m.id}${isNew?'　ゲット！':''}</div>${m.find}</div>
+      <div class="calc">${m.calc}</div>${medal()}
+      <div class="row"><button class="main" id="mNext">${m.id<9?'つぎの発見へ':'作業台へ'}</button><button id="mStay">立体をもっと見る</button></div>`);
+    $('mNext').onclick=()=>{closeModal();m.id<9?selectMission(M[m.id]):selectBench();};
+    $('mStay').onclick=closeModal;
+  },m.cut?900:350);
+}
+function benchDone(){
+  resultShown=true;stopAnim();
+  const V=volPi(G.loc);
+  if(found[10]){toast(`体積 ${piS(V)}×3.14 = ${fmt(V*3.14)}cm³　${bPart==='draw'?'ほかの形もためそう！':'軸をかえてみよう！'}`);return;}
+  found[10]=true;sv('kaiten_found',found);renderChips();
+  setTimeout(()=>{
+    modal(`<div class="big ok">立体ができた！</div>
+      <div class="find"><div class="lab">★ 発見 No.10　ゲット！</div>${BENCH.find}<br>この立体の体積は <b>${piS(V)}×3.14 = ${fmt(V*3.14)}cm³</b>。<br>どんな立体を<b>足したり引いたり</b>した形かな？</div>${medal()}
+      <div class="row"><button class="main" id="mStay">つづける</button></div>`);
+    $('mStay').onclick=closeModal;
+  },350);
+}
+$('btnBook').onclick=()=>{
+  const all=[...M,BENCH];
+  modal(`<div class="big ok" style="font-size:28px">発見図鑑 ${count()}/10</div>${medal()}
+    <div class="book">${all.map(m=>found[m.id]?`<div class="bk got"><b>No.${m.id} ${m.name}</b>${m.find}</div>`:`<div class="bk no">？</div>`).join('')}</div>
+    <div class="row"><button class="main" id="mClose">とじる</button></div>`);
+  $('mClose').onclick=closeModal;
+};
+function intro(){
+  modal(`<div class="big ok" style="font-size:30px">回転の部屋</div>
+    <div class="intro">
+      <p><span class="red">赤い点線</span>が「軸」。図形を軸のまわりに1回転させると、立体ができる。</p>
+      <p>① まず、どんな立体になるか<b>予想</b>する。</p>
+      <p>② スライダーや「▶まわす」で<b>まわして</b>たしかめる。90°・180°で止めてもいい。</p>
+      <p>③ 発見カードを<b>10こ</b>集めよう。10番の<b>作業台</b>では、パーツと軸の位置を自由にえらべる。</p>
+      <p>面の色：<span class="dot" style="background:#ffd45e"></span>平らな面　<span class="dot" style="background:#6cc3e0"></span>外側の曲面　<span class="dot" style="background:#b98de0"></span>内側の曲面</p>
+      <p class="mut">右の画面は1本指で見る向き、2本指で拡大。「正面・真上・真横」ボタンでも切りかえられるよ。</p>
+    </div>
+    <div class="row" style="margin-top:12px"><button class="main" id="mGo">はじめる</button></div>`);
+  $('mGo').onclick=()=>{closeModal();sv('kaiten_intro',1);};
+}
+$('btnIntro').onclick=intro;
+
+/* ---------- スタート ---------- */
+resize();selectMission(M[0]);
+if(!ld('kaiten_intro',0))intro();
+}
+</script>
+</body>
+</html>
