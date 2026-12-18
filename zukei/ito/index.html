@@ -85,7 +85,7 @@ main{display:grid;grid-template-columns:minmax(320px,42%) minmax(0,1fr);height:c
 </style>
   <section id="right">
     <div id="three">
-      <div id="views"><button data-v="naname" class="sel">斜め</button><button data-v="shomen">正面</button><button data-v="ue">真上</button><button data-v="yoko">真横</button></div>
+      <div id="views"><button data-v="naname" class="sel">斜め</button><button data-v="shomen">正面</button><button data-v="ue">真上</button><button data-v="yoko">真横</button><button id="centerBtn">まん中へ</button></div>
       <div id="toast"></div>
     </div>
     <div id="predict" class="hide"><div id="pq"></div><div id="pch"></div></div>
@@ -235,7 +235,7 @@ function updFaces(){
   const t=fold/100,F=(X,Y)=>cur.S.F(X,Y,t);
   faceMeshes.forEach(m=>{const p=m.userData.p,pos=m.geometry.attributes.position;let k=0;
     for(let j=0;j<=p.nb;j++)for(let i=0;i<=p.na;i++){const[X,Y]=p.map(i/p.na,j/p.nb),v=F(X,Y);pos.setXYZ(k++,v.x,v.y,v.z);}
-    pos.needsUpdate=true;m.geometry.computeVertexNormals();m.geometry.computeBoundingSphere();});
+    pos.needsUpdate=true;m.geometry.computeVertexNormals();m.geometry.computeBoundingSphere();m.geometry.computeBoundingBox();});
   capMeshes.forEach(m=>{const o=Math.max(0,1-t*5);m.material.opacity=o;m.visible=o>0;});
 }
 function normalAt(X,Y,t){const e=1e-3,p=cur.S.F(X,Y,t),a=cur.S.F(X+e,Y,t).sub(p),b=cur.S.F(X,Y+e,t).sub(p);const n=a.cross(b);return n.lengthSq()>0?n.normalize():n;}
@@ -266,13 +266,17 @@ let camAnim=null;
 function camTo(th,ph){if(camAnim)cancelAnimationFrame(camAnim);const s={...cam},t0=performance.now();let dth=th-s.th;dth=Math.atan2(Math.sin(dth),Math.cos(dth));
   camAnim=requestAnimationFrame(function st(now){const k=Math.min(1,(now-t0)/800),e=1-Math.pow(1-k,3);cam.th=s.th+dth*e;cam.ph=s.ph+(ph-s.ph)*e;if(k<1)camAnim=requestAnimationFrame(st);else camAnim=null;});}
 const VIEWS={naname:[.55,.32],shomen:[0,.03],ue:[0,1.54],yoko:[PI/2,.03]};
-function view(v){camTo(...VIEWS[v]);document.querySelectorAll('#views button').forEach(b=>b.classList.toggle('sel',b.dataset.v===v));}
-document.querySelectorAll('#views button').forEach(b=>b.onclick=()=>view(b.dataset.v));
+function view(v){camTo(...VIEWS[v]);document.querySelectorAll('#views button[data-v]').forEach(b=>b.classList.toggle('sel',b.dataset.v===v));}
+document.querySelectorAll('#views button[data-v]').forEach(b=>b.onclick=()=>view(b.dataset.v));
+$('centerBtn').onclick=()=>{frame();};
+let mid0=null;
+function twoPan(){const[a,b]=[...ptrs.values()],m=[(a.x+b.x)/2,(a.y+b.y)/2];if(mid0){const dx=m[0]-mid0[0],dy=m[1]-mid0[1],k=cam.r*.0016,st=Math.sin(cam.th),ct=Math.cos(cam.th),sp=Math.sin(cam.ph),cp=Math.cos(cam.ph);
+  tgt.x+=-dx*ct*k+dy*(-sp*st)*k;tgt.y+=dy*cp*k;tgt.z+=dx*st*k+dy*(-sp*ct)*k;}mid0=m;}
 const ptrs=new Map();let pinch0=0,r0=0;const cv=renderer.domElement;cv.style.touchAction='none';
-cv.addEventListener('pointerdown',e=>{try{cv.setPointerCapture(e.pointerId)}catch(_){};ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});if(ptrs.size===2){const[a,b]=[...ptrs.values()];pinch0=Math.hypot(a.x-b.x,a.y-b.y);r0=cam.r;}});
+cv.addEventListener('pointerdown',e=>{try{cv.setPointerCapture(e.pointerId)}catch(_){};ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});if(ptrs.size===2){const[a,b]=[...ptrs.values()];pinch0=Math.hypot(a.x-b.x,a.y-b.y);r0=cam.r;mid0=null;}});
 cv.addEventListener('pointermove',e=>{const p=ptrs.get(e.pointerId);if(!p)return;const dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;
-  if(ptrs.size===1){if(camAnim){cancelAnimationFrame(camAnim);camAnim=null;}document.querySelectorAll('#views button').forEach(b=>b.classList.remove('sel'));cam.th-=dx*.008;cam.ph=Math.max(-.4,Math.min(1.54,cam.ph+dy*.008));}
-  else if(ptrs.size===2&&pinch0>0){const[a,b]=[...ptrs.values()];cam.r=Math.max(6,Math.min(80,r0*pinch0/Math.max(Math.hypot(a.x-b.x,a.y-b.y),1)));}});
+  if(ptrs.size===1){if(camAnim){cancelAnimationFrame(camAnim);camAnim=null;}document.querySelectorAll('#views button[data-v]').forEach(b=>b.classList.remove('sel'));cam.th-=dx*.008;cam.ph=Math.max(-.4,Math.min(1.54,cam.ph+dy*.008));}
+  else if(ptrs.size===2&&pinch0>0){twoPan();const[a,b]=[...ptrs.values()];cam.r=Math.max(6,Math.min(80,r0*pinch0/Math.max(Math.hypot(a.x-b.x,a.y-b.y),1)));}});
 const up=e=>{ptrs.delete(e.pointerId);if(ptrs.size<2)pinch0=0;};
 cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
 cv.addEventListener('wheel',e=>{e.preventDefault();cam.r=Math.max(6,Math.min(80,cam.r*(1+e.deltaY*.001)));},{passive:false});
@@ -327,12 +331,11 @@ function updLen(){
      `<div class="mut">${predicted===null?'まず右で予想しよう':(d<.3?'もう少し…！':'白い丸を動かすと長さがかわるよ')}</div>`);
 }
 function redraw(){updThread();drawNet();updLen();}
-function setFold(v){fold=Math.max(0,Math.min(100,v));$('fold').value=fold;$('foldTxt').textContent=fold<=0?'立体':fold>=100?'展開図':'ひらき中';updFaces();updThread();}
+function setFold(v){fold=Math.max(0,Math.min(100,v));$('fold').value=fold;$('foldTxt').textContent=fold<=0?'立体':fold>=100?'展開図':'ひらき中';updFaces();updThread();frame();}
 let fAnim=null;
 function animFold(to){if(fAnim)cancelAnimationFrame(fAnim);const f0=fold,t0=performance.now(),dur=Math.abs(to-f0)*22+200;
-  fAnim=requestAnimationFrame(function st(now){const k=Math.min(1,(now-t0)/dur),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;setFold(f0+(to-f0)*e);if(k<1)fAnim=requestAnimationFrame(st);else{fAnim=null;frame();}});}
+  fAnim=requestAnimationFrame(function st(now){const k=Math.min(1,(now-t0)/dur),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;setFold(f0+(to-f0)*e);if(k<1)fAnim=requestAnimationFrame(st);else fAnim=null;});}
 $('fold').addEventListener('input',e=>{if(fAnim){cancelAnimationFrame(fAnim);fAnim=null;}setFold(+e.target.value);});
-$('fold').addEventListener('change',frame);
 $('open').onclick=()=>{$('open').classList.remove('pulse');animFold(100);};
 $('close').onclick=()=>animFold(0);
 let tAnim=null;
@@ -387,8 +390,12 @@ function showResult(){
 $('btnBook').onclick=()=>{
   modal(`<div class="big ok" style="font-size:28px">発見図鑑 ${count()}/${M.length}</div>${medal()}
     <div class="book">${M.map(m=>found[m.id]?`<div class="bk got"><b>No.${m.id} ${m.name}</b>${m.find}</div>`:'<div class="bk no">？</div>').join('')}</div>
-    <div class="row"><button class="main" id="mClose">とじる</button></div>`);
+    <div class="row"><button class="main" id="mClose">とじる</button><button id="mReset">記録をリセット</button></div>`);
   $('mClose').onclick=closeModal;
+  $('mReset').onclick=()=>{modal(`<div class="big ng" style="font-size:26px">記録をリセット</div><p>集めた発見をぜんぶ消して、0にもどします。いいですか？</p>
+    <div class="row"><button class="main" id="rYes">消して0にもどす</button><button id="rNo">やめる</button></div>`);
+    $('rNo').onclick=()=>$('btnBook').onclick();
+    $('rYes').onclick=()=>{found={};sv('ito_found',found);renderChips();closeModal();toast('記録をリセットしました');};};
 };
 function intro(){
   modal(`<div class="big ok" style="font-size:30px">ひもの部屋</div>
@@ -397,7 +404,7 @@ function intro(){
       <p>① まず<b>予想</b>する。</p>
       <p>② 左の展開図で<b>白い丸</b>を動かすと、右の立体のひもも動く。長さがいちばん短くなる所をさがそう。</p>
       <p>③「<b>ひらく</b>」で立体を展開図にひらける。ひもがどんな線になっているか見てみよう。</p>
-      <p class="mut">こまったら「ピンと張る」。右の画面は1本指で見る向き、2本指で拡大。</p>
+      <p class="mut">こまったら「ピンと張る」。右の画面は1本指で見る向き、2本指で拡大・移動。「まん中へ」で立体を真ん中にもどせる。</p>
     </div>
     <div class="row" style="margin-top:12px"><button class="main" id="mGo">はじめる</button></div>`);
   $('mGo').onclick=()=>{closeModal();sv('ito_intro',1);};
