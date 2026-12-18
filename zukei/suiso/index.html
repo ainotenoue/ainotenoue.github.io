@@ -31,7 +31,7 @@ header a{color:var(--t);font-weight:800;text-decoration:none;font-size:15px;whit
   <a href="../">‹ 図形の部屋</a>
   <div class="ttl"><b>水そうの部屋</b><span>水をかたまりのまま、取り出してみよう</span></div>
   <button id="btnIntro">はじめに</button>
-  <button id="btnBook">発見 <b id="cnt">0</b>/6</button>
+  <button id="btnBook">発見 <b id="cnt">0</b>/8</button>
 </header>
 
 <style>
@@ -55,6 +55,7 @@ main{display:grid;grid-template-columns:minmax(300px,34%) minmax(0,1fr);height:c
 <main>
   <section id="left">
     <div id="chips"></div>
+    <div class="box hide" id="graphBox"><p class="lab2" id="gTitle">グラフ</p><canvas id="graph" style="width:100%;height:220px;display:block"></canvas></div>
     <div class="box"><p class="lab2">いまの水</p><div id="nums"></div></div>
     <div class="box mut" id="tip"></div>
   </section>
@@ -159,15 +160,30 @@ const M=[
   q:'横12cm・高さ10cmの水そうに、高さ5cmまで水がある。左を持ち上げて、水面が右上の角にとどいたとき、左はしの水の深さは？',ch:['0cm（底の角）','2cm','5cm'],ans:0,
   find:'かたむけても水の体積は同じ。<b>正面から見た水の面積</b>（12×5 = 60cm²）がかわらない。水面が右上の角にとどくとき、水は<b>直角三角形</b>（12×10÷2 = 60cm²）で、左はしの深さは<b>0cm</b>。',
   tip:'「正面」ボタンで横から見ると、水の形（長方形→台形→三角形）がよくわかるよ。'},
+ {id:6,name:'しきりのある水そう',act:'水を入れる（時間をすすめる）',need:false,graph:'shikiri',T:25,
+  tanks:[{W:60,D:30,H:40,x:0,wall:{x:40,h:25}}],
+  q:'板でA・Bに分けた水そう（横60cm・奥行き30cm・高さ40cm、板の高さ25cm、Aは横40cm）。Aに毎分同じ量の水を入れると、10分でAの深さが25cmになった。グラフの<b>ア</b>（深さ25cmで止まっていたのが終わる時刻）は何分？',ch:['12分','15分','20分'],ans:1,
+  find:'Aの深さが25cmで<b>止まっている間</b>、水は板をこえて<b>Bに流れこんでいる</b>。毎分 40×30×25÷10 = 3000cm³。Bをいっぱいにする 20×30×25 = 15000cm³ に5分かかるので、ア＝<b>15分</b>。そのあとは底面積が全体（60×30）になり、ゆっくり上がる（イ＝24分）。',
+  tip:'左のグラフと、水そうの中のようすを見くらべよう。グラフが平らなとき、水はどこに行っている？'},
+ {id:7,name:'形がちがう水そう',act:'水を入れる（時間をすすめる）',need:false,graph:'L',T:10,
+  tanks:[{W:40,D:20,H:30,x:0,L:{w:20,y:15}}],
+  q:'下の段が横40cm・奥行き20cm・高さ15cm、上の段が横20cm・奥行き20cm・高さ15cmの容器に、毎分2L（2000cm³）ずつ水を入れる。いっぱいになるのは何分後？',ch:['6分','9分','12分'],ans:1,
+  find:'容積は 40×20×15 + 20×20×15 = 18000cm³ = 18L。18 ÷ 2 = <b>9分</b>。下の段（12L）に6分、上の段（6L）に3分。<b>底面積が半分になると、水面は2倍の速さで上がる</b>ので、グラフのかたむきが急になる。',
+  tip:'グラフが折れ曲がる所で、水そうの中で何がかわったか見てみよう。取り出すと、水の形も見られるよ。'},
 ];
-const BENCH={id:6,name:'作業台',find:'どの水そうにうつしても、水の体積はかわらない。<b>高さ = 体積 ÷ 底面積</b>。',
+/* しきりのある水そう：t分後のようす */
+function shikiri(t){const V=3000*t;if(V<=30000)return{V,hA:V/1200,hB:0,ph:1};if(V<=45000)return{V,hA:25,hB:(V-30000)/600,ph:2};const h=Math.min(40,25+(V-45000)/1800);return{V:Math.min(V,72000),hA:h,hB:h,ph:V>=72000?4:3};}
+/* 形がちがう水そう：t分後の水の高さ */
+function lshape(t){const V=Math.min(2000*t,18000);return{V,h:V<=12000?V/800:15+(V-12000)/400};}
+const BENCH={id:8,name:'作業台',find:'どの水そうにうつしても、水の体積はかわらない。<b>高さ = 体積 ÷ 底面積</b>。',
   tanks:[{W:10,D:8,H:12,x:-12,n:'A'},{W:8,D:6,H:14,x:0,n:'B'},{W:6,D:4,H:22,x:10,n:'C'}]};
 
 /* ---------- 保存 ---------- */
 const ld=(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}};
 const sv=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 let found=ld('suiso_found',{});
-const count=()=>Object.keys(found).filter(k=>found[k]).length;
+if(!found.v2){if(found[6]){found[8]=true;delete found[6];}found.v2=1;sv('suiso_found',found);}
+const count=()=>Object.keys(found).filter(k=>found[k]&&/^\d+$/.test(k)).length;
 
 /* ---------- 状態 ---------- */
 let mode='mission',cur=M[0],predicted=null,p=0,liftK=0,lifted=false,resultShown=false,everLifted=false;
@@ -182,7 +198,7 @@ const scene=new THREE.Scene();
 const camera=new THREE.PerspectiveCamera(38,1,0.1,400);
 scene.add(new THREE.HemisphereLight(0xffffff,0xc9c2b8,0.85));
 const dl=new THREE.DirectionalLight(0xffffff,0.55);dl.position.set(8,18,12);scene.add(dl);
-const grid=new THREE.GridHelper(60,30,0xe2d8cb,0xece5da);scene.add(grid);
+const grid=new THREE.GridHelper(120,40,0xe2d8cb,0xece5da);scene.add(grid);
 const world=new THREE.Group();scene.add(world);
 const waterMat=new THREE.MeshStandardMaterial({color:0x2f9bd6,transparent:true,opacity:.6,side:THREE.DoubleSide,depthWrite:false,roughness:.25});
 const glassMat=new THREE.MeshStandardMaterial({color:0xcfe6f2,transparent:true,opacity:.14,side:THREE.DoubleSide,depthWrite:false});
@@ -199,10 +215,11 @@ function tanks(){return mode==='mission'?cur.tanks:BENCH.tanks;}
 function buildTanks(){
   tankGroups.forEach(g=>{world.remove(g);g.traverse(o=>o.geometry&&o.geometry.dispose());});tankGroups=[];
   tanks().forEach(t=>{const g=new THREE.Group();
-    const bx=new THREE.BoxGeometry(t.W,t.H,t.D);bx.translate(t.W/2,t.H/2,t.D/2);
-    g.add(new THREE.Mesh(bx,glassMat));
-    // 上はあいている：上のふちだけ線
-    const e=new THREE.EdgesGeometry(bx);g.add(new THREE.LineSegments(e,glassEdge));
+    const parts=t.L?[[0,t.W,0,t.L.y],[0,t.L.w,t.L.y,t.H]]:[[0,t.W,0,t.H]];
+    parts.forEach(([x0,x1,y0,y1])=>{const bx=new THREE.BoxGeometry(x1-x0,y1-y0,t.D);bx.translate((x0+x1)/2,(y0+y1)/2,t.D/2);
+      g.add(new THREE.Mesh(bx,glassMat));g.add(new THREE.LineSegments(new THREE.EdgesGeometry(bx),glassEdge));});
+    if(t.wall){const w=new THREE.BoxGeometry(.6,t.wall.h,t.D);w.translate(t.wall.x,t.wall.h/2,t.D/2);g.add(new THREE.Mesh(w,objMat));g.add(new THREE.LineSegments(new THREE.EdgesGeometry(w),new THREE.LineBasicMaterial({color:0x9a6a3a})));
+      [['A',t.wall.x/2],['B',(t.wall.x+t.W)/2]].forEach(([n,x])=>{const sp=sprite(n,'#7d97a6','#fff',3);sp.position.set(x,t.H+3,t.D/2);g.add(sp);});}
     if(t.n){const s=sprite(t.n,'#7d97a6','#fff',1.3);s.position.set(t.W/2,t.H+1.2,t.D/2);g.add(s);}
     world.add(g);tankGroups.push(g);});
 }
@@ -247,6 +264,14 @@ function stateNow(){
     const ds=R.map(q=>q[0]*u[0]+q[1]*u[1]),c=solve(c=>area2(clip2(R,u,c))-60,Math.min(...ds),Math.max(...ds));
     s.poly=clip2(R,u,c);const yl=clamp(c/u[1],0,10),yr=clamp((c-12*u[0])/u[1],0,10);
     s.info=[['正面から見た水の面積',fmt(area2(s.poly))+'cm²',1],['水の体積','480cm³',1],['左はしの深さ',fmt(yl)+'cm'],['右はしの深さ',fmt(yr)+'cm'],['かたむき',Math.round(th*180/PI)+'°']];}
+  if(id===6){const t=p*cur.T,w=shikiri(t);s.vol=w.V;s.depth=w.hA;
+    s.boxes=w.ph===1?[[0,40,0,w.hA]]:w.ph===2?[[0,40,0,25],[40,60,0,w.hB]]:[[0,40,0,25],[40,60,0,25],[0,60,25,w.hA]];s.h=w.hA;
+    s.info=[['時間',fmt(t)+'分'],['毎分入れる水','3000cm³',1],['Aの深さ',fmt(w.hA)+'cm'],['Bの深さ',fmt(w.hB)+'cm'],['入った水',fmt(w.V)+'cm³']];
+    s.formula=['','Aだけにたまる：毎分 3000÷(40×30) = 2.5cm 上がる','Aは25cmで止まる：水はBへ流れこむ','全体にたまる：毎分 3000÷(60×30) ≒ 1.67cm 上がる','いっぱい（あふれる）'][w.ph];}
+  if(id===7){const t=p*cur.T,w=lshape(t);s.vol=w.V;s.depth=w.h;s.h=w.h;
+    s.boxes=[[0,40,0,Math.min(w.h,15)]];if(w.h>15)s.boxes.push([0,20,15,w.h]);
+    s.info=[['時間',fmt(t)+'分'],['毎分入れる水','2000cm³',1],['水の高さ',fmt(w.h)+'cm'],['水面の広さ',(w.h<15?800:400)+'cm²'],['入った水',fmt(w.V/1000)+'L']];
+    s.formula=w.V>=18000?'いっぱい！':w.h<15?'下の段：毎分 2000÷800 = 2.5cm 上がる':'上の段：毎分 2000÷400 = 5cm 上がる';}
   return s;
 }
 /* 水をかたまりのままとなりへ運ぶ（持ち上げ→横へ→おろしながら形がかわる） */
@@ -268,18 +293,37 @@ function render(){
   if(s.move){const m=s.move,g=new THREE.BoxGeometry(m.w,m.h,m.d);const mesh=new THREE.Mesh(g,waterMat);mesh.position.set(m.cx,m.y+m.h/2+ly,0);waterGroup.add(mesh);waterGroup.position.set(0,0,0);waterGroup.rotation.set(0,0,0);}
   else{const t=tanks()[s.ti],pz=tankPose(t,s.ti);waterGroup.position.copy(pz.pos).add(new THREE.Vector3(0,ly,0));waterGroup.rotation.set(0,0,pz.rz);
     if(s.poly){if(s.poly.length>=3)waterGroup.add(new THREE.Mesh(polyGeo(s.poly,t.D),waterMat));}
+    else if(s.boxes)s.boxes.forEach(([x0,x1,y0,y1])=>{if(y1-y0<1e-4)return;const g=new THREE.BoxGeometry(x1-x0,y1-y0,t.D);g.translate((x0+x1)/2,(y0+y1)/2,t.D/2);waterGroup.add(new THREE.Mesh(g,waterMat));});
     else s.layers.forEach(([a,b,hole])=>{const g=layerGeo(t.W,t.D,a,b,hole);if(g)waterGroup.add(new THREE.Mesh(g,waterMat));});
-    if(liftK>.5){const vol=mode==='bench'?bV:(cur.id===4?400:480);const lb=sprite(vol+'cm³','#2f9bd6','#fff',1.4,true);
-      const top=s.poly?Math.max(...s.poly.map(q=>q[1])):(s.h||0);lb.position.set(t.W/2,top+1.6,t.D/2);waterGroup.add(lb);}
+    if(liftK>.5){const vol=s.vol!=null?Math.round(s.vol):mode==='bench'?bV:(cur.id===4?400:480);const lb=sprite(vol+'cm³','#2f9bd6','#fff',1.4,true);
+      const top=s.poly?Math.max(...s.poly.map(q=>q[1])):(s.h||0);lb.position.set(t.W/2,top+(t.W>20?4:1.6),t.D/2);if(t.W>20)lb.scale.multiplyScalar(2.6);waterGroup.add(lb);}
   }
   // 棒・おもり
   objs.forEach(o=>{o.parent&&o.parent.remove(o);o.geometry.dispose();});objs=[];
   if(s.obj){const g=new THREE.BoxGeometry(...s.obj.box),m=new THREE.Mesh(g,objMat);m.position.set(...s.obj.at);tankGroups[0].add(m);objs.push(m);
     const e=new THREE.LineSegments(new THREE.EdgesGeometry(g),new THREE.LineBasicMaterial({color:0x9a6a3a}));e.position.copy(m.position);tankGroups[0].add(e);objs.push(e);}
+  drawGraph(s);
   // 数
   $('nums').innerHTML=s.info.map(([k,v,keep])=>`<div class="kv${keep?' keep':''}"><span>${k}</span><b>${v}</b></div>`).join('')+(s.formula?`<div class="formula">${s.formula}</div>`:'');
 }
 
+/* 時間と深さのグラフ */
+function drawGraph(s){
+  const box=$('graphBox');if(mode!=='mission'||!cur.graph){box.classList.add('hide');return;}box.classList.remove('hide');
+  const c=$('graph'),W=c.clientWidth,H=c.clientHeight;if(!W)return;const dpr=Math.min(2,window.devicePixelRatio||1);c.width=W*dpr;c.height=H*dpr;
+  const x=c.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,W,H);
+  const T=cur.T,Hm=cur.tanks[0].H,L=38,B=H-26,Tp=12,Rt=W-14,X=t=>L+(Rt-L)*t/T,Y=h=>B-(B-Tp)*h/Hm;
+  const dep=t=>cur.graph==='shikiri'?shikiri(t).hA:lshape(t).h;
+  const ticksX=cur.graph==='shikiri'?[[10,'10'],[15,'ア'],[24,'イ']]:[[6,'6'],[9,'9']],ticksY=cur.graph==='shikiri'?[25,40]:[15,30];
+  $('gTitle').textContent=cur.graph==='shikiri'?'Aの部分の水の深さ（cm）と時間（分）':'水の高さ（cm）と時間（分）';
+  const now=p*T;
+  x.strokeStyle='#ddd';x.setLineDash([4,4]);x.lineWidth=1;x.fillStyle='#8a8a99';x.font='12px sans-serif';
+  ticksY.forEach(h=>{x.beginPath();x.moveTo(L,Y(h));x.lineTo(Rt,Y(h));x.stroke();x.textAlign='right';x.fillText(h,L-6,Y(h)+4);});
+  ticksX.forEach(([t,l])=>{const show=l.match(/\d/)||now>=t-1e-6||resultShown;x.beginPath();x.moveTo(X(t),B);x.lineTo(X(t),Tp);x.stroke();x.textAlign='center';x.fillStyle=show?'#2b2b3a':'#bbb';x.fillText(show&&!l.match(/\d/)?l+'='+t:l,X(t),B+16);x.fillStyle='#8a8a99';});
+  x.setLineDash([]);x.strokeStyle='#2b2b3a';x.lineWidth=1.5;x.beginPath();x.moveTo(L,Tp);x.lineTo(L,B);x.lineTo(Rt,B);x.stroke();x.textAlign='right';x.fillText('0',L-6,B+14);
+  x.strokeStyle='#ff7a2f';x.lineWidth=3.5;x.lineJoin='round';x.beginPath();for(let i=0;i<=200;i++){const t=now*i/200;i?x.lineTo(X(t),Y(dep(t))):x.moveTo(X(t),Y(dep(t)));}x.stroke();
+  x.fillStyle='#ff7a2f';x.beginPath();x.arc(X(now),Y(dep(now)),5,0,2*PI);x.fill();
+}
 /* カメラ */
 const cam={th:.55,ph:.35,r:34},tgt=new THREE.Vector3(0,6,0);
 function frame(){const T=tanks(),x0=Math.min(...T.map(t=>t.x-t.W/2)),x1=Math.max(...T.map(t=>t.x+t.W/2)),h=Math.max(...T.map(t=>t.H));
@@ -299,10 +343,10 @@ const ptrs=new Map();let pinch0=0,r0=0;const cv=renderer.domElement;cv.style.tou
 cv.addEventListener('pointerdown',e=>{try{cv.setPointerCapture(e.pointerId)}catch(_){};ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});if(ptrs.size===2){const[a,b]=[...ptrs.values()];pinch0=Math.hypot(a.x-b.x,a.y-b.y);r0=cam.r;mid0=null;}});
 cv.addEventListener('pointermove',e=>{const p0=ptrs.get(e.pointerId);if(!p0)return;const dx=e.clientX-p0.x,dy=e.clientY-p0.y;p0.x=e.clientX;p0.y=e.clientY;
   if(ptrs.size===1){if(camAnim){cancelAnimationFrame(camAnim);camAnim=null;}document.querySelectorAll('#views button[data-v]').forEach(b=>b.classList.remove('sel'));cam.th-=dx*.008;cam.ph=Math.max(-.3,Math.min(1.54,cam.ph+dy*.008));}
-  else if(ptrs.size===2&&pinch0>0){twoPan();const[a,b]=[...ptrs.values()];cam.r=Math.max(10,Math.min(120,r0*pinch0/Math.max(Math.hypot(a.x-b.x,a.y-b.y),1)));}});
+  else if(ptrs.size===2&&pinch0>0){twoPan();const[a,b]=[...ptrs.values()];cam.r=Math.max(10,Math.min(240,r0*pinch0/Math.max(Math.hypot(a.x-b.x,a.y-b.y),1)));}});
 const up=e=>{ptrs.delete(e.pointerId);if(ptrs.size<2)pinch0=0;};
 cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
-cv.addEventListener('wheel',e=>{e.preventDefault();cam.r=Math.max(10,Math.min(120,cam.r*(1+e.deltaY*.001)));},{passive:false});
+cv.addEventListener('wheel',e=>{e.preventDefault();cam.r=Math.max(10,Math.min(240,cam.r*(1+e.deltaY*.001)));},{passive:false});
 function resize(){const w=host.clientWidth,h=host.clientHeight;if(w&&h){renderer.setSize(w,h);camera.aspect=w/h;camera.updateProjectionMatrix();}}
 new ResizeObserver(resize).observe(host);window.addEventListener('resize',resize);
 (function loop(){requestAnimationFrame(loop);updCam();renderer.render(scene,camera);})();
@@ -312,7 +356,7 @@ let anim=null;
 function tween(get,set,to,dur,done){if(anim)cancelAnimationFrame(anim);const a0=get(),t0=performance.now();
   anim=requestAnimationFrame(function st(now){const k=Math.min(1,(now-t0)/Math.max(dur,1)),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;set(a0+(to-a0)*e);if(k<1)anim=requestAnimationFrame(st);else{anim=null;done&&done();}});}
 function setP(v){p=clamp(v,0,1);$('slider').value=Math.round(p*1000);sTxt();render();check();}
-function sTxt(){if(mode==='bench'){$('sTxt').textContent=bV+'cm³';return;}$('sTxt').textContent=cur.id===5?Math.round(p*TILT_MAX*180/PI)+'°':Math.round(p*100)+'%';}
+function sTxt(){if(mode==='bench'){$('sTxt').textContent=bV+'cm³';return;}if(cur.graph){$('sTxt').textContent=fmt(p*cur.T)+'分';return;}$('sTxt').textContent=cur.id===5?Math.round(p*TILT_MAX*180/PI)+'°':Math.round(p*100)+'%';}
 $('slider').addEventListener('input',e=>{if(anim){cancelAnimationFrame(anim);anim=null;}const v=+e.target.value/1000;
   if(mode==='bench'){bV=Math.max(24,Math.round(v*480/24)*24);sTxt();render();return;}
   if(lifted)return;setP(v);});
@@ -324,7 +368,7 @@ function renderActs(){
   if(mode==='bench'){$('acts').innerHTML=BENCH.tanks.map((t,i)=>`<button data-i="${i}" class="${i===bAt?'sel':''}">${t.n}へうつす</button>`).join(' ');
     $('acts').querySelectorAll('button').forEach(b=>b.onclick=()=>moveTo(+b.dataset.i));$('slider').value=Math.round(bV/480*1000);sTxt();return;}
   $('acts').innerHTML=`<button id="go" class="main">${cur.act} ▶</button>`;
-  $('go').onclick=()=>{$('go').classList.remove('pulse');const to=p>=1?0:1;tween(()=>p,setP,to,Math.abs(to-p)*(cur.id===2?3200:2600)+200);};
+  $('go').onclick=()=>{$('go').classList.remove('pulse');const to=p>=1?0:1;tween(()=>p,setP,to,Math.abs(to-p)*(cur.graph?9000:cur.id===2?3200:2600)+200);};
 }
 function moveTo(i){if(lifted||i===bAt||anim)return;bFrom=bAt;bTo=i;bK=0;render();
   tween(()=>bK,v=>{bK=v;render();},1,2600,()=>{bAt=i;bK=1;render();renderActs();benchDone();});}
@@ -339,8 +383,8 @@ function check(){
 /* ---------- 部屋えらび ---------- */
 function renderChips(){
   $('chips').innerHTML=M.map(m=>`<button class="chip${mode==='mission'&&m===cur?' on':''}${found[m.id]?' done':''}" data-id="${m.id}">${m.id} ${m.name}</button>`).join('')+
-    `<button class="chip bench${mode==='bench'?' on':''}${found[6]?' done':''}" data-id="6">6 作業台</button>`;
-  $('chips').querySelectorAll('button').forEach(b=>b.onclick=()=>{const id=+b.dataset.id;id===6?selectBench():select(M[id-1]);});
+    `<button class="chip bench${mode==='bench'?' on':''}${found[8]?' done':''}" data-id="8">8 作業台</button>`;
+  $('chips').querySelectorAll('button').forEach(b=>b.onclick=()=>{const id=+b.dataset.id;id===8?selectBench():select(M[id-1]);});
   $('cnt').textContent=count();
 }
 function resetCommon(){if(anim){cancelAnimationFrame(anim);anim=null;}p=0;liftK=0;lifted=false;everLifted=false;resultShown=false;$('lift').textContent='水を取り出す';$('lift').classList.remove('pulse');$('slider').disabled=false;}
@@ -363,7 +407,7 @@ function selectBench(){mode='bench';resetCommon();$('predict').classList.add('hi
 function modal(h){$('mcard').innerHTML=h;$('modal').classList.remove('hide');}
 function closeModal(){$('modal').classList.add('hide');}
 $('modal').addEventListener('pointerdown',e=>{if(e.target.id==='modal')closeModal();});
-const medal=()=>count()===6?'<div class="medal">★ 6この発見をぜんぶ集めた！ 水そうの名人！</div>':'';
+const medal=()=>count()===8?'<div class="medal">★ 8この発見をぜんぶ集めた！ 水そうの名人！</div>':'';
 function showResult(){
   const m=cur,ok=predicted===m.ans,isNew=!found[m.id];found[m.id]=true;sv('suiso_found',found);renderChips();
   modal(`<div class="big ${ok?'ok':'ng'}">${ok?'予想どおり！':'おしい！'}</div>
@@ -373,19 +417,19 @@ function showResult(){
   $('mNext').onclick=()=>{closeModal();m.id<M.length?select(M[m.id]):selectBench();};
   $('mStay').onclick=closeModal;
 }
-function benchDone(){if(found[6]){const t=BENCH.tanks[bAt];toast(`${bV} ÷ ${t.W*t.D} = ${fmt(bV/(t.W*t.D))}cm`);return;}
-  found[6]=true;sv('suiso_found',found);renderChips();
-  modal(`<div class="big ok">うつせた！</div><div class="find"><div class="lab">★ 発見 No.6　ゲット！</div>${BENCH.find}</div>${medal()}
+function benchDone(){if(found[8]){const t=BENCH.tanks[bAt];toast(`${bV} ÷ ${t.W*t.D} = ${fmt(bV/(t.W*t.D))}cm`);return;}
+  found[8]=true;sv('suiso_found',found);renderChips();
+  modal(`<div class="big ok">うつせた！</div><div class="find"><div class="lab">★ 発見 No.8　ゲット！</div>${BENCH.find}</div>${medal()}
     <div class="row"><button class="main" id="mStay">つづける</button></div>`);$('mStay').onclick=closeModal;}
 $('btnBook').onclick=()=>{
-  modal(`<div class="big ok" style="font-size:28px">発見図鑑 ${count()}/6</div>${medal()}
+  modal(`<div class="big ok" style="font-size:28px">発見図鑑 ${count()}/8</div>${medal()}
     <div class="book">${[...M,BENCH].map(m=>found[m.id]?`<div class="bk got"><b>No.${m.id} ${m.name}</b>${m.find}</div>`:'<div class="bk no">？</div>').join('')}</div>
     <div class="row"><button class="main" id="mClose">とじる</button><button id="mReset">記録をリセット</button></div>`);
   $('mClose').onclick=closeModal;
   $('mReset').onclick=()=>{modal(`<div class="big ng" style="font-size:26px">記録をリセット</div><p>集めた発見をぜんぶ消して、0にもどします。いいですか？</p>
     <div class="row"><button class="main" id="rYes">消して0にもどす</button><button id="rNo">やめる</button></div>`);
     $('rNo').onclick=()=>$('btnBook').onclick();
-    $('rYes').onclick=()=>{found={};sv('suiso_found',found);renderChips();closeModal();toast('記録をリセットしました');};};
+    $('rYes').onclick=()=>{found={v2:1};sv('suiso_found',found);renderChips();closeModal();toast('記録をリセットしました');};};
 };
 function intro(){
   modal(`<div class="big ok" style="font-size:30px">水そうの部屋</div>
@@ -394,6 +438,7 @@ function intro(){
       <p>① まず<b>予想</b>する。</p>
       <p>② 水を入れる・うつす・棒を入れる・しずめる・かたむける。ボタンかスライダーで動かそう。</p>
       <p>③「<b>水を取り出す</b>」で水を持ち上げると、水がどんな形になっているかが見える。</p>
+      <p>6・7番は、時間とともに水の深さがかわるようすを<b>グラフ</b>でも見られる。</p>
       <p>左の青い数は<b>かわらないもの</b>。いつも何がかわらないかに目をつけよう。</p>
       <p class="mut">右の画面は1本指で見る向き、2本指で拡大・移動。</p>
     </div>
