@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>水そうの部屋</title>
+<meta name="claude:search" content="中学受験算数の立体図形「水そうの水の高さ」を体感する学習ゲーム。水を入れる、別の水そうにうつす、棒やおもりを入れる、かたむける操作をしたあと、水をかたまりのまま取り出して形を見る。体積は変わらず高さは体積÷底面積になることを確かめる。iPad向けの3D教材。">
+<style>
+:root{--o:#ff7a2f;--t:#1fb5a8;--w:#2f9bd6;--ink:#2b2b3a;--mut:#8a8a99;--bg:#fffaf3;--line:#efe3d3;color-scheme:light}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1.55 -apple-system,"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;-webkit-user-select:none;user-select:none;overflow:hidden;touch-action:manipulation}
+button{font:inherit;font-size:16px;font-weight:700;border-radius:14px;padding:10px 14px;min-height:44px;cursor:pointer;background:#fff;color:var(--ink);border:2px solid var(--line);box-shadow:0 2px 0 #e5d9c9}
+button:disabled{opacity:.3}
+button.main{background:var(--o);color:#fff;border-color:var(--o);box-shadow:0 3px 0 #d65f1c}
+button.water{background:var(--w);color:#fff;border-color:var(--w);box-shadow:0 3px 0 #1f78ab}
+button.sel{background:#e4f6f3;border-color:var(--t);color:#147d74}
+.hide{display:none!important}
+.mut{color:var(--mut);font-size:14px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{height:58px;display:flex;align-items:center;gap:8px;padding:0 12px;background:#fff;border-bottom:2px solid var(--line)}
+header a{color:var(--t);font-weight:800;text-decoration:none;font-size:15px;white-space:nowrap;padding:10px 4px}
+.ttl{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ttl b{font-size:22px}.ttl span{margin-left:10px;color:var(--mut);font-size:14px}
+#btnBook b{color:var(--o);font-size:18px}
+</style>
+<header>
+  <a href="../">‹ 図形の部屋</a>
+  <div class="ttl"><b>水そうの部屋</b><span>水をかたまりのまま、取り出してみよう</span></div>
+  <button id="btnIntro">はじめに</button>
+  <button id="btnBook">発見 <b id="cnt">0</b>/6</button>
+</header>
+
+<style>
+main{display:grid;grid-template-columns:minmax(300px,34%) minmax(0,1fr);height:calc(100% - 58px)}
+#left{padding:10px 12px;display:flex;flex-direction:column;gap:10px;overflow-y:auto;border-right:2px solid var(--line)}
+#chips{display:flex;flex-wrap:wrap;gap:5px}
+.chip{padding:6px 10px;font-size:13px;min-height:38px;border-radius:12px}
+.chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.chip.done::after{content:" ★";color:var(--o)}
+.chip.on.done::after{color:#ffd166}
+.chip.bench{border-color:var(--t);color:#147d74}
+.chip.bench.on{background:var(--t);color:#fff}
+.box{background:#fff;border-radius:16px;border:2px solid var(--line);padding:12px 14px;line-height:1.7}
+.lab2{font-size:13px;font-weight:800;color:var(--mut);margin:0 0 4px}
+.kv{display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px dashed #eee3d4;padding:3px 0}
+.kv b{font-size:20px}
+.kv.keep b{color:var(--w)}
+.kv.keep span::after{content:"  かわらない";font-size:11px;color:var(--w);font-weight:800}
+.formula{margin-top:8px;font-weight:800;color:var(--o);font-size:17px}
+</style>
+<main>
+  <section id="left">
+    <div id="chips"></div>
+    <div class="box"><p class="lab2">いまの水</p><div id="nums"></div></div>
+    <div class="box mut" id="tip"></div>
+  </section>
+
+<style>
+#right{position:relative;display:flex;flex-direction:column;min-height:0}
+#three{flex:1;position:relative;touch-action:none;min-height:0;background:radial-gradient(ellipse at 50% 40%,#ffffff 0%,#f3ede3 100%)}
+#three canvas{display:block}
+#views{position:absolute;top:8px;right:8px;display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end;max-width:75%}
+#views button{font-size:13px;padding:6px 10px;min-height:40px}
+#bar{display:flex;align-items:center;gap:8px;padding:8px 10px;background:#fff;border-top:2px solid var(--line);flex-wrap:wrap}
+#slider{flex:1;min-width:140px;height:44px;accent-color:var(--w)}
+#sTxt{min-width:70px;text-align:right;font-weight:800;color:var(--w)}
+.pulse{animation:pl 1s ease-in-out infinite}
+@keyframes pl{50%{transform:scale(1.06)}}
+#predict{position:relative;z-index:3;margin:8px 10px 0;background:#fff;border-radius:18px;padding:14px;box-shadow:0 8px 28px rgba(60,40,20,.16);border:3px solid var(--o)}
+.lab{font-size:13px;color:var(--o);font-weight:800}
+#pq{font-size:19px;font-weight:800;margin-bottom:10px;line-height:1.45}
+#pch{display:flex;gap:8px;flex-wrap:wrap}
+#pch button{flex:1;min-width:120px;font-size:17px;padding:14px 10px}
+#toast{position:absolute;z-index:4;left:50%;top:58px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:30px;font-weight:700;font-size:15px;pointer-events:none;transition:opacity .4s;opacity:0;white-space:nowrap}
+@media (orientation:portrait){
+  main{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr)}
+  #left{border-right:none;border-bottom:2px solid var(--line);max-height:38vh}
+}
+</style>
+  <section id="right">
+    <div id="three">
+      <div id="views"><button data-v="naname" class="sel">斜め</button><button data-v="shomen">正面</button><button data-v="ue">真上</button><button data-v="yoko">真横</button><button id="centerBtn">まん中へ</button></div>
+      <div id="toast"></div>
+    </div>
+    <div id="predict" class="hide"><div id="pq"></div><div id="pch"></div></div>
+    <div id="bar">
+      <span id="acts"></span>
+      <input type="range" id="slider" min="0" max="1000" step="1" value="0" aria-label="操作の量">
+      <span id="sTxt"></span>
+      <button id="lift" class="water">水を取り出す</button>
+    </div>
+  </section>
+</main>
+
+<style>
+#modal{position:fixed;inset:0;background:rgba(40,30,20,.38);display:flex;align-items:center;justify-content:center;z-index:10;padding:16px}
+.card{background:#fff;border-radius:22px;padding:22px;width:min(560px,100%);max-height:88vh;overflow:auto;text-align:center;box-shadow:0 12px 40px rgba(0,0,0,.2)}
+.big{font-size:36px;font-weight:900;margin:2px 0 6px}
+.big.ok{color:var(--o)}.big.ng{color:var(--t)}
+.find{background:#eef7fd;border-radius:14px;padding:12px 14px;text-align:left;margin:12px 0;line-height:1.75}
+.row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.medal{background:var(--o);color:#fff;border-radius:14px;padding:12px;font-size:20px;font-weight:900;margin-bottom:14px}
+.book{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:12px 0;text-align:left}
+.bk{border-radius:12px;border:2px solid var(--line);padding:10px;font-size:13px;line-height:1.5;min-height:90px}
+.bk.got{background:#eef7fd;border-color:#bfe0f3}
+.bk b{display:block;font-size:14px;margin-bottom:2px}
+.bk.no{display:flex;align-items:center;justify-content:center;color:#ccc;font-size:28px;font-weight:900}
+.intro{text-align:left;line-height:1.85;font-size:16px}
+.intro p{margin:6px 0}
+</style>
+<div id="modal" class="hide"><div class="card" id="mcard"></div></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const PI=Math.PI;
+document.addEventListener('gesturestart',e=>e.preventDefault());
+const fmt=x=>String(Math.round(x*100)/100);
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const lerp=(a,b,k)=>a+(b-a)*k;
+function solve(f,lo,hi){for(let i=0;i<60;i++){const m=(lo+hi)/2;if(f(m)<0)lo=m;else hi=m;}return(lo+hi)/2;}
+
+/* 2Dの多角形を半平面 dot(p,u)<=c で切る */
+function clip2(poly,u,c){const out=[];for(let i=0;i<poly.length;i++){const p=poly[i],q=poly[(i+1)%poly.length],sp=p[0]*u[0]+p[1]*u[1]-c,sq=q[0]*u[0]+q[1]*u[1]-c;
+  if(sp<=1e-9)out.push(p);if((sp<-1e-9&&sq>1e-9)||(sp>1e-9&&sq<-1e-9)){const k=sp/(sp-sq);out.push([p[0]+(q[0]-p[0])*k,p[1]+(q[1]-p[1])*k]);}}return out;}
+const area2=p=>{let s=0;for(let i=0;i<p.length;i++){const a=p[i],b=p[(i+1)%p.length];s+=a[0]*b[1]-b[0]*a[1];}return Math.abs(s)/2;};
+
+/* ---------- ミッション ---------- */
+// 水そう：W横 D奥行き H高さ（cm）、x＝置く位置
+const TILT_MAX=Math.atan(10/12);
+const M=[
+ {id:1,name:'水を入れる',act:'水を入れる',need:true,
+  tanks:[{W:10,D:8,H:12,x:0}],
+  q:'たて8cm・横10cmの水そうに、480cm³の水を入れると、水の高さは？',ch:['4cm','6cm','8cm'],ans:1,
+  find:'水の高さ = 体積 ÷ 底面積 = 480 ÷ 80 = <b>6cm</b>。取り出した水は、<b>たて8・横10・高さ6の直方体</b>そのもの。',
+  tip:'「水を入れる」で水を入れたら、「水を取り出す」で水をかたまりのまま持ち上げてみよう。'},
+ {id:2,name:'うつしかえる',act:'となりへうつす',need:false,
+  tanks:[{W:10,D:8,H:12,x:-8},{W:6,D:8,H:14,x:8}],
+  q:'その水（480cm³）を、たて8cm・横6cmの細い水そうにうつすと、高さは？',ch:['6cm','8cm','10cm'],ans:2,
+  find:'形がかわっても<b>水の体積は480cm³のまま</b>。底面積が48cm²になったので 480 ÷ 48 = <b>10cm</b>。',
+  tip:'水をかたまりのまま持ち上げて、となりの水そうに入れる。入れると形がかわるよ。'},
+ {id:3,name:'棒を入れる',act:'棒を入れる',need:true,
+  tanks:[{W:10,D:8,H:12,x:0}],
+  q:'水の高さ6cmの水そう（底面80cm²）に、底面4cm×4cmの棒を底までまっすぐ入れると、水の高さは？',ch:['6.5cm','7.5cm','8cm'],ans:1,
+  find:'棒を入れると、水がいられる<b>底面積が 80 − 16 = 64cm²</b> にへる。480 ÷ 64 = <b>7.5cm</b>。取り出した水には、棒の形の<b>穴</b>があいている。',
+  tip:'棒を入れたあと「水を取り出す」と、水の形がどうなっているか見られるよ。'},
+ {id:4,name:'おもりをしずめる',act:'おもりをしずめる',need:true,
+  tanks:[{W:10,D:8,H:12,x:0}],
+  q:'水の高さ5cmの水そう（底面80cm²）に、1辺4cmの立方体をしずめると、水面は何cm上がる？',ch:['0.8cm','1.6cm','4cm'],ans:0,
+  find:'上がった水の体積 = しずめた立方体の体積（64cm³）。64 ÷ 80 = <b>0.8cm</b> 上がる。取り出した水の中には、立方体の形の<b>空どう</b>がある。',
+  tip:'しずめたあと取り出すと、水の中に立方体の形のすき間が見えるよ。'},
+ {id:5,name:'かたむける',act:'かたむける',need:false,
+  tanks:[{W:12,D:8,H:10,x:0}],
+  q:'横12cm・高さ10cmの水そうに、高さ5cmまで水がある。左を持ち上げて、水面が右上の角にとどいたとき、左はしの水の深さは？',ch:['0cm（底の角）','2cm','5cm'],ans:0,
+  find:'かたむけても水の体積は同じ。<b>正面から見た水の面積</b>（12×5 = 60cm²）がかわらない。水面が右上の角にとどくとき、水は<b>直角三角形</b>（12×10÷2 = 60cm²）で、左はしの深さは<b>0cm</b>。',
+  tip:'「正面」ボタンで横から見ると、水の形（長方形→台形→三角形）がよくわかるよ。'},
+];
+const BENCH={id:6,name:'作業台',find:'どの水そうにうつしても、水の体積はかわらない。<b>高さ = 体積 ÷ 底面積</b>。',
+  tanks:[{W:10,D:8,H:12,x:-12,n:'A'},{W:8,D:6,H:14,x:0,n:'B'},{W:6,D:4,H:22,x:10,n:'C'}]};
+
+/* ---------- 保存 ---------- */
+const ld=(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}};
+const sv=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+let found=ld('suiso_found',{});
+const count=()=>Object.keys(found).filter(k=>found[k]).length;
+
+/* ---------- 状態 ---------- */
+let mode='mission',cur=M[0],predicted=null,p=0,liftK=0,lifted=false,resultShown=false,everLifted=false;
+let bV=480,bAt=0,bFrom=0,bTo=0,bK=1;   // 作業台：水の量・いる水そう・うつし中
+
+/* ---------- 3D ---------- */
+const host=$('three');
+const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
+renderer.setPixelRatio(Math.min(2,window.devicePixelRatio||1));
+host.insertBefore(renderer.domElement,host.firstChild);
+const scene=new THREE.Scene();
+const camera=new THREE.PerspectiveCamera(38,1,0.1,400);
+scene.add(new THREE.HemisphereLight(0xffffff,0xc9c2b8,0.85));
+const dl=new THREE.DirectionalLight(0xffffff,0.55);dl.position.set(8,18,12);scene.add(dl);
+const grid=new THREE.GridHelper(60,30,0xe2d8cb,0xece5da);scene.add(grid);
+const world=new THREE.Group();scene.add(world);
+const waterMat=new THREE.MeshStandardMaterial({color:0x2f9bd6,transparent:true,opacity:.6,side:THREE.DoubleSide,depthWrite:false,roughness:.25});
+const glassMat=new THREE.MeshStandardMaterial({color:0xcfe6f2,transparent:true,opacity:.14,side:THREE.DoubleSide,depthWrite:false});
+const glassEdge=new THREE.LineBasicMaterial({color:0x7d97a6});
+const objMat=new THREE.MeshStandardMaterial({color:0xd9a36a,roughness:.6});
+let tankGroups=[],waterGroup=new THREE.Group(),objs=[],volLabel=null;world.add(waterGroup);
+
+function tankPose(t,i){ // 水そうの置き方（かたむきも）
+  const th=(mode==='mission'&&cur.id===5)?p*TILT_MAX:0;
+  if(th>0)return{pos:new THREE.Vector3(t.W/2-t.W*Math.cos(th),t.W*Math.sin(th),-t.D/2),rz:-th};
+  return{pos:new THREE.Vector3(t.x-t.W/2,0,-t.D/2),rz:0};
+}
+function tanks(){return mode==='mission'?cur.tanks:BENCH.tanks;}
+function buildTanks(){
+  tankGroups.forEach(g=>{world.remove(g);g.traverse(o=>o.geometry&&o.geometry.dispose());});tankGroups=[];
+  tanks().forEach(t=>{const g=new THREE.Group();
+    const bx=new THREE.BoxGeometry(t.W,t.H,t.D);bx.translate(t.W/2,t.H/2,t.D/2);
+    g.add(new THREE.Mesh(bx,glassMat));
+    // 上はあいている：上のふちだけ線
+    const e=new THREE.EdgesGeometry(bx);g.add(new THREE.LineSegments(e,glassEdge));
+    if(t.n){const s=sprite(t.n,'#7d97a6','#fff',1.3);s.position.set(t.W/2,t.H+1.2,t.D/2);g.add(s);}
+    world.add(g);tankGroups.push(g);});
+}
+function sprite(t,bg,fg,sz,wide){const c=document.createElement('canvas');c.width=wide?256:96;c.height=96;const x=c.getContext('2d');
+  if(bg){x.fillStyle=bg;if(wide){x.beginPath();x.roundRect?x.roundRect(4,14,248,68,30):x.rect(4,14,248,68);x.fill();}else{x.beginPath();x.arc(48,48,40,0,2*PI);x.fill();}}
+  x.fillStyle=fg;x.font=`bold ${wide?44:56}px sans-serif`;x.textAlign='center';x.textBaseline='middle';x.fillText(t,c.width/2,52);
+  const s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),depthTest:false}));s.scale.set(sz*(wide?2.67:1),sz,sz);s.renderOrder=6;return s;}
+
+/* 水の形をつくる（水そうの中の座標） */
+function layerGeo(W,D,y0,y1,hole){
+  if(y1-y0<1e-4)return null;
+  const sh=new THREE.Shape([new THREE.Vector2(0,0),new THREE.Vector2(W,0),new THREE.Vector2(W,-D),new THREE.Vector2(0,-D)]);
+  if(hole){const[a,b,c,d]=hole;sh.holes.push(new THREE.Path([new THREE.Vector2(a,-c),new THREE.Vector2(a,-d),new THREE.Vector2(b,-d),new THREE.Vector2(b,-c)]));}
+  const g=new THREE.ExtrudeGeometry(sh,{depth:y1-y0,bevelEnabled:false});g.rotateX(-PI/2);g.translate(0,y0,0);return g;
+}
+function polyGeo(poly,D){const g=new THREE.ExtrudeGeometry(new THREE.Shape(poly.map(v=>new THREE.Vector2(v[0],v[1]))),{depth:D,bevelEnabled:false});return g;}
+
+/* ---------- いまの状態を計算 ---------- */
+const HOLE=[3,7,2,6];   // 棒・おもりの位置（x3〜7, 奥行き2〜6）
+function stateNow(){
+  const s={layers:[],ti:0,obj:null,info:[],h:0};
+  if(mode==='bench'){
+    const T=BENCH.tanks,A=T[bFrom],B=T[bTo],k=bK;
+    const ha=bV/(A.W*A.D),hb=bV/(B.W*B.D);
+    if(k>=1){const t=T[bTo];s.ti=bTo;s.h=hb;s.layers=[[0,hb,null]];s.info=[['体積',bV+'cm³',1],['底面積',t.W*t.D+'cm²'],['水の高さ',fmt(hb)+'cm']];s.formula=`${bV} ÷ ${t.W*t.D} = ${fmt(hb)}cm`;}
+    else s.move=moveBox(A,B,ha,hb,k),s.info=[['体積',bV+'cm³',1],['うつしています…','']];
+    return s;
+  }
+  const id=cur.id;
+  if(id===1){const V=480*p,h=V/80;s.h=h;s.layers=[[0,h,null]];s.info=[['入れた水',fmt(V)+'cm³'],['底面積','80cm²',1],['水の高さ',fmt(h)+'cm']];s.formula=`${fmt(V)} ÷ 80 = ${fmt(h)}cm`;}
+  if(id===2){const[A,B]=cur.tanks;if(p<=0){s.ti=0;s.h=6;s.layers=[[0,6,null]];}else if(p>=1){s.ti=1;s.h=10;s.layers=[[0,10,null]];}else s.move=moveBox(A,B,6,10,p);
+    const base=p>=1?48:80;s.info=[['体積','480cm³',1],['底面積',p>0&&p<1?'…':base+'cm²'],['水の高さ',p>0&&p<1?'…':(p>=1?'10':'6')+'cm']];if(p<=0||p>=1)s.formula=`480 ÷ ${base} = ${p>=1?10:6}cm`;}
+  if(id===3){const yb=14-14*p,f=h=>80*h-16*Math.max(0,h-yb)-480,h=solve(f,0,12);s.h=h;
+    s.layers=[[0,Math.min(h,yb),null]];if(h>yb)s.layers.push([yb,h,HOLE]);
+    s.obj={box:[4,16,4],at:[5,yb+8,4]};const sub=clamp(h-yb,0,16);
+    s.info=[['水の体積','480cm³',1],['水がいられる底面積',(yb<h?64:80)+'cm²'],['水の高さ',fmt(h)+'cm']];s.formula=yb<h?`480 ÷ (80 − 16) = ${fmt(h)}cm`:'';}
+  if(id===4){const yb=8-8*p,occ=h=>16*clamp(h-yb,0,4),h=solve(h=>80*h-occ(h)-400,0,12);s.h=h;
+    s.layers=[[0,Math.min(h,yb),null]];if(h>yb)s.layers.push([yb,Math.min(h,yb+4),HOLE]);if(h>yb+4)s.layers.push([yb+4,h,null]);
+    s.obj={box:[4,4,4],at:[5,yb+2,4]};const v=occ(h);
+    s.info=[['水の体積','400cm³',1],['水にしずんだ体積',fmt(v)+'cm³'],['水の高さ',fmt(h)+'cm'],['上がった高さ',fmt(h-5)+'cm']];if(v>0)s.formula=`${fmt(v)} ÷ 80 = ${fmt(h-5)}cm 上がる`;}
+  if(id===5){const th=p*TILT_MAX,u=[-Math.sin(th),Math.cos(th)],R=[[0,0],[12,0],[12,10],[0,10]];
+    const ds=R.map(q=>q[0]*u[0]+q[1]*u[1]),c=solve(c=>area2(clip2(R,u,c))-60,Math.min(...ds),Math.max(...ds));
+    s.poly=clip2(R,u,c);const yl=clamp(c/u[1],0,10),yr=clamp((c-12*u[0])/u[1],0,10);
+    s.info=[['正面から見た水の面積',fmt(area2(s.poly))+'cm²',1],['水の体積','480cm³',1],['左はしの深さ',fmt(yl)+'cm'],['右はしの深さ',fmt(yr)+'cm'],['かたむき',Math.round(th*180/PI)+'°']];}
+  return s;
+}
+/* 水をかたまりのままとなりへ運ぶ（持ち上げ→横へ→おろしながら形がかわる） */
+function moveBox(A,B,ha,hb,k){
+  const top=Math.max(A.H,B.H)+3;let cx,y,w,d,h;
+  if(k<.3){const e=k/.3;cx=A.x;w=A.W;d=A.D;h=ha;y=e*top;}
+  else if(k<.65){const e=(k-.3)/.35;cx=lerp(A.x,B.x,e);w=A.W;d=A.D;h=ha;y=top;}
+  else{const e=(k-.65)/.35;cx=B.x;w=lerp(A.W,B.W,e);d=lerp(A.D,B.D,e);h=lerp(ha,hb,e);y=lerp(top,0,e);}
+  return{cx,y,w,d,h};
+}
+
+function render(){
+  const s=stateNow();
+  // 水そうの位置（かたむき）
+  tankGroups.forEach((g,i)=>{const pz=tankPose(tanks()[i],i);g.position.copy(pz.pos);g.rotation.set(0,0,pz.rz);});
+  // 水
+  waterGroup.children.slice().forEach(o=>{waterGroup.remove(o);o.geometry&&o.geometry.dispose();if(o.material&&o.material.map)o.material.map.dispose();});
+  const liftH=Math.max(...tanks().map(t=>t.H))+4,ly=liftK*liftH;
+  if(s.move){const m=s.move,g=new THREE.BoxGeometry(m.w,m.h,m.d);const mesh=new THREE.Mesh(g,waterMat);mesh.position.set(m.cx,m.y+m.h/2+ly,0);waterGroup.add(mesh);waterGroup.position.set(0,0,0);waterGroup.rotation.set(0,0,0);}
+  else{const t=tanks()[s.ti],pz=tankPose(t,s.ti);waterGroup.position.copy(pz.pos).add(new THREE.Vector3(0,ly,0));waterGroup.rotation.set(0,0,pz.rz);
+    if(s.poly){if(s.poly.length>=3)waterGroup.add(new THREE.Mesh(polyGeo(s.poly,t.D),waterMat));}
+    else s.layers.forEach(([a,b,hole])=>{const g=layerGeo(t.W,t.D,a,b,hole);if(g)waterGroup.add(new THREE.Mesh(g,waterMat));});
+    if(liftK>.5){const vol=mode==='bench'?bV:(cur.id===4?400:480);const lb=sprite(vol+'cm³','#2f9bd6','#fff',1.4,true);
+      const top=s.poly?Math.max(...s.poly.map(q=>q[1])):(s.h||0);lb.position.set(t.W/2,top+1.6,t.D/2);waterGroup.add(lb);}
+  }
+  // 棒・おもり
+  objs.forEach(o=>{o.parent&&o.parent.remove(o);o.geometry.dispose();});objs=[];
+  if(s.obj){const g=new THREE.BoxGeometry(...s.obj.box),m=new THREE.Mesh(g,objMat);m.position.set(...s.obj.at);tankGroups[0].add(m);objs.push(m);
+    const e=new THREE.LineSegments(new THREE.EdgesGeometry(g),new THREE.LineBasicMaterial({color:0x9a6a3a}));e.position.copy(m.position);tankGroups[0].add(e);objs.push(e);}
+  // 数
+  $('nums').innerHTML=s.info.map(([k,v,keep])=>`<div class="kv${keep?' keep':''}"><span>${k}</span><b>${v}</b></div>`).join('')+(s.formula?`<div class="formula">${s.formula}</div>`:'');
+}
+
+/* カメラ */
+const cam={th:.55,ph:.35,r:34},tgt=new THREE.Vector3(0,6,0);
+function frame(){const T=tanks(),x0=Math.min(...T.map(t=>t.x-t.W/2)),x1=Math.max(...T.map(t=>t.x+t.W/2)),h=Math.max(...T.map(t=>t.H));
+  tgt.set((x0+x1)/2,h*.75,0);cam.r=Math.max(x1-x0,h*1.6)*1.45+12;}
+function updCam(){camera.position.set(tgt.x+cam.r*Math.cos(cam.ph)*Math.sin(cam.th),tgt.y+cam.r*Math.sin(cam.ph),tgt.z+cam.r*Math.cos(cam.ph)*Math.cos(cam.th));camera.lookAt(tgt);}
+let camAnim=null;
+function camTo(th,ph){if(camAnim)cancelAnimationFrame(camAnim);const s={...cam},t0=performance.now();let dth=th-s.th;dth=Math.atan2(Math.sin(dth),Math.cos(dth));
+  camAnim=requestAnimationFrame(function st(now){const k=Math.min(1,(now-t0)/800),e=1-Math.pow(1-k,3);cam.th=s.th+dth*e;cam.ph=s.ph+(ph-s.ph)*e;if(k<1)camAnim=requestAnimationFrame(st);else camAnim=null;});}
+const VIEWS={naname:[.55,.35],shomen:[0,.03],ue:[0,1.54],yoko:[PI/2,.03]};
+function view(v){camTo(...VIEWS[v]);document.querySelectorAll('#views button[data-v]').forEach(b=>b.classList.toggle('sel',b.dataset.v===v));}
+document.querySelectorAll('#views button[data-v]').forEach(b=>b.onclick=()=>view(b.dataset.v));
+$('centerBtn').onclick=frame;
+let mid0=null;
+function twoPan(){const[a,b]=[...ptrs.values()],m=[(a.x+b.x)/2,(a.y+b.y)/2];if(mid0){const dx=m[0]-mid0[0],dy=m[1]-mid0[1],k=cam.r*.0016,st=Math.sin(cam.th),ct=Math.cos(cam.th),sp=Math.sin(cam.ph),cp=Math.cos(cam.ph);
+  tgt.x+=-dx*ct*k+dy*(-sp*st)*k;tgt.y+=dy*cp*k;tgt.z+=dx*st*k+dy*(-sp*ct)*k;}mid0=m;}
+const ptrs=new Map();let pinch0=0,r0=0;const cv=renderer.domElement;cv.style.touchAction='none';
+cv.addEventListener('pointerdown',e=>{try{cv.setPointerCapture(e.pointerId)}catch(_){};ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});if(ptrs.size===2){const[a,b]=[...ptrs.values()];pinch0=Math.hypot(a.x-b.x,a.y-b.y);r0=cam.r;mid0=null;}});
+cv.addEventListener('pointermove',e=>{const p0=ptrs.get(e.pointerId);if(!p0)return;const dx=e.clientX-p0.x,dy=e.clientY-p0.y;p0.x=e.clientX;p0.y=e.clientY;
+  if(ptrs.size===1){if(camAnim){cancelAnimationFrame(camAnim);camAnim=null;}document.querySelectorAll('#views button[data-v]').forEach(b=>b.classList.remove('sel'));cam.th-=dx*.008;cam.ph=Math.max(-.3,Math.min(1.54,cam.ph+dy*.008));}
+  else if(ptrs.size===2&&pinch0>0){twoPan();const[a,b]=[...ptrs.values()];cam.r=Math.max(10,Math.min(120,r0*pinch0/Math.max(Math.hypot(a.x-b.x,a.y-b.y),1)));}});
+const up=e=>{ptrs.delete(e.pointerId);if(ptrs.size<2)pinch0=0;};
+cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+cv.addEventListener('wheel',e=>{e.preventDefault();cam.r=Math.max(10,Math.min(120,cam.r*(1+e.deltaY*.001)));},{passive:false});
+function resize(){const w=host.clientWidth,h=host.clientHeight;if(w&&h){renderer.setSize(w,h);camera.aspect=w/h;camera.updateProjectionMatrix();}}
+new ResizeObserver(resize).observe(host);window.addEventListener('resize',resize);
+(function loop(){requestAnimationFrame(loop);updCam();renderer.render(scene,camera);})();
+
+/* ---------- 操作 ---------- */
+let anim=null;
+function tween(get,set,to,dur,done){if(anim)cancelAnimationFrame(anim);const a0=get(),t0=performance.now();
+  anim=requestAnimationFrame(function st(now){const k=Math.min(1,(now-t0)/Math.max(dur,1)),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;set(a0+(to-a0)*e);if(k<1)anim=requestAnimationFrame(st);else{anim=null;done&&done();}});}
+function setP(v){p=clamp(v,0,1);$('slider').value=Math.round(p*1000);sTxt();render();check();}
+function sTxt(){if(mode==='bench'){$('sTxt').textContent=bV+'cm³';return;}$('sTxt').textContent=cur.id===5?Math.round(p*TILT_MAX*180/PI)+'°':Math.round(p*100)+'%';}
+$('slider').addEventListener('input',e=>{if(anim){cancelAnimationFrame(anim);anim=null;}const v=+e.target.value/1000;
+  if(mode==='bench'){bV=Math.max(24,Math.round(v*480/24)*24);sTxt();render();return;}
+  if(lifted)return;setP(v);});
+function setLift(on){if(anim)return;if(mode==='mission'&&cur.id===2&&p>0&&p<1)return;lifted=on;$('lift').textContent=on?'水をもどす':'水を取り出す';$('lift').classList.remove('pulse');
+  $('slider').disabled=on;document.querySelectorAll('#acts button').forEach(b=>b.disabled=on||((mode==='mission')&&predicted===null));
+  tween(()=>liftK,v=>{liftK=v;render();},on?1:0,900,()=>{if(on){everLifted=true;check();}});}
+$('lift').onclick=()=>setLift(!lifted);
+function renderActs(){
+  if(mode==='bench'){$('acts').innerHTML=BENCH.tanks.map((t,i)=>`<button data-i="${i}" class="${i===bAt?'sel':''}">${t.n}へうつす</button>`).join(' ');
+    $('acts').querySelectorAll('button').forEach(b=>b.onclick=()=>moveTo(+b.dataset.i));$('slider').value=Math.round(bV/480*1000);sTxt();return;}
+  $('acts').innerHTML=`<button id="go" class="main">${cur.act} ▶</button>`;
+  $('go').onclick=()=>{$('go').classList.remove('pulse');const to=p>=1?0:1;tween(()=>p,setP,to,Math.abs(to-p)*(cur.id===2?3200:2600)+200);};
+}
+function moveTo(i){if(lifted||i===bAt||anim)return;bFrom=bAt;bTo=i;bK=0;render();
+  tween(()=>bK,v=>{bK=v;render();},1,2600,()=>{bAt=i;bK=1;render();renderActs();benchDone();});}
+let toastT;
+function toast(t){const el=$('toast');el.textContent=t;el.style.opacity=1;clearTimeout(toastT);toastT=setTimeout(()=>el.style.opacity=0,2800);}
+function check(){
+  if(mode!=='mission'||resultShown||predicted===null||p<1)return;
+  if(cur.need&&!everLifted){if(!lifted){$('lift').classList.add('pulse');toast('水を取り出して、形を見てみよう！');}return;}
+  resultShown=true;setTimeout(showResult,cur.need?300:700);
+}
+
+/* ---------- 部屋えらび ---------- */
+function renderChips(){
+  $('chips').innerHTML=M.map(m=>`<button class="chip${mode==='mission'&&m===cur?' on':''}${found[m.id]?' done':''}" data-id="${m.id}">${m.id} ${m.name}</button>`).join('')+
+    `<button class="chip bench${mode==='bench'?' on':''}${found[6]?' done':''}" data-id="6">6 作業台</button>`;
+  $('chips').querySelectorAll('button').forEach(b=>b.onclick=()=>{const id=+b.dataset.id;id===6?selectBench():select(M[id-1]);});
+  $('cnt').textContent=count();
+}
+function resetCommon(){if(anim){cancelAnimationFrame(anim);anim=null;}p=0;liftK=0;lifted=false;everLifted=false;resultShown=false;$('lift').textContent='水を取り出す';$('lift').classList.remove('pulse');$('slider').disabled=false;}
+function select(m){
+  mode='mission';cur=m;predicted=null;resetCommon();buildTanks();renderActs();setP(0);frame();view('naname');renderChips();
+  $('tip').textContent=m.tip;
+  document.querySelectorAll('#acts button').forEach(b=>b.disabled=true);$('slider').disabled=true;$('lift').disabled=true;
+  $('pq').innerHTML=`<span class="lab">まず予想しよう</span><br>${m.q}`;
+  $('pch').innerHTML=m.ch.map((t,i)=>`<button data-i="${i}">${t}</button>`).join('');
+  $('pch').querySelectorAll('button').forEach(b=>b.onclick=()=>{predicted=+b.dataset.i;$('predict').classList.add('hide');
+    document.querySelectorAll('#acts button').forEach(x=>x.disabled=false);$('slider').disabled=false;$('lift').disabled=false;$('go').classList.add('pulse');
+    toast('予想：'+m.ch[predicted]+'　たしかめよう！');});
+  $('predict').classList.remove('hide');
+}
+function selectBench(){mode='bench';resetCommon();$('predict').classList.add('hide');bAt=0;bFrom=0;bTo=0;bK=1;
+  buildTanks();renderActs();render();frame();view('naname');renderChips();$('lift').disabled=false;
+  $('tip').textContent='スライダーで水の量をきめて、A・B・Cの水そうにうつしてみよう。取り出すと、水の形がそのまま見えるよ。';}
+
+/* ---------- 結果・図鑑 ---------- */
+function modal(h){$('mcard').innerHTML=h;$('modal').classList.remove('hide');}
+function closeModal(){$('modal').classList.add('hide');}
+$('modal').addEventListener('pointerdown',e=>{if(e.target.id==='modal')closeModal();});
+const medal=()=>count()===6?'<div class="medal">★ 6この発見をぜんぶ集めた！ 水そうの名人！</div>':'';
+function showResult(){
+  const m=cur,ok=predicted===m.ans,isNew=!found[m.id];found[m.id]=true;sv('suiso_found',found);renderChips();
+  modal(`<div class="big ${ok?'ok':'ng'}">${ok?'予想どおり！':'おしい！'}</div>
+    <div>${ok?'':'じつは… '}こたえは <b>${m.ch[m.ans]}</b></div>
+    <div class="find"><div class="lab">★ 発見 No.${m.id}${isNew?'　ゲット！':''}</div>${m.find}</div>${medal()}
+    <div class="row"><button class="main" id="mNext">${m.id<M.length?'つぎの発見へ':'作業台へ'}</button><button id="mStay">水をもっと見る</button></div>`);
+  $('mNext').onclick=()=>{closeModal();m.id<M.length?select(M[m.id]):selectBench();};
+  $('mStay').onclick=closeModal;
+}
+function benchDone(){if(found[6]){const t=BENCH.tanks[bAt];toast(`${bV} ÷ ${t.W*t.D} = ${fmt(bV/(t.W*t.D))}cm`);return;}
+  found[6]=true;sv('suiso_found',found);renderChips();
+  modal(`<div class="big ok">うつせた！</div><div class="find"><div class="lab">★ 発見 No.6　ゲット！</div>${BENCH.find}</div>${medal()}
+    <div class="row"><button class="main" id="mStay">つづける</button></div>`);$('mStay').onclick=closeModal;}
+$('btnBook').onclick=()=>{
+  modal(`<div class="big ok" style="font-size:28px">発見図鑑 ${count()}/6</div>${medal()}
+    <div class="book">${[...M,BENCH].map(m=>found[m.id]?`<div class="bk got"><b>No.${m.id} ${m.name}</b>${m.find}</div>`:'<div class="bk no">？</div>').join('')}</div>
+    <div class="row"><button class="main" id="mClose">とじる</button><button id="mReset">記録をリセット</button></div>`);
+  $('mClose').onclick=closeModal;
+  $('mReset').onclick=()=>{modal(`<div class="big ng" style="font-size:26px">記録をリセット</div><p>集めた発見をぜんぶ消して、0にもどします。いいですか？</p>
+    <div class="row"><button class="main" id="rYes">消して0にもどす</button><button id="rNo">やめる</button></div>`);
+    $('rNo').onclick=()=>$('btnBook').onclick();
+    $('rYes').onclick=()=>{found={};sv('suiso_found',found);renderChips();closeModal();toast('記録をリセットしました');};};
+};
+function intro(){
+  modal(`<div class="big ok" style="font-size:30px">水そうの部屋</div>
+    <div class="intro">
+      <p>水そうの水を、<b style="color:var(--w)">かたまりのまま取り出せる</b>部屋。</p>
+      <p>① まず<b>予想</b>する。</p>
+      <p>② 水を入れる・うつす・棒を入れる・しずめる・かたむける。ボタンかスライダーで動かそう。</p>
+      <p>③「<b>水を取り出す</b>」で水を持ち上げると、水がどんな形になっているかが見える。</p>
+      <p>左の青い数は<b>かわらないもの</b>。いつも何がかわらないかに目をつけよう。</p>
+      <p class="mut">右の画面は1本指で見る向き、2本指で拡大・移動。</p>
+    </div>
+    <div class="row" style="margin-top:12px"><button class="main" id="mGo">はじめる</button></div>`);
+  $('mGo').onclick=()=>{closeModal();sv('suiso_intro',1);};
+}
+$('btnIntro').onclick=intro;
+
+resize();select(M[0]);
+if(!ld('suiso_intro',0))intro();
+}
+</script>
+</body>
+</html>
