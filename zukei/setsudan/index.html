@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>切断の部屋</title>
+<meta name="claude:search" content="中学受験算数の立体図形「立方体の切断」を体感する学習ゲーム。立方体の辺の上の3点を通る平面で切り、切り口の形を予想してから、切り口の線を1本ずつかくルールを見て、立体を切りはなして確かめる。作業台では辺をタップして自由に点を置ける。iPad向けの3D教材。">
+<style>
+:root{--o:#ff7a2f;--t:#1fb5a8;--r:#e8364f;--ink:#2b2b3a;--mut:#8a8a99;--bg:#fffaf3;--line:#efe3d3;color-scheme:light}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1.55 -apple-system,"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;-webkit-user-select:none;user-select:none;overflow:hidden;touch-action:manipulation}
+button{font:inherit;font-size:16px;font-weight:700;border-radius:14px;padding:10px 14px;min-height:44px;cursor:pointer;background:#fff;color:var(--ink);border:2px solid var(--line);box-shadow:0 2px 0 #e5d9c9}
+button:disabled{opacity:.3}
+button.main{background:var(--o);color:#fff;border-color:var(--o);box-shadow:0 3px 0 #d65f1c}
+button.sel{background:#e4f6f3;border-color:var(--t);color:#147d74}
+.hide{display:none!important}
+.mut{color:var(--mut);font-size:14px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{height:58px;display:flex;align-items:center;gap:8px;padding:0 12px;background:#fff;border-bottom:2px solid var(--line)}
+header a{color:var(--t);font-weight:800;text-decoration:none;font-size:15px;white-space:nowrap;padding:10px 4px}
+.ttl{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ttl b{font-size:22px}.ttl span{margin-left:10px;color:var(--mut);font-size:14px}
+#btnBook b{color:var(--o);font-size:18px}
+</style>
+<header>
+  <a href="../">‹ 図形の部屋</a>
+  <div class="ttl"><b>切断の部屋</b><span>3つの点を通るように、立方体を切ろう</span></div>
+  <button id="btnIntro">はじめに</button>
+  <button id="btnBook">発見 <b id="cnt">0</b>/7</button>
+</header>
+
+<style>
+main{display:grid;grid-template-columns:minmax(300px,36%) minmax(0,1fr);height:calc(100% - 58px)}
+#left{padding:10px 12px;display:flex;flex-direction:column;gap:10px;overflow-y:auto;border-right:2px solid var(--line)}
+#chips{display:flex;flex-wrap:wrap;gap:5px}
+.chip{padding:6px 10px;font-size:13px;min-height:38px;border-radius:12px}
+.chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.chip.done::after{content:" ★";color:var(--o)}
+.chip.on.done::after{color:#ffd166}
+.chip.bench{border-color:var(--t);color:#147d74}
+.chip.bench.on{background:var(--t);color:#fff}
+.box{background:#fff;border-radius:16px;border:2px solid var(--line);padding:10px 14px;line-height:1.6}
+.lab2{font-size:13px;font-weight:800;color:var(--mut);margin:0 0 6px}
+.rule{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border-radius:12px;margin-top:6px;font-size:14px;border:2px solid transparent;transition:background .3s}
+.rule i{font-style:normal;flex:none;width:26px;height:26px;border-radius:50%;background:#efe9df;display:grid;place-items:center;font-weight:900;font-size:14px}
+.rule.on{background:#fff0e4;border-color:#ffc9a3}
+.rule.on i{background:var(--o);color:#fff}
+#stepTxt{font-weight:800;color:var(--r);min-height:1.6em}
+#info .big2{font-size:22px;font-weight:900;color:var(--o)}
+#benchTools{display:flex;gap:8px}
+#benchTools button{flex:1}
+</style>
+<main>
+  <section id="left">
+    <div id="chips"></div>
+    <div class="box">
+      <p class="lab2">切り口のかき方 3つのルール</p>
+      <div class="rule" data-r="1"><i>1</i><div><b>同じ面の2点は、まっすぐ結ぶ</b></div></div>
+      <div class="rule" data-r="2"><i>2</i><div><b>向かい合う面の切り口は、平行</b></div></div>
+      <div class="rule" data-r="3"><i>3</i><div><b>辺をのばして、交わる点を使う</b><div class="mut">面の外まで線をのばすと、点が見つかる</div></div></div>
+      <div id="stepTxt"></div>
+    </div>
+    <div id="benchBox" class="box hide">
+      <p class="lab2">作業台：立方体の辺をタップして、点を3つ置こう</p>
+      <div class="mut" style="margin-bottom:8px">点は辺の 1cm ごとの目もり（頂点もOK）にくっつくよ</div>
+      <div id="benchTools"><button id="clearPts">点をぜんぶ消す</button></div>
+    </div>
+    <div id="info" class="box"></div>
+  </section>
+
+<style>
+#right{position:relative;display:flex;flex-direction:column;min-height:0}
+#three{flex:1;position:relative;touch-action:none;min-height:0;background:radial-gradient(ellipse at 50% 40%,#ffffff 0%,#f3ede3 100%)}
+#three canvas{display:block}
+#views{position:absolute;top:8px;right:8px;display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end;max-width:75%}
+#views button{font-size:13px;padding:6px 10px;min-height:40px}
+#bar{display:flex;align-items:center;gap:8px;padding:8px 10px;background:#fff;border-top:2px solid var(--line);flex-wrap:wrap}
+#bar button{flex:1;min-width:120px}
+.pulse{animation:pl 1s ease-in-out infinite}
+@keyframes pl{50%{transform:scale(1.06)}}
+#predict{position:relative;z-index:3;margin:8px 10px 0;background:#fff;border-radius:18px;padding:14px;box-shadow:0 8px 28px rgba(60,40,20,.16);border:3px solid var(--o)}
+.lab{font-size:13px;color:var(--o);font-weight:800}
+#pq{font-size:19px;font-weight:800;margin-bottom:10px;line-height:1.45}
+#pch{display:flex;gap:8px;flex-wrap:wrap}
+#pch button{flex:1;min-width:120px;font-size:17px;padding:14px 10px}
+#toast{position:absolute;z-index:4;left:50%;top:58px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:30px;font-weight:700;font-size:15px;pointer-events:none;transition:opacity .4s;opacity:0;white-space:nowrap}
+@media (orientation:portrait){
+  main{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr)}
+  #left{border-right:none;border-bottom:2px solid var(--line);max-height:40vh}
+}
+</style>
+  <section id="right">
+    <div id="three">
+      <div id="views"><button data-v="naname" class="sel">斜め</button><button data-v="shomen">正面</button><button data-v="ue">真上</button><button data-v="yoko">真横</button><button id="centerBtn">まん中へ</button></div>
+      <div id="toast"></div>
+    </div>
+    <div id="predict" class="hide"><div id="pq"></div><div id="pch"></div></div>
+    <div id="bar">
+      <button id="step" class="main">切り口の線をかく ▶</button>
+      <button id="cut">切りはなす</button>
+      <button id="back">もとにもどす</button>
+    </div>
+  </section>
+</main>
+
+<style>
+#modal{position:fixed;inset:0;background:rgba(40,30,20,.38);display:flex;align-items:center;justify-content:center;z-index:10;padding:16px}
+.card{background:#fff;border-radius:22px;padding:22px;width:min(560px,100%);max-height:88vh;overflow:auto;text-align:center;box-shadow:0 12px 40px rgba(0,0,0,.2)}
+.big{font-size:36px;font-weight:900;margin:2px 0 6px}
+.big.ok{color:var(--o)}.big.ng{color:var(--t)}
+.find{background:#fff5ea;border-radius:14px;padding:12px 14px;text-align:left;margin:12px 0;line-height:1.75}
+.calc{font-size:17px;margin:8px 0 16px}
+.row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.medal{background:var(--o);color:#fff;border-radius:14px;padding:12px;font-size:20px;font-weight:900;margin-bottom:14px}
+.book{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:12px 0;text-align:left}
+.bk{border-radius:12px;border:2px solid var(--line);padding:10px;font-size:13px;line-height:1.5;min-height:90px}
+.bk.got{background:#fff5ea;border-color:#ffd3b4}
+.bk b{display:block;font-size:14px;margin-bottom:2px}
+.bk.no{display:flex;align-items:center;justify-content:center;color:#ccc;font-size:28px;font-weight:900}
+.intro{text-align:left;line-height:1.85;font-size:16px}
+.intro p{margin:6px 0}
+</style>
+<div id="modal" class="hide"><div class="card" id="mcard"></div></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const PI=Math.PI,S=6,EPS=1e-6;
+document.addEventListener('gesturestart',e=>e.preventDefault());
+
+/* ---------- 立方体（1辺6cm） ---------- */
+const V={A:[0,6,6],B:[6,6,6],C:[6,6,0],D:[0,6,0],E:[0,0,6],F:[6,0,6],G:[6,0,0],H:[0,0,0]};
+const EDGES=[['A','B'],['B','C'],['C','D'],['D','A'],['E','F'],['F','G'],['G','H'],['H','E'],['A','E'],['B','F'],['C','G'],['D','H']];
+const FACES=[{k:1,c:6,vs:'ABCD'},{k:1,c:0,vs:'EFGH'},{k:2,c:6,vs:'ABFE'},{k:2,c:0,vs:'DCGH'},{k:0,c:0,vs:'ADHE'},{k:0,c:6,vs:'BCGF'}];
+const sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],add=(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]],mul=(a,k)=>[a[0]*k,a[1]*k,a[2]*k];
+const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+const len=a=>Math.hypot(...a),near=(a,b)=>len(sub(a,b))<1e-5;
+const mid=(a,b)=>mul(add(V[a],V[b]),.5);
+
+/* 3点を通る平面での切り口（順番にならべた多角形） */
+function section(P){
+  const n=cross(sub(P[1],P[0]),sub(P[2],P[0]));if(len(n)<EPS)return null;
+  const d=dot(n,P[0]),pts=[];
+  const push=p=>{if(!pts.some(q=>near(p,q)))pts.push(p);};
+  EDGES.forEach(([a,b])=>{const A=V[a],B=V[b],da=dot(n,A)-d,db=dot(n,B)-d,sc=len(n);
+    if(Math.abs(da)/sc<1e-7)push(A);if(Math.abs(db)/sc<1e-7)push(B);
+    if(da*db<0)push(add(A,mul(sub(B,A),da/(da-db))));});
+  if(pts.length<3)return null;
+  const c=mul(pts.reduce(add,[0,0,0]),1/pts.length),u=sub(pts[0],c),w=cross(n,u);
+  pts.sort((p,q)=>Math.atan2(dot(sub(p,c),w),dot(sub(p,c),u))-Math.atan2(dot(sub(q,c),w),dot(sub(q,c),u)));
+  if(polyArea(pts)<1e-3)return null;
+  return{n,d,pts};
+}
+function polyArea(p){let s=[0,0,0];for(let i=0;i<p.length;i++)s=add(s,cross(p[i],p[(i+1)%p.length]));return len(s)/2;}
+function faceOf(p,q){for(const f of FACES)if(Math.abs(p[f.k]-f.c)<1e-6&&Math.abs(q[f.k]-f.c)<1e-6)return f;return null;}
+const onFace=(p,f)=>Math.abs(p[f.k]-f.c)<1e-6;
+
+/* 切り口の線をかく順番と、使うルール */
+function lineMeet(p1,d1,p2,d2){const r=sub(p2,p1),a=dot(d1,d1),b=dot(d1,d2),c=dot(d2,d2),e=dot(d1,r),f=dot(d2,r),den=a*c-b*b;if(Math.abs(den)<1e-9)return null;const t=(e*c-b*f)/den,s=(b*e-a*f)/den;const X=add(p1,mul(d1,t)),Y=add(p2,mul(d2,s));return near(X,Y)?X:null;}
+function planSteps(sec,given){
+  const P=sec.pts,N=P.length,edges=P.map((p,i)=>({a:p,b:P[(i+1)%N],f:null,done:false}));
+  edges.forEach(e=>e.f=faceOf(e.a,e.b));
+  const K=[];given.forEach(g=>{if(!K.some(k=>near(k,g)))K.push(g);});
+  const known=p=>K.some(k=>near(k,p)),mark=p=>{if(!known(p))K.push(p);};
+  const onSeg=(p,e)=>{const d=sub(e.b,e.a),q=sub(p,e.a),L=len(d);if(len(cross(d,q))>1e-5*L)return false;const t=dot(q,d)/(L*L);return t>-1e-6&&t<1+1e-6;};
+  const kOn=e=>K.filter(k=>onSeg(k,e)).length;
+  const steps=[];
+  while(edges.some(e=>!e.done)){
+    let st=null;
+    for(const e of edges)if(!e.done&&kOn(e)>=2){st={e,rule:1};break;}
+    if(!st)for(const e of edges){if(e.done||kOn(e)<1)continue;
+      const opp=edges.find(o=>o.done&&o.f&&e.f&&o.f.k===e.f.k&&o.f.c!==e.f.c);if(opp){st={e,rule:2,ref:opp};break;}}
+    if(!st)for(const e of edges){if(e.done||!e.f)continue;
+      for(const g of edges){if(!g.done||!g.f||g.f.k===e.f.k)continue;
+        // eとgの面が共有する辺の直線
+        const k3=3-e.f.k-g.f.k,lp=[0,0,0];lp[e.f.k]=e.f.c;lp[g.f.k]=g.f.c;const ld=[0,0,0];ld[k3]=1;
+        const X=lineMeet(g.a,sub(g.b,g.a),lp,ld);if(!X)continue;
+        const kp=K.find(k=>onFace(k,e.f)&&!near(k,X)&&dot(sub(k,X),sub(k,X))>1e-6&&len(cross(sub(e.b,e.a),sub(k,X)))<1e-4*len(sub(e.b,e.a))*len(sub(k,X)));
+        if(kp){const ext=[[len(sub(g.a,X))<len(sub(g.b,X))?g.a:g.b,X],[X,len(sub(e.a,X))>len(sub(e.b,X))?e.a:e.b]];st={e,rule:3,ext,X};break;}}
+      if(st)break;}
+    if(!st){const e=edges.find(e=>!e.done);st={e,rule:0};}
+    st.e.done=true;mark(st.e.a);mark(st.e.b);steps.push(st);
+  }
+  return steps;
+}
+
+/* 切り口でわけた2つの立体（面のリストと体積） */
+function clip(poly,n,d,sign){const out=[];for(let i=0;i<poly.length;i++){const p=poly[i],q=poly[(i+1)%poly.length],sp=sign*(dot(n,p)-d),sq=sign*(dot(n,q)-d);
+  if(sp>=-1e-9)out.push(p);if((sp>1e-9&&sq<-1e-9)||(sp<-1e-9&&sq>1e-9))out.push(add(p,mul(sub(q,p),sp/(sp-sq))));}
+  const u=[];out.forEach(p=>{if(!u.some(q=>near(p,q)))u.push(p);});return u;}
+function pieces(sec){
+  const nn=mul(sec.n,1/len(sec.n)),dd=sec.d/len(sec.n);
+  return[1,-1].map(sign=>{const faces=[];let vol=0;
+    FACES.forEach(f=>{const poly=clip(f.vs.split('').map(c=>V[c]),nn,dd,sign);if(poly.length>=3){const nf=[0,0,0];nf[f.k]=f.c?1:-1;faces.push({poly,normal:nf});vol+=polyArea(poly)*dot(nf,poly[0])/3;}});
+    const ns=mul(nn,-sign);faces.push({poly:sec.pts,normal:ns,sec:true});vol+=polyArea(sec.pts)*dot(ns,sec.pts[0])/3;
+    return{faces,vol:Math.abs(vol),sign};});
+}
+
+/* 切り口の形の名前 */
+function shapeName(p){
+  const n=p.length,L=p.map((a,i)=>len(sub(p[(i+1)%n],a))),eq=(a,b)=>Math.abs(a-b)<1e-4;
+  const ang=p.map((a,i)=>{const u=sub(p[(i+n-1)%n],a),v=sub(p[(i+1)%n],a);return Math.acos(Math.max(-1,Math.min(1,dot(u,v)/len(u)/len(v))));});
+  const allL=L.every(x=>eq(x,L[0])),allA=ang.every(x=>eq(x,ang[0])),right=ang.some(x=>eq(x,PI/2));
+  const par=(i,j)=>len(cross(sub(p[(i+1)%n],p[i]),sub(p[(j+1)%n],p[j])))<1e-4;
+  if(n===3)return allL?'正三角形':right?(eq(L[0],L[1])||eq(L[1],L[2])||eq(L[0],L[2])?'直角二等辺三角形':'直角三角形'):(eq(L[0],L[1])||eq(L[1],L[2])||eq(L[0],L[2]))?'二等辺三角形':'三角形';
+  if(n===4){if(allL&&allA)return'正方形';if(allA)return'長方形';if(allL)return'ひし形';const p1=par(0,2),p2=par(1,3);if(p1&&p2)return'平行四辺形';if(p1||p2)return(p1?eq(L[1],L[3]):eq(L[0],L[2]))?'台形（等脚台形）':'台形';return'四角形';}
+  if(n===5)return'五角形';
+  if(n===6)return allL&&allA?'正六角形':'六角形';
+  return n+'角形';
+}
+function ratioText(v){const k=Math.round(v*1000)/1000;for(let den of [2,3,4,6,8,12,24,48]){const num=k/216*den;if(Math.abs(num-Math.round(num))<1e-3&&Math.round(num)>0){const g=gcd(Math.round(num),den);return Math.round(num)/g+'/'+den/g;}}return null;}
+const gcd=(a,b)=>b?gcd(b,a%b):a;
+const fmt=x=>String(Math.round(x*100)/100);
+
+/* ---------- ミッション ---------- */
+const M=[
+ {id:1,name:'3つの頂点',pts:[V.B,V.D,V.E],names:['B','D','E'],q:'頂点B・D・Eを通るように切ると、切り口は？',ch:['正三角形','直角三角形','長方形'],ans:0,
+  find:'3本の線は、どれも<b>正方形の対角線</b>で同じ長さ → <b>正三角形</b>。切り取った三角すいは立方体の<b>6分の1</b>（6×6÷2×6÷3 = 36cm³）。'},
+ {id:2,name:'対角の長方形',pts:[V.A,V.C,V.G],names:['A','C','G'],q:'頂点A・C・Gを通るように切ると、切り口は？',ch:['長方形','正方形','ひし形'],ans:0,
+  find:'たては6cm、横は正方形の対角線 → <b>長方形</b>（正方形ではない）。立方体は<b>ちょうど半分</b>の三角柱2つに分かれる。'},
+ {id:3,name:'台形',pts:[mid('A','B'),mid('A','D'),V.F],names:['P','Q','F'],sub:'P・QはAB・ADの真ん中',q:'辺ABの真ん中P、辺ADの真ん中Q、頂点Fを通るように切ると？',ch:['台形','三角形','五角形'],ans:0,
+  find:'上の面の切り口PQと、下の面の切り口は<b>平行</b>（ルール2）。平行な辺が1組 → <b>台形</b>（等脚台形）。'},
+ {id:4,name:'ひし形',pts:[V.A,mid('B','F'),V.G],names:['A','P','G'],sub:'PはBFの真ん中',q:'頂点A、辺BFの真ん中P、頂点Gを通るように切ると？',ch:['ひし形','長方形','正方形'],ans:0,
+  find:'4つの辺はどれも同じ長さ、でも角は直角じゃない → <b>ひし形</b>。向かい合う面の切り口は平行（ルール2）。立方体は半分ずつに分かれる。'},
+ {id:5,name:'五角形',pts:[mid('A','B'),mid('B','C'),V.H],names:['P','Q','H'],sub:'P・QはAB・BCの真ん中',q:'辺ABの真ん中P、辺BCの真ん中Q、頂点Hを通るように切ると？',ch:['五角形','台形','六角形'],ans:0,
+  find:'PQを面の外までのばして、辺DC・DAののばした線と交わる点を使う（ルール3）。そこからHに結ぶと、5つ目の頂点が見つかる → <b>五角形</b>。'},
+ {id:6,name:'正六角形',pts:[mid('A','D'),mid('C','D'),mid('F','G')],names:['P','Q','R'],sub:'AD・CD・FGの真ん中',q:'辺AD・CD・FGの真ん中を通るように切ると、切り口は？',ch:['正六角形','五角形','ひし形'],ans:0,
+  find:'6つの辺の<b>真ん中</b>を通る切り口は<b>正六角形</b>。立方体はちょうど半分に分かれる。'},
+];
+const BENCH={id:7,name:'作業台',find:'自分で3つの点を置いて切った。<b>点の位置しだいで、切り口は三角形から六角形まで</b>かわる。'};
+
+/* ---------- 保存 ---------- */
+const ld=(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}};
+const sv=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+let found=ld('setsudan_found',{});
+const count=()=>Object.keys(found).filter(k=>found[k]).length;
+
+/* ---------- 状態 ---------- */
+let mode='mission',cur=M[0],predicted=null,sec=null,steps=[],stepI=0,isCut=false,benchPts=[],PC=null;
+
+/* ---------- 3D ---------- */
+const host=$('three');
+const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
+renderer.setPixelRatio(Math.min(2,window.devicePixelRatio||1));
+host.insertBefore(renderer.domElement,host.firstChild);
+const scene=new THREE.Scene();
+const camera=new THREE.PerspectiveCamera(38,1,0.1,300);
+scene.add(new THREE.HemisphereLight(0xffffff,0xc9c2b8,0.8));
+const dl=new THREE.DirectionalLight(0xffffff,0.55);dl.position.set(8,14,12);scene.add(dl);
+const world=new THREE.Group();scene.add(world);
+const V3=a=>new THREE.Vector3(a[0],a[1],a[2]);
+// 立方体（まだ切っていないとき）
+const cubeMesh=new THREE.Mesh(new THREE.BoxGeometry(6,6,6),new THREE.MeshStandardMaterial({color:0xdcefff,transparent:true,opacity:.35,depthWrite:false,side:THREE.DoubleSide}));
+cubeMesh.position.set(3,3,3);world.add(cubeMesh);
+const cubeEdges=new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(EDGES.flatMap(([a,b])=>[V3(V[a]),V3(V[b])])),new THREE.LineBasicMaterial({color:0x55606a}));
+world.add(cubeEdges);
+function sprite(t,bg,fg,sz){const c=document.createElement('canvas');c.width=c.height=96;const x=c.getContext('2d');if(bg){x.fillStyle=bg;x.beginPath();x.arc(48,48,40,0,2*PI);x.fill();}x.fillStyle=fg;x.font='bold 56px sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(t,48,52);
+  const s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),depthTest:false}));s.scale.set(sz,sz,sz);s.renderOrder=6;return s;}
+const vLabels={};Object.keys(V).forEach(k=>{const s=sprite(k,null,'#55606a',.9);const p=V[k];s.position.set(p[0]+(p[0]?.45:-.45),p[1]+(p[1]?.45:-.45),p[2]+(p[2]?.45:-.45));world.add(s);vLabels[k]=s;});
+// タップ用の見えない辺
+const hitMat=new THREE.MeshBasicMaterial({visible:false});
+const edgeHits=EDGES.map(([a,b])=>{const A=V3(V[a]),B=V3(V[b]),g=new THREE.CylinderGeometry(.45,.45,6,6),m=new THREE.Mesh(g,hitMat);m.position.copy(A.clone().add(B).multiplyScalar(.5));m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),B.clone().sub(A).normalize());m.userData={a,b};world.add(m);return m;});
+let dyn=[];
+function addDyn(o){world.add(o);dyn.push(o);return o;}
+function clearDyn(){dyn.forEach(o=>{world.remove(o);if(o.geometry)o.geometry.dispose();if(o.material&&o.material.map)o.material.map.dispose();});dyn=[];}
+const cutMat=new THREE.MeshStandardMaterial({color:0xe8364f,roughness:.4});
+const extMat=new THREE.LineDashedMaterial({color:0xff7a2f,dashSize:.3,gapSize:.2});
+const secMat=new THREE.MeshStandardMaterial({color:0xff7a2f,transparent:true,opacity:.75,side:THREE.DoubleSide,depthWrite:false});
+const pieceMat=[new THREE.MeshStandardMaterial({color:0xbfe6f2,side:THREE.DoubleSide,roughness:.7,transparent:true,opacity:.92}),new THREE.MeshStandardMaterial({color:0xffe3a8,side:THREE.DoubleSide,roughness:.7,transparent:true,opacity:.92})];
+const secFaceMat=new THREE.MeshStandardMaterial({color:0xff7a2f,side:THREE.DoubleSide,roughness:.6});
+function tube(a,b,r,mat){const A=V3(a),B=V3(b),L=A.distanceTo(B);if(L<1e-6)return null;const g=new THREE.CylinderGeometry(r,r,L,10),m=new THREE.Mesh(g,mat);m.position.copy(A.clone().add(B).multiplyScalar(.5));m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),B.clone().sub(A).normalize());return m;}
+function polyGeo(poly){const g=new THREE.BufferGeometry(),pos=[];for(let i=1;i<poly.length-1;i++)pos.push(...poly[0],...poly[i],...poly[i+1]);g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.computeVertexNormals();return g;}
+let pieceGroups=[];
+
+function render3D(){
+  clearDyn();pieceGroups.forEach(g=>world.remove(g));pieceGroups=[];
+  const pts=mode==='mission'?cur.pts:benchPts,names=mode==='mission'?cur.names:benchPts.map((p,i)=>'PQR'[i]);
+  if(isCut&&PC){
+    cubeMesh.visible=false;cubeEdges.visible=false;Object.values(vLabels).forEach(s=>s.visible=false);
+    PC.forEach((pc,i)=>{const g=new THREE.Group();pc.faces.forEach(f=>{const m=new THREE.Mesh(polyGeo(f.poly),f.sec?secFaceMat:pieceMat[i]);g.add(m);
+      const ln=[];f.poly.forEach((p,j)=>{ln.push(V3(p),V3(f.poly[(j+1)%f.poly.length]));});g.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(ln),new THREE.LineBasicMaterial({color:0x55606a})));});
+      world.add(g);pieceGroups.push(g);});
+    return;
+  }
+  cubeMesh.visible=true;cubeEdges.visible=true;Object.values(vLabels).forEach(s=>s.visible=true);
+  // 点
+  pts.forEach((p,i)=>{const s=new THREE.Mesh(new THREE.SphereGeometry(.22,18,14),new THREE.MeshStandardMaterial({color:0xe8364f}));s.position.copy(V3(p));addDyn(s);
+    if(!Object.values(V).some(v=>near(v,p))||mode==='bench'){const l=sprite(names[i],'#e8364f','#fff',.8);l.position.copy(V3(p)).add(new THREE.Vector3(.0,.75,0));addDyn(l);}});
+  // かいた線
+  if(sec){
+    steps.slice(0,stepI).forEach((st,i)=>{const t=tube(st.e.a,st.e.b,.08,cutMat);if(t)addDyn(t);
+      if(st.rule===3&&i===stepI-1)st.ext.forEach(([a,b])=>{const l=new THREE.Line(new THREE.BufferGeometry().setFromPoints([V3(a),V3(b)]),extMat);l.computeLineDistances();addDyn(l);});
+      if(st.rule===3&&i===stepI-1){const x=new THREE.Mesh(new THREE.SphereGeometry(.18,14,10),new THREE.MeshStandardMaterial({color:0xff7a2f}));x.position.copy(V3(st.X));addDyn(x);}
+    });
+    if(stepI>=steps.length&&steps.length)addDyn(new THREE.Mesh(polyGeo(sec.pts),secMat));
+  }
+}
+let cutAnim=null;
+function animateCut(open){if(cutAnim)cancelAnimationFrame(cutAnim);const nn=mul(sec.n,1/len(sec.n)),t0=performance.now();
+  cutAnim=requestAnimationFrame(function st(now){const k=Math.min(1,(now-t0)/900),e=1-Math.pow(1-k,3),d=(open?e:1-e)*2.2;
+    pieceGroups.forEach((g,i)=>{const s=PC[i].sign;g.position.copy(V3(mul(nn,s*d)));});if(k<1)cutAnim=requestAnimationFrame(st);else cutAnim=null;});}
+
+/* カメラ */
+const cam={th:.6,ph:.42,r:24},tgt=new THREE.Vector3(3,3,3);
+function updCam(){camera.position.set(tgt.x+cam.r*Math.cos(cam.ph)*Math.sin(cam.th),tgt.y+cam.r*Math.sin(cam.ph),tgt.z+cam.r*Math.cos(cam.ph)*Math.cos(cam.th));camera.lookAt(tgt);}
+let camAnim=null;
+function camTo(th,ph){if(camAnim)cancelAnimationFrame(camAnim);const s={...cam},t0=performance.now();let dth=th-s.th;dth=Math.atan2(Math.sin(dth),Math.cos(dth));
+  camAnim=requestAnimationFrame(function st(now){const k=Math.min(1,(now-t0)/800),e=1-Math.pow(1-k,3);cam.th=s.th+dth*e;cam.ph=s.ph+(ph-s.ph)*e;if(k<1)camAnim=requestAnimationFrame(st);else camAnim=null;});}
+const VIEWS={naname:[.6,.42],shomen:[0,.03],ue:[0,1.54],yoko:[PI/2,.03]};
+function view(v){camTo(...VIEWS[v]);document.querySelectorAll('#views button[data-v]').forEach(b=>b.classList.toggle('sel',b.dataset.v===v));}
+document.querySelectorAll('#views button[data-v]').forEach(b=>b.onclick=()=>view(b.dataset.v));
+function center(){tgt.set(3,3,3);cam.r=24;}
+$('centerBtn').onclick=center;
+let mid0=null;
+function twoPan(){const[a,b]=[...ptrs.values()],m=[(a.x+b.x)/2,(a.y+b.y)/2];if(mid0){const dx=m[0]-mid0[0],dy=m[1]-mid0[1],k=cam.r*.0016,st=Math.sin(cam.th),ct=Math.cos(cam.th),sp=Math.sin(cam.ph),cp=Math.cos(cam.ph);
+  tgt.x+=-dx*ct*k+dy*(-sp*st)*k;tgt.y+=dy*cp*k;tgt.z+=dx*st*k+dy*(-sp*ct)*k;}mid0=m;}
+const ptrs=new Map();let pinch0=0,r0=0,tap=null;const cv=renderer.domElement;cv.style.touchAction='none';
+cv.addEventListener('pointerdown',e=>{try{cv.setPointerCapture(e.pointerId)}catch(_){};ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  tap=ptrs.size===1?{x:e.clientX,y:e.clientY,t:performance.now()}:null;
+  if(ptrs.size===2){const[a,b]=[...ptrs.values()];pinch0=Math.hypot(a.x-b.x,a.y-b.y);r0=cam.r;mid0=null;}});
+cv.addEventListener('pointermove',e=>{const p=ptrs.get(e.pointerId);if(!p)return;const dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;
+  if(tap&&Math.hypot(e.clientX-tap.x,e.clientY-tap.y)>8)tap=null;
+  if(ptrs.size===1&&!tap){if(camAnim){cancelAnimationFrame(camAnim);camAnim=null;}document.querySelectorAll('#views button[data-v]').forEach(b=>b.classList.remove('sel'));cam.th-=dx*.008;cam.ph=Math.max(-.6,Math.min(1.54,cam.ph+dy*.008));}
+  else if(ptrs.size===2&&pinch0>0){twoPan();const[a,b]=[...ptrs.values()];cam.r=Math.max(8,Math.min(60,r0*pinch0/Math.max(Math.hypot(a.x-b.x,a.y-b.y),1)));}});
+const up=e=>{if(tap&&ptrs.size===1&&performance.now()-tap.t<600)onTap(e);tap=null;ptrs.delete(e.pointerId);if(ptrs.size<2)pinch0=0;};
+cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',e=>{tap=null;ptrs.delete(e.pointerId);});
+cv.addEventListener('wheel',e=>{e.preventDefault();cam.r=Math.max(8,Math.min(60,cam.r*(1+e.deltaY*.001)));},{passive:false});
+function resize(){const w=host.clientWidth,h=host.clientHeight;if(w&&h){renderer.setSize(w,h);camera.aspect=w/h;camera.updateProjectionMatrix();}}
+new ResizeObserver(resize).observe(host);window.addEventListener('resize',resize);
+(function loop(){requestAnimationFrame(loop);updCam();renderer.render(scene,camera);})();
+
+/* 作業台：辺をタップして点を置く */
+const ray=new THREE.Raycaster();
+function onTap(e){
+  if(mode!=='bench'||isCut||benchPts.length>=3)return;
+  const r=cv.getBoundingClientRect(),ndc=new THREE.Vector2((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);
+  ray.setFromCamera(ndc,camera);const hit=ray.intersectObjects(edgeHits)[0];if(!hit||!hit.object||!hit.object.userData.a)return;
+  const{a,b}=hit.object.userData,A=V[a],B=V[b],P=[hit.point.x,hit.point.y,hit.point.z];
+  const t=Math.round(Math.max(0,Math.min(1,dot(sub(P,A),sub(B,A))/36))*6),q=add(A,mul(sub(B,A),t/6));
+  if(benchPts.some(p=>near(p,q)))return;
+  benchPts.push(q);
+  if(benchPts.length===3){const s=section(benchPts);if(!s||FACES.some(f=>s.pts.every(p=>onFace(p,f)))){benchPts.pop();toast('その3つの点では切れないよ。ちがう辺にしてみよう');render3D();updInfo();return;}prepare(benchPts);}
+  else{render3D();updInfo();}
+}
+$('clearPts').onclick=()=>selectBench();
+
+/* ---------- 流れ ---------- */
+const RULE=['この線は、ほかの方法で見つける（むずかしい切り方）','同じ面の2点を、まっすぐ結ぶ','向かい合う面の切り口と、平行にかく','辺をのばして交わる点を見つけ、そこから結ぶ'];
+function prepare(P){sec=section(P);steps=planSteps(sec,P);stepI=0;isCut=false;PC=pieces(sec);render3D();updInfo();setBtns();$('step').classList.add('pulse');}
+function setBtns(){
+  const ready=(mode==='mission'&&predicted!==null)||(mode==='bench'&&sec);
+  $('step').disabled=!ready||!sec||stepI>=steps.length||isCut;
+  $('cut').disabled=!ready||!sec||stepI<steps.length;
+  $('back').disabled=!ready||(!isCut&&stepI===0);
+  $('cut').textContent=isCut?'くっつける':'切りはなす';
+}
+function hlRule(r){document.querySelectorAll('.rule').forEach(el=>el.classList.toggle('on',+el.dataset.r===r));}
+$('step').onclick=()=>{if(stepI>=steps.length)return;$('step').classList.remove('pulse');const st=steps[stepI++];hlRule(st.rule);
+  $('stepTxt').textContent=`${stepI}本目：${RULE[st.rule]}`;render3D();updInfo();setBtns();
+  if(stepI>=steps.length){$('stepTxt').textContent=`切り口ができた！（${steps.length}本の線）`;$('cut').classList.add('pulse');}};
+$('cut').onclick=()=>{$('cut').classList.remove('pulse');
+  if(!isCut){isCut=true;render3D();animateCut(true);setBtns();updInfo();setTimeout(done,1000);}
+  else{animateCut(false);setTimeout(()=>{isCut=false;render3D();setBtns();updInfo();},950);}};
+$('back').onclick=()=>{if(cutAnim)cancelAnimationFrame(cutAnim);isCut=false;stepI=0;hlRule(0);$('stepTxt').textContent='';render3D();setBtns();updInfo();$('step').classList.add('pulse');};
+
+function updInfo(){
+  const el=$('info');
+  if(mode==='bench'&&!sec){el.innerHTML=`<div class="mut">置いた点：<b>${benchPts.length}</b> / 3</div>`;return;}
+  if(!sec){el.innerHTML='';return;}
+  const showShape=stepI>=steps.length&&(mode==='bench'||predicted!==null);
+  let h=`<div class="mut">切り口</div><div class="big2">${showShape?shapeName(sec.pts):'？'}</div>`;
+  if(isCut){const[a,b]=PC.map(p=>p.vol);h+=`<div style="margin-top:6px">2つの立体の体積<br><b>${fmt(a)}cm³</b> と <b>${fmt(b)}cm³</b>`;const ra=ratioText(Math.min(a,b));if(ra)h+=`<div class="mut">小さいほうは立方体（216cm³）の <b>${ra}</b></div>`;h+='</div>';}
+  el.innerHTML=h;
+}
+let toastT;
+function toast(t){const el=$('toast');el.textContent=t;el.style.opacity=1;clearTimeout(toastT);toastT=setTimeout(()=>el.style.opacity=0,2800);}
+
+function renderChips(){
+  $('chips').innerHTML=M.map(m=>`<button class="chip${mode==='mission'&&m===cur?' on':''}${found[m.id]?' done':''}" data-id="${m.id}">${m.id} ${m.name}</button>`).join('')+
+    `<button class="chip bench${mode==='bench'?' on':''}${found[7]?' done':''}" data-id="7">7 作業台</button>`;
+  $('chips').querySelectorAll('button').forEach(b=>b.onclick=()=>{const id=+b.dataset.id;id===7?selectBench():select(M[id-1]);});
+  $('cnt').textContent=count();
+}
+function reset(){if(cutAnim)cancelAnimationFrame(cutAnim);sec=null;steps=[];stepI=0;isCut=false;PC=null;hlRule(0);$('stepTxt').textContent='';$('cut').classList.remove('pulse');$('step').classList.remove('pulse');}
+function select(m){
+  mode='mission';cur=m;predicted=null;reset();$('benchBox').classList.add('hide');
+  sec=section(m.pts);steps=planSteps(sec,m.pts);PC=pieces(sec);render3D();updInfo();setBtns();renderChips();view('naname');center();
+  $('pq').innerHTML=`<span class="lab">まず予想しよう</span><br>${m.q}`;
+  $('pch').innerHTML=m.ch.map((t,i)=>`<button data-i="${i}">${t}</button>`).join('');
+  $('pch').querySelectorAll('button').forEach(b=>b.onclick=()=>{predicted=+b.dataset.i;$('predict').classList.add('hide');setBtns();updInfo();$('step').classList.add('pulse');
+    toast('予想：'+m.ch[predicted]+'　線を1本ずつかいてみよう！');});
+  $('predict').classList.remove('hide');
+}
+function selectBench(){mode='bench';benchPts=[];reset();$('predict').classList.add('hide');$('benchBox').classList.remove('hide');render3D();updInfo();setBtns();renderChips();}
+
+/* ---------- 結果・図鑑 ---------- */
+function modal(h){$('mcard').innerHTML=h;$('modal').classList.remove('hide');}
+function closeModal(){$('modal').classList.add('hide');}
+$('modal').addEventListener('pointerdown',e=>{if(e.target.id==='modal')closeModal();});
+const medal=()=>count()===7?'<div class="medal">★ 7この発見をぜんぶ集めた！ 切断の名人！</div>':'';
+function volLine(){const[a,b]=PC.map(p=>p.vol);const ra=ratioText(Math.min(a,b));return`2つの立体：<b>${fmt(a)}cm³</b> と <b>${fmt(b)}cm³</b>${ra?`<br><span class="mut">小さいほうは立方体の ${ra}</span>`:''}`;}
+function done(){
+  if(mode==='bench'){const isNew=!found[7];found[7]=true;sv('setsudan_found',found);renderChips();
+    if(!isNew){toast('切り口は '+shapeName(sec.pts)+'！');return;}
+    modal(`<div class="big ok">切れた！</div><div>切り口は <b>${shapeName(sec.pts)}</b></div>
+      <div class="find"><div class="lab">★ 発見 No.7　ゲット！</div>${BENCH.find}</div><div class="calc">${volLine()}</div>${medal()}
+      <div class="row"><button class="main" id="mStay">つづける</button></div>`);$('mStay').onclick=closeModal;return;}
+  const m=cur,ok=predicted===m.ans,isNew=!found[m.id];found[m.id]=true;sv('setsudan_found',found);renderChips();
+  modal(`<div class="big ${ok?'ok':'ng'}">${ok?'予想どおり！':'おしい！'}</div>
+    <div>${ok?'':'じつは… '}切り口は <b>${m.ch[m.ans]}</b></div>
+    <div class="find"><div class="lab">★ 発見 No.${m.id}${isNew?'　ゲット！':''}</div>${m.find}</div>
+    <div class="calc">${volLine()}</div>${medal()}
+    <div class="row"><button class="main" id="mNext">${m.id<M.length?'つぎの発見へ':'作業台へ'}</button><button id="mStay">切った立体を見る</button></div>`);
+  $('mNext').onclick=()=>{closeModal();m.id<M.length?select(M[m.id]):selectBench();};
+  $('mStay').onclick=closeModal;
+}
+$('btnBook').onclick=()=>{
+  modal(`<div class="big ok" style="font-size:28px">発見図鑑 ${count()}/7</div>${medal()}
+    <div class="book">${[...M,BENCH].map(m=>found[m.id]?`<div class="bk got"><b>No.${m.id} ${m.name}</b>${m.find}</div>`:'<div class="bk no">？</div>').join('')}</div>
+    <div class="row"><button class="main" id="mClose">とじる</button><button id="mReset">記録をリセット</button></div>`);
+  $('mClose').onclick=closeModal;
+  $('mReset').onclick=()=>{modal(`<div class="big ng" style="font-size:26px">記録をリセット</div><p>集めた発見をぜんぶ消して、0にもどします。いいですか？</p>
+    <div class="row"><button class="main" id="rYes">消して0にもどす</button><button id="rNo">やめる</button></div>`);
+    $('rNo').onclick=()=>$('btnBook').onclick();
+    $('rYes').onclick=()=>{found={};sv('setsudan_found',found);renderChips();closeModal();toast('記録をリセットしました');};};
+};
+function intro(){
+  modal(`<div class="big ok" style="font-size:30px">切断の部屋</div>
+    <div class="intro">
+      <p>1辺6cmの立方体を、<b style="color:var(--r)">赤い3つの点</b>を通る平面で切る。切り口はどんな形？</p>
+      <p>① まず<b>予想</b>する。</p>
+      <p>②「切り口の線をかく」を押すと、線が<b>1本ずつ</b>かける。左の<b>3つのルール</b>のどれを使ったか光るよ。</p>
+      <p>③ ぜんぶかけたら「<b>切りはなす</b>」。2つに分かれた立体を、回して見てみよう。</p>
+      <p>7番の<b>作業台</b>では、辺をタップして自分で点を置ける。</p>
+      <p class="mut">右の画面は1本指で見る向き、2本指で拡大・移動。</p>
+    </div>
+    <div class="row" style="margin-top:12px"><button class="main" id="mGo">はじめる</button></div>`);
+  $('mGo').onclick=()=>{closeModal();sv('setsudan_intro',1);};
+}
+$('btnIntro').onclick=intro;
+
+resize();select(M[0]);
+if(!ld('setsudan_intro',0))intro();
+}
+</script>
+</body>
+</html>
