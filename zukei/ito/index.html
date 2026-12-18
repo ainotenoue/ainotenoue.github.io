@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>糸の部屋</title>
+<meta name="claude:search" content="中学受験算数の立体図形「糸をまきつけた最短距離」を体感する学習ゲーム。直方体・円柱・円錐に糸をかけ、展開図の上で糸が通る点を動かして長さの変化を見る。立体をひらくと糸が一直線になることを確かめ、発見カードを集める。iPad向けの3D教材。">
+<style>
+:root{--o:#ff7a2f;--t:#1fb5a8;--r:#e8364f;--ink:#2b2b3a;--mut:#8a8a99;--bg:#fffaf3;--line:#efe3d3;color-scheme:light}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1.55 -apple-system,"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;-webkit-user-select:none;user-select:none;overflow:hidden;touch-action:manipulation}
+button{font:inherit;font-size:16px;font-weight:700;border-radius:14px;padding:10px 14px;min-height:44px;cursor:pointer;background:#fff;color:var(--ink);border:2px solid var(--line);box-shadow:0 2px 0 #e5d9c9}
+button:disabled{opacity:.3}
+button.main{background:var(--o);color:#fff;border-color:var(--o);box-shadow:0 3px 0 #d65f1c}
+button.sel{background:#e4f6f3;border-color:var(--t);color:#147d74}
+.hide{display:none!important}
+.mut{color:var(--mut);font-size:14px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{height:58px;display:flex;align-items:center;gap:8px;padding:0 12px;background:#fff;border-bottom:2px solid var(--line)}
+header a{color:var(--t);font-weight:800;text-decoration:none;font-size:15px;white-space:nowrap;padding:10px 4px}
+.ttl{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ttl b{font-size:22px}.ttl span{margin-left:10px;color:var(--mut);font-size:14px}
+#btnBook b{color:var(--o);font-size:18px}
+</style>
+<header>
+  <a href="../">‹ 図形の部屋</a>
+  <div class="ttl"><b>糸の部屋</b><span>いちばん短い道は、ひらくと見える</span></div>
+  <button id="btnIntro">はじめに</button>
+  <button id="btnBook">発見 <b id="cnt">0</b>/6</button>
+</header>
+
+<style>
+main{display:grid;grid-template-columns:minmax(320px,42%) minmax(0,1fr);height:calc(100% - 58px)}
+#left{padding:10px 12px;display:flex;flex-direction:column;gap:10px;overflow-y:auto;border-right:2px solid var(--line)}
+#chips{display:flex;flex-wrap:wrap;gap:5px}
+.chip{padding:6px 10px;font-size:13px;min-height:38px;border-radius:12px}
+.chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.chip.done::after{content:" ★";color:var(--o)}
+.chip.on.done::after{color:#ffd166}
+.lab2{font-size:13px;font-weight:800;color:var(--mut);margin:0}
+#netWrap{position:relative;width:100%;height:min(46vh,420px);background:#fff;border-radius:16px;border:2px solid var(--line);flex:none}
+#net{width:100%;height:100%;display:block;touch-action:none}
+#netHint{position:absolute;left:12px;right:12px;top:6px;font-size:14px;font-weight:700;color:var(--o);pointer-events:none}
+#len{background:#fff;border-radius:16px;border:2px solid var(--line);padding:10px 14px;line-height:1.6}
+#len .big2{font-size:30px;font-weight:900;color:var(--r)}
+#len .big2 small{font-size:16px}
+#acts{display:flex;gap:8px;flex-wrap:wrap}
+#acts button{flex:1}
+</style>
+<main>
+  <section id="left">
+    <div id="chips"></div>
+    <p class="lab2">展開図（ひらいた形）：白い丸を指で動かそう</p>
+    <div id="netWrap"><canvas id="net"></canvas><div id="netHint"></div></div>
+    <div id="len"></div>
+    <div id="acts"><button id="pin" class="main">ピンと張る</button><button id="undo">糸をもどす</button></div>
+  </section>
+
+<style>
+#right{position:relative;display:flex;flex-direction:column;min-height:0}
+#three{flex:1;position:relative;touch-action:none;min-height:0;background:radial-gradient(ellipse at 50% 40%,#ffffff 0%,#f3ede3 100%)}
+#three canvas{display:block}
+#views{position:absolute;top:8px;right:8px;display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end;max-width:70%}
+#views button{font-size:13px;padding:6px 10px;min-height:40px}
+#bar{display:flex;align-items:center;gap:8px;padding:8px 10px;background:#fff;border-top:2px solid var(--line);flex-wrap:wrap}
+#foldTxt{font-weight:800;color:var(--t);min-width:72px;text-align:center}
+#fold{flex:1;min-width:150px;height:44px;accent-color:var(--t)}
+.pulse{animation:pl 1s ease-in-out infinite}
+@keyframes pl{50%{transform:scale(1.08)}}
+#predict{position:absolute;z-index:3;left:12px;right:12px;bottom:12px;background:#fff;border-radius:18px;padding:14px;box-shadow:0 8px 28px rgba(60,40,20,.16);border:3px solid var(--o)}
+.lab{font-size:13px;color:var(--o);font-weight:800}
+#pq{font-size:19px;font-weight:800;margin-bottom:10px;line-height:1.45}
+#pch{display:flex;gap:8px;flex-wrap:wrap}
+#pch button{flex:1;min-width:130px;font-size:17px;padding:14px 10px}
+#toast{position:absolute;z-index:4;left:50%;top:58px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:30px;font-weight:700;font-size:15px;pointer-events:none;transition:opacity .4s;opacity:0;white-space:nowrap}
+@media (orientation:portrait){
+  main{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr)}
+  #left{border-right:none;border-bottom:2px solid var(--line);max-height:56vh}
+  #netWrap{height:30vh}
+}
+</style>
+  <section id="right">
+    <div id="three">
+      <div id="views"><button data-v="naname" class="sel">斜め</button><button data-v="shomen">正面</button><button data-v="ue">真上</button><button data-v="yoko">真横</button></div>
+      <div id="toast"></div>
+      <div id="predict" class="hide"><div id="pq"></div><div id="pch"></div></div>
+    </div>
+    <div id="bar">
+      <button id="close">とじる</button>
+      <input type="range" id="fold" min="0" max="100" step="1" value="0" aria-label="立体をひらく">
+      <button id="open" class="main">ひらく</button>
+      <span id="foldTxt">立体</span>
+    </div>
+  </section>
+</main>
+
+<style>
+#modal{position:fixed;inset:0;background:rgba(40,30,20,.38);display:flex;align-items:center;justify-content:center;z-index:10;padding:16px}
+.card{background:#fff;border-radius:22px;padding:22px;width:min(560px,100%);max-height:88vh;overflow:auto;text-align:center;box-shadow:0 12px 40px rgba(0,0,0,.2)}
+.big{font-size:36px;font-weight:900;margin:2px 0 6px}
+.big.ok{color:var(--o)}.big.ng{color:var(--t)}
+.badge{display:inline-block;background:var(--r);color:#fff;border-radius:20px;padding:2px 12px;font-weight:800;font-size:14px;margin-bottom:6px}
+.find{background:#fff5ea;border-radius:14px;padding:12px 14px;text-align:left;margin:12px 0;line-height:1.75}
+.calc{font-size:18px;margin:8px 0 16px}
+.row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.medal{background:var(--o);color:#fff;border-radius:14px;padding:12px;font-size:20px;font-weight:900;margin-bottom:14px}
+.book{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:12px 0;text-align:left}
+.bk{border-radius:12px;border:2px solid var(--line);padding:10px;font-size:13px;line-height:1.5;min-height:90px}
+.bk.got{background:#fff5ea;border-color:#ffd3b4}
+.bk b{display:block;font-size:14px;margin-bottom:2px}
+.bk.no{display:flex;align-items:center;justify-content:center;color:#ccc;font-size:28px;font-weight:900}
+.intro{text-align:left;line-height:1.85;font-size:16px}
+.intro p{margin:6px 0}
+</style>
+<div id="modal" class="hide"><div class="card" id="mcard"></div></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const PI=Math.PI;
+document.addEventListener('gesturestart',e=>e.preventDefault());
+
+/* ---------- 立体（展開図の座標 X,Y → 3Dの点） ---------- */
+const FACE=['#bfe6f2','#d6efc8'];
+function prism(ws,H){
+  const U=[0];ws.forEach(w=>U.push(U[U.length-1]+w));const W=U[U.length-1];
+  return{kind:'prism',ws,U,W,H,
+    patches:ws.map((w,i)=>({map:(a,b)=>[U[i]+a*w,b*H],na:1,nb:1,color:FACE[i%2]})),
+    F(X,Y,t){const turn=(1-t)*PI/2;let px=0,pz=0,th=0,i=0;X=Math.max(0,Math.min(W,X));
+      while(i<ws.length-1&&X>U[i+1]+1e-9){px+=ws[i]*Math.cos(th);pz-=ws[i]*Math.sin(th);th+=turn;i++;}
+      const d=X-U[i];return new THREE.Vector3(px+d*Math.cos(th),Y,pz-d*Math.sin(th));},
+    caps(){const c=ws.map((w,i)=>this.F(U[i],0,0));return[{pts:c,y:0},{pts:c,y:H}];}};
+}
+function cylinder(R,H){
+  const W=2*PI*R;
+  return{kind:'cyl',R,W,H,
+    patches:[{map:(a,b)=>[a*W,b*H],na:64,nb:1,color:FACE[0]}],
+    F(X,Y,t){if(t>.999)return new THREE.Vector3(X,Y,0);const rho=R/(1-t),ph=X/rho;return new THREE.Vector3(rho*Math.sin(ph),Y,-(rho-rho*Math.cos(ph)));},
+    caps(){return[{circle:R,c:[0,0,-R]},{circle:R,c:[0,H,-R]}];}};
+}
+function cone(L,r){
+  const al=2*PI*r/L;
+  return{kind:'cone',L,r,al,
+    patches:[{map:(a,b)=>[b*L*Math.cos(a*al),b*L*Math.sin(a*al)],na:Math.max(16,Math.round(al/PI*48)),nb:8,color:'#ffe3a8'}],
+    F(X,Y,t){const s=Math.hypot(X,Y);let ps=Math.atan2(Y,X);if(ps<-1e-9)ps+=2*PI;
+      const sb=r/L+(1-r/L)*t,cb=Math.sqrt(Math.max(0,1-sb*sb)),th=ps/sb;
+      return new THREE.Vector3(s*sb*Math.sin(th),(L-s)*cb,s*sb*Math.cos(th));},
+    caps(){return[{circle:r,c:[0,0,0]}];}};
+}
+
+/* ---------- 発見ミッション ---------- */
+const c45=Math.cos(PI/4);
+const M=[
+ {id:1,name:'直方体 2面',S:prism([4,2,4,2],6),A:[0,0],B:[6,6],segs:[[[4,0],[4,6]]],init:[.2],
+  q:'AからBまで、2つの面に糸をかける。いちばん短いとき、糸は真ん中の辺の<b>どの高さ</b>を通る？',ch:['2cm','3cm','4cm'],ans:2,
+  find:'いちばん短いのは、<b>展開図で A と B を一直線</b>に結んだとき。辺を通る高さは横の長さの比で決まる（6cm × 4/6 = 4cm）。',calc:'最短 ≒ 8.49cm（展開図の対角線）'},
+ {id:2,name:'直方体 3面',S:prism([4,2,4,2],5),A:[0,0],B:[10,5],segs:[[[4,0],[4,5]],[[6,0],[6,5]]],init:[.7,.3],
+  q:'3つの面をまたいでAからBへ。いちばん短いとき、2本の辺を通る高さは？',ch:['1cmと4cm','2cmと3cm','2.5cmと2.5cm'],ans:1,
+  find:'何面またいでも、<b>ひらけば一直線</b>。高さは横の長さに比例して上がる（横10cmで5cm上がるので、4cmで2cm、6cmで3cm）。',calc:'最短 ≒ 11.18cm'},
+ {id:3,name:'1周ぐるっと',S:prism([3,3,3,3],8),A:[0,0],B:[12,8],segs:[[[3,0],[3,8]],[[6,0],[6,8]],[[9,0],[9,8]]],init:[.6,.3,.9],
+  q:'四角柱のまわりを1周して、真上のBへ。いちばん短いとき、3本の辺を通る高さは？',ch:['2・4・6cm','1・4・7cm','3・4・5cm'],ans:0,
+  find:'ぐるっと1周すると、どの面でも<b>同じだけ上がる</b>。高さ8cmを<b>4等分</b>して 2・4・6cm。',calc:'最短 ≒ 14.42cm'},
+ {id:4,name:'円柱 1周',S:cylinder(2,6),A:[0,0],B:[4*PI,6],segs:[[[2*PI,0],[2*PI,6]]],init:[.15],
+  q:'円柱に糸を1周まいてBへ。側面をひらくと、いちばん短い糸はどんな線？',ch:['長方形の対角線','半円のような曲線','折れ線'],ans:0,
+  find:'円柱の側面をひらくと<b>長方形</b>。横の長さは <b>直径×3.14</b>。1周の最短の糸は、その<b>対角線</b>。ちょうど半周で高さも半分。',calc:'横 4×3.14 ≒ 12.56cm、最短 ≒ 13.92cm'},
+ {id:5,name:'円錐 1周',S:cone(12,3),A:[12,0],B:[0,12],segs:[[[0,0],[12*c45,12*c45]]],init:[.95],hideAngle:true,
+  q:'母線12cm・底面の半径3cmの円錐。側面をひらいたおうぎ形の<b>中心角</b>は？',ch:['60°','90°','120°'],ans:1,
+  find:'円錐の側面をひらくと<b>おうぎ形</b>。中心角 = 360° × 半径 ÷ 母線 = 360×3÷12 = <b>90°</b>。1周の最短の糸は、おうぎ形の中の直線。',calc:'最短 ≒ 16.97cm'},
+ {id:6,name:'中心角180°',S:cone(8,4),A:[8,0],B:[-8,0],segs:[[[0,0],[0,8]]],init:[.7],
+  q:'母線8cm・半径4cmの円錐（中心角180°）。1周するいちばん短い糸は、どこを通る？',ch:['頂点を通る','底の円にそって','側面のまん中あたり'],ans:0,
+  find:'中心角が180°以上だと、AとBを結ぶ直線は<b>頂点を通る</b>。糸の長さは<b>母線2本分</b>（8×2 = 16cm）。',calc:'最短 = 16cm'},
+];
+
+/* ---------- 保存 ---------- */
+const ld=(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}};
+const sv=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+let found=ld('ito_found',{});
+const count=()=>Object.keys(found).filter(k=>found[k]).length;
+
+/* ---------- 状態 ---------- */
+let cur=M[0],tau=[],fold=0,predicted=null,solved=false,selfFound=false,optTau=[],optLen=0;
+
+/* ---------- 糸の計算（展開図の上） ---------- */
+const lerp=(p,q,k)=>[p[0]+(q[0]-p[0])*k,p[1]+(q[1]-p[1])*k];
+function path(ts){return[cur.A,...cur.segs.map((s,i)=>lerp(s[0],s[1],ts[i])),cur.B];}
+function plen(ts){const p=path(ts);let s=0;for(let i=1;i<p.length;i++)s+=Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]);return s;}
+function optimize(){let ts=cur.segs.map(()=>.5);
+  for(let it=0;it<40;it++)for(let i=0;i<ts.length;i++){let lo=0,hi=1;for(let k=0;k<50;k++){const m1=lo+(hi-lo)/3,m2=hi-(hi-lo)/3;const a=ts.slice(),b=ts.slice();a[i]=m1;b[i]=m2;if(plen(a)<plen(b))hi=m2;else lo=m1;}ts[i]=(lo+hi)/2;}
+  return ts;}
+const fmt=x=>String(Math.round(x*100)/100);
+
+/* ---------- 3D ---------- */
+const host=$('three');
+const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
+renderer.setPixelRatio(Math.min(2,window.devicePixelRatio||1));
+host.insertBefore(renderer.domElement,host.firstChild);
+const scene=new THREE.Scene();
+const camera=new THREE.PerspectiveCamera(38,1,0.1,400);
+scene.add(new THREE.HemisphereLight(0xffffff,0xc9c2b8,0.8));
+const dl=new THREE.DirectionalLight(0xffffff,0.55);dl.position.set(6,12,10);scene.add(dl);
+const world=new THREE.Group();scene.add(world);
+const threadMat=new THREE.MeshStandardMaterial({color:0xe8364f,roughness:.4});
+const hiddenMat=new THREE.MeshBasicMaterial({color:0xe8364f,transparent:true,opacity:.28,depthTest:false});
+const edgeMat=new THREE.LineBasicMaterial({color:0x7d8a8a});
+const knobMat=new THREE.MeshStandardMaterial({color:0xffffff});
+const segMat=new THREE.LineBasicMaterial({color:0xff7a2f});
+let faceMeshes=[],capMeshes=[],dyn=[];
+function label(t,col){const c=document.createElement('canvas');c.width=c.height=96;const x=c.getContext('2d');x.fillStyle=col;x.beginPath();x.arc(48,48,40,0,2*PI);x.fill();x.fillStyle='#fff';x.font='bold 56px sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(t,48,52);
+  const s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),depthTest:false}));s.scale.set(.9,.9,.9);s.renderOrder=5;return s;}
+const lblA=label('A','#ff7a2f'),lblB=label('B','#1fb5a8');world.add(lblA,lblB);
+function disposeAll(arr){arr.forEach(o=>{world.remove(o);o.geometry&&o.geometry.dispose();});}
+function buildFaces(){
+  disposeAll(faceMeshes);disposeAll(capMeshes);faceMeshes=[];capMeshes=[];
+  cur.S.patches.forEach(p=>{
+    const g=new THREE.BufferGeometry(),n=(p.na+1)*(p.nb+1),pos=new Float32Array(n*3),idx=[];
+    for(let j=0;j<p.nb;j++)for(let i=0;i<p.na;i++){const a=j*(p.na+1)+i,b=a+1,c=a+p.na+1,d=c+1;idx.push(a,b,d,a,d,c);}
+    g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setIndex(idx);
+    const m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:p.color,side:THREE.DoubleSide,roughness:.7,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1}));
+    m.userData.p=p;world.add(m);faceMeshes.push(m);
+  });
+  cur.S.caps().forEach(c=>{
+    let g;
+    if(c.circle){g=new THREE.CircleGeometry(c.circle,64);g.rotateX(-PI/2);g.translate(...c.c);}
+    else{g=new THREE.ShapeGeometry(new THREE.Shape(c.pts.map(v=>new THREE.Vector2(v.x,v.z))));g.rotateX(PI/2);g.translate(0,c.y,0);}
+    const m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:0xf1ece4,side:THREE.DoubleSide,transparent:true,opacity:1,roughness:.8}));
+    world.add(m);capMeshes.push(m);
+  });
+}
+function updFaces(){
+  const t=fold/100,F=(X,Y)=>cur.S.F(X,Y,t);
+  faceMeshes.forEach(m=>{const p=m.userData.p,pos=m.geometry.attributes.position;let k=0;
+    for(let j=0;j<=p.nb;j++)for(let i=0;i<=p.na;i++){const[X,Y]=p.map(i/p.na,j/p.nb),v=F(X,Y);pos.setXYZ(k++,v.x,v.y,v.z);}
+    pos.needsUpdate=true;m.geometry.computeVertexNormals();m.geometry.computeBoundingSphere();});
+  capMeshes.forEach(m=>{const o=Math.max(0,1-t*5);m.material.opacity=o;m.visible=o>0;});
+}
+function normalAt(X,Y,t){const e=1e-3,p=cur.S.F(X,Y,t),a=cur.S.F(X+e,Y,t).sub(p),b=cur.S.F(X,Y+e,t).sub(p);const n=a.cross(b);return n.lengthSq()>0?n.normalize():n;}
+function lift(X,Y,t,d){return cur.S.F(X,Y,t).add(normalAt(X,Y,t).multiplyScalar(d));}
+function updThread(){
+  disposeAll(dyn);dyn=[];
+  const t=fold/100,P=path(tau),pts=[];
+  for(let i=1;i<P.length;i++){const n=40;for(let k=(i===1?0:1);k<=n;k++){const q=lerp(P[i-1],P[i],k/n);pts.push(lift(q[0],q[1],t,.05));}}
+  const curve=new THREE.CatmullRomCurve3(pts,false,'catmullrom',0);
+  const g=new THREE.TubeGeometry(curve,pts.length*2,.07,6,false);
+  const m1=new THREE.Mesh(g,threadMat),m2=new THREE.Mesh(g,hiddenMat);m2.renderOrder=3;
+  world.add(m1,m2);dyn.push(m1,m2);
+  // 糸が通る点（白い玉）
+  P.slice(1,-1).forEach(q=>{const s=new THREE.Mesh(new THREE.SphereGeometry(.16,16,12),knobMat);s.position.copy(lift(q[0],q[1],t,.06));world.add(s);dyn.push(s);});
+  // 面のさかい目と、糸が通る辺
+  const ln=[];cur.S.patches.forEach(p=>{const ring=[];const n=Math.max(p.na,16);
+    for(let i=0;i<=n;i++)ring.push(p.map(i/n,0));for(let j=1;j<=p.nb;j++)ring.push(p.map(1,j/p.nb));for(let i=n-1;i>=0;i--)ring.push(p.map(i/n,1));for(let j=p.nb-1;j>=0;j--)ring.push(p.map(0,j/p.nb));
+    for(let i=1;i<ring.length;i++)ln.push(cur.S.F(...ring[i-1],t),cur.S.F(...ring[i],t));});
+  const e=new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(ln),edgeMat);world.add(e);dyn.push(e);
+  cur.segs.forEach(s=>{const q=[];for(let k=0;k<=20;k++){const a=lerp(s[0],s[1],k/20);q.push(lift(a[0],a[1],t,.03));}const l=new THREE.Line(new THREE.BufferGeometry().setFromPoints(q),segMat);world.add(l);dyn.push(l);});
+  lblA.position.copy(lift(cur.A[0],cur.A[1],t,.55));lblB.position.copy(lift(cur.B[0],cur.B[1],t,.55));
+}
+/* カメラ */
+const cam={th:.55,ph:.32,r:20},tgt=new THREE.Vector3();
+function frame(){const box=new THREE.Box3();faceMeshes.forEach(m=>box.expandByObject(m));const c=box.getCenter(new THREE.Vector3()),sz=box.getSize(new THREE.Vector3());tgt.copy(c);cam.r=Math.max(sz.x,sz.y,sz.z)*1.6+6;}
+function updCam(){camera.position.set(tgt.x+cam.r*Math.cos(cam.ph)*Math.sin(cam.th),tgt.y+cam.r*Math.sin(cam.ph),tgt.z+cam.r*Math.cos(cam.ph)*Math.cos(cam.th));camera.lookAt(tgt);}
+let camAnim=null;
+function camTo(th,ph){if(camAnim)cancelAnimationFrame(camAnim);const s={...cam},t0=performance.now();let dth=th-s.th;dth=Math.atan2(Math.sin(dth),Math.cos(dth));
+  camAnim=requestAnimationFrame(function st(now){const k=Math.min(1,(now-t0)/800),e=1-Math.pow(1-k,3);cam.th=s.th+dth*e;cam.ph=s.ph+(ph-s.ph)*e;if(k<1)camAnim=requestAnimationFrame(st);else camAnim=null;});}
+const VIEWS={naname:[.55,.32],shomen:[0,.03],ue:[0,1.54],yoko:[PI/2,.03]};
+function view(v){camTo(...VIEWS[v]);document.querySelectorAll('#views button').forEach(b=>b.classList.toggle('sel',b.dataset.v===v));}
+document.querySelectorAll('#views button').forEach(b=>b.onclick=()=>view(b.dataset.v));
+const ptrs=new Map();let pinch0=0,r0=0;const cv=renderer.domElement;cv.style.touchAction='none';
+cv.addEventListener('pointerdown',e=>{try{cv.setPointerCapture(e.pointerId)}catch(_){};ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});if(ptrs.size===2){const[a,b]=[...ptrs.values()];pinch0=Math.hypot(a.x-b.x,a.y-b.y);r0=cam.r;}});
+cv.addEventListener('pointermove',e=>{const p=ptrs.get(e.pointerId);if(!p)return;const dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;
+  if(ptrs.size===1){if(camAnim){cancelAnimationFrame(camAnim);camAnim=null;}document.querySelectorAll('#views button').forEach(b=>b.classList.remove('sel'));cam.th-=dx*.008;cam.ph=Math.max(-.4,Math.min(1.54,cam.ph+dy*.008));}
+  else if(ptrs.size===2&&pinch0>0){const[a,b]=[...ptrs.values()];cam.r=Math.max(6,Math.min(80,r0*pinch0/Math.max(Math.hypot(a.x-b.x,a.y-b.y),1)));}});
+const up=e=>{ptrs.delete(e.pointerId);if(ptrs.size<2)pinch0=0;};
+cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+cv.addEventListener('wheel',e=>{e.preventDefault();cam.r=Math.max(6,Math.min(80,cam.r*(1+e.deltaY*.001)));},{passive:false});
+function resize(){const w=host.clientWidth,h=host.clientHeight;if(w&&h){renderer.setSize(w,h);camera.aspect=w/h;camera.updateProjectionMatrix();}drawNet();}
+new ResizeObserver(resize).observe(host);window.addEventListener('resize',resize);
+(function loop(){requestAnimationFrame(loop);updCam();renderer.render(scene,camera);})();
+
+/* ---------- 展開図（左） ---------- */
+const ncv=$('net');let NT=null;
+function netBounds(){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;cur.S.patches.forEach(p=>{for(let i=0;i<=24;i++)for(let j=0;j<=4;j++){const[X,Y]=p.map(i/24,j/4);x0=Math.min(x0,X);x1=Math.max(x1,X);y0=Math.min(y0,Y);y1=Math.max(y1,Y);}});return{x0,y0,x1,y1};}
+function drawNet(){
+  const W=ncv.clientWidth,H=ncv.clientHeight;if(!W)return;const dpr=Math.min(2,window.devicePixelRatio||1);
+  ncv.width=W*dpr;ncv.height=H*dpr;const x=ncv.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,W,H);
+  const b=netBounds(),pad=34,top=30,s=Math.min((W-2*pad)/(b.x1-b.x0),(H-pad-top-20)/(b.y1-b.y0));
+  const ox=(W-(b.x1-b.x0)*s)/2,oy=top+((H-top-pad)+(b.y1-b.y0)*s)/2;
+  const T=([X,Y])=>[ox+(X-b.x0)*s,oy-(Y-b.y0)*s];NT={T,s,ox,oy,b};
+  // 面
+  cur.S.patches.forEach(p=>{const n=Math.max(p.na,24);x.beginPath();
+    const ring=[];for(let i=0;i<=n;i++)ring.push(p.map(i/n,0));ring.push(p.map(1,1));for(let i=n;i>=0;i--)ring.push(p.map(i/n,1));
+    ring.forEach((v,i)=>{const[a,c]=T(v);i?x.lineTo(a,c):x.moveTo(a,c);});x.closePath();x.fillStyle=p.color;x.fill();x.strokeStyle='#9aa7a7';x.lineWidth=1.5;x.stroke();});
+  // 寸法
+  x.fillStyle='#6d6d7a';x.font='bold 13px sans-serif';x.textAlign='center';
+  const S=cur.S;
+  if(S.kind==='prism'){S.ws.forEach((w,i)=>{const[a,c]=T([S.U[i]+w/2,0]);x.fillText(w+'cm',a,c+18);});const[a,c]=T([0,S.H/2]);x.textAlign='right';x.fillText(S.H+'cm',a-6,c+4);}
+  if(S.kind==='cyl'){const[a,c]=T([S.W/2,0]);x.fillText('直径'+2*S.R+'×3.14 ≒ '+fmt(S.W)+'cm',a,c+18);const[d,e]=T([0,S.H/2]);x.textAlign='right';x.fillText(S.H+'cm',d-6,e+4);}
+  if(S.kind==='cone'){const[a,c]=T([S.L/2,0]);x.fillText('母線'+S.L+'cm',a,c+18);const[d,e]=T([0,0]);x.fillStyle='#b8480f';x.fillText('中心角 '+((cur.hideAngle&&!solved)?'？':Math.round(S.al*180/PI))+'°',d+(S.al>PI*0.9?0:34),e-(S.al>PI*0.9?12:-2)-6);}
+  // 糸が通れる辺
+  x.setLineDash([7,5]);x.strokeStyle='#ff7a2f';x.lineWidth=3;cur.segs.forEach(sg=>{const[a,c]=T(sg[0]),[d,e]=T(sg[1]);x.beginPath();x.moveTo(a,c);x.lineTo(d,e);x.stroke();});x.setLineDash([]);
+  // 糸
+  const P=path(tau).map(T);x.strokeStyle='#e8364f';x.lineWidth=5;x.lineJoin='round';x.lineCap='round';x.beginPath();P.forEach(([a,c],i)=>i?x.lineTo(a,c):x.moveTo(a,c));x.stroke();
+  // A,B
+  [[cur.A,'A','#ff7a2f'],[cur.B,'B','#1fb5a8']].forEach(([v,t,col])=>{const[a,c]=T(v);x.fillStyle=col;x.beginPath();x.arc(a,c,12,0,2*PI);x.fill();x.fillStyle='#fff';x.font='bold 14px sans-serif';x.textAlign='center';x.fillText(t,a,c+5);});
+  // つまむ点
+  P.slice(1,-1).forEach(([a,c])=>{x.fillStyle='#fff';x.strokeStyle='#e8364f';x.lineWidth=3;x.beginPath();x.arc(a,c,14,0,2*PI);x.fill();x.stroke();});
+  $('netHint').textContent=solved?'一直線になった！':'白い丸を動かして、糸をいちばん短くしよう';
+}
+let dragI=-1;
+ncv.addEventListener('pointerdown',e=>{if(!NT||predicted===null)return;const r=ncv.getBoundingClientRect(),px=e.clientX-r.left,py=e.clientY-r.top;
+  const P=path(tau).slice(1,-1).map(NT.T);let best=-1,bd=44;P.forEach(([a,c],i)=>{const d=Math.hypot(a-px,c-py);if(d<bd){bd=d;best=i;}});
+  if(best>=0){dragI=best;try{ncv.setPointerCapture(e.pointerId)}catch(_){}}});
+ncv.addEventListener('pointermove',e=>{if(dragI<0)return;const r=ncv.getBoundingClientRect(),px=e.clientX-r.left,py=e.clientY-r.top;
+  const X=NT.b.x0+(px-NT.ox)/NT.s,Y=NT.b.y0+(NT.oy-py)/NT.s,[p0,p1]=cur.segs[dragI];const dx=p1[0]-p0[0],dy=p1[1]-p0[1];
+  tau[dragI]=Math.max(0,Math.min(1,((X-p0[0])*dx+(Y-p0[1])*dy)/(dx*dx+dy*dy)));redraw();});
+const endDrag=()=>{if(dragI<0)return;dragI=-1;check(true);};
+ncv.addEventListener('pointerup',endDrag);ncv.addEventListener('pointercancel',endDrag);
+
+/* ---------- 表示の更新 ---------- */
+function updLen(){
+  const L=plen(tau),d=L-optLen;
+  $('len').innerHTML=`<div class="mut">糸の長さ（展開図で測ると）</div><div class="big2">≒ ${fmt(L)}<small> cm</small></div>`+
+    (solved?`<div><b style="color:var(--r)">いちばん短い！</b> 展開図でAとBが<b>一直線</b>になっている。</div>`:
+     `<div class="mut">${predicted===null?'まず右で予想しよう':(d<.3?'もう少し…！':'白い丸を動かすと長さがかわるよ')}</div>`);
+}
+function redraw(){updThread();drawNet();updLen();}
+function setFold(v){fold=Math.max(0,Math.min(100,v));$('fold').value=fold;$('foldTxt').textContent=fold<=0?'立体':fold>=100?'展開図':'ひらき中';updFaces();updThread();}
+let fAnim=null;
+function animFold(to){if(fAnim)cancelAnimationFrame(fAnim);const f0=fold,t0=performance.now(),dur=Math.abs(to-f0)*22+200;
+  fAnim=requestAnimationFrame(function st(now){const k=Math.min(1,(now-t0)/dur),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;setFold(f0+(to-f0)*e);if(k<1)fAnim=requestAnimationFrame(st);else{fAnim=null;frame();}});}
+$('fold').addEventListener('input',e=>{if(fAnim){cancelAnimationFrame(fAnim);fAnim=null;}setFold(+e.target.value);});
+$('fold').addEventListener('change',frame);
+$('open').onclick=()=>{$('open').classList.remove('pulse');animFold(100);};
+$('close').onclick=()=>animFold(0);
+let tAnim=null;
+function animTau(to,done){if(tAnim)cancelAnimationFrame(tAnim);const t0=performance.now(),from=tau.slice();
+  tAnim=requestAnimationFrame(function st(now){const k=Math.min(1,(now-t0)/900),e=1-Math.pow(1-k,3);tau=from.map((v,i)=>v+(to[i]-v)*e);redraw();if(k<1)tAnim=requestAnimationFrame(st);else{tAnim=null;done&&done();}});}
+$('pin').onclick=()=>{if(predicted===null)return;$('pin').classList.remove('pulse');animTau(optTau,()=>check(false));};
+$('undo').onclick=()=>{solved=false;animTau(cur.init.slice());};
+let toastT;
+function toast(t){const el=$('toast');el.textContent=t;el.style.opacity=1;clearTimeout(toastT);toastT=setTimeout(()=>el.style.opacity=0,2800);}
+function check(byHand){
+  if(solved||predicted===null)return;
+  if(plen(tau)-optLen<=optLen*.004+.01){solved=true;selfFound=byHand;tau=optTau.slice();redraw();showResult();}
+}
+
+/* ---------- ミッション ---------- */
+function renderChips(){
+  $('chips').innerHTML=M.map(m=>`<button class="chip${m===cur?' on':''}${found[m.id]?' done':''}" data-id="${m.id}">${m.id} ${m.name}</button>`).join('');
+  $('chips').querySelectorAll('button').forEach(b=>b.onclick=()=>select(M[+b.dataset.id-1]));
+  $('cnt').textContent=count();
+}
+function select(m){
+  cur=m;tau=m.init.slice();predicted=null;solved=false;
+  optTau=optimize();optLen=plen(optTau);
+  if(fAnim){cancelAnimationFrame(fAnim);fAnim=null;}
+  fold=0;$('fold').value=0;$('foldTxt').textContent='立体';
+  buildFaces();updFaces();frame();view('naname');redraw();renderChips();
+  $('pin').disabled=true;
+  $('pq').innerHTML=`<span class="lab">まず予想しよう</span><br>${m.q}`;
+  $('pch').innerHTML=m.ch.map((t,i)=>`<button data-i="${i}">${t}</button>`).join('');
+  $('pch').querySelectorAll('button').forEach(b=>b.onclick=()=>{predicted=+b.dataset.i;$('predict').classList.add('hide');$('pin').disabled=false;updLen();
+    toast('予想：'+m.ch[predicted]+'　白い丸を動かしてたしかめよう！');$('open').classList.add('pulse');});
+  $('predict').classList.remove('hide');
+}
+
+/* ---------- 結果・図鑑 ---------- */
+function modal(h){$('mcard').innerHTML=h;$('modal').classList.remove('hide');}
+function closeModal(){$('modal').classList.add('hide');}
+$('modal').addEventListener('pointerdown',e=>{if(e.target.id==='modal')closeModal();});
+const medal=()=>count()===M.length?'<div class="medal">★ 6この発見をぜんぶ集めた！ 糸の名人！</div>':'';
+function showResult(){
+  const m=cur,ok=predicted===m.ans,isNew=!found[m.id];found[m.id]=true;sv('ito_found',found);renderChips();
+  setTimeout(()=>{
+    modal(`${selfFound?'<div class="badge">自分の手で見つけた！</div>':''}<div class="big ${ok?'ok':'ng'}">${ok?'予想どおり！':'おしい！'}</div>
+      <div>${ok?'':'じつは… '}こたえは <b>${m.ch[m.ans]}</b></div>
+      <div class="find"><div class="lab">★ 発見 No.${m.id}${isNew?'　ゲット！':''}</div>${m.find}</div>
+      <div class="calc">${m.calc}</div>${medal()}
+      <div class="row"><button class="main" id="mOpen">立体をひらいて見る</button><button id="mNext">${m.id<M.length?'つぎの発見へ':'もう一度1番から'}</button></div>`);
+    $('mOpen').onclick=()=>{closeModal();animFold(100);};
+    $('mNext').onclick=()=>{closeModal();select(M[m.id%M.length]);};
+  },500);
+}
+$('btnBook').onclick=()=>{
+  modal(`<div class="big ok" style="font-size:28px">発見図鑑 ${count()}/${M.length}</div>${medal()}
+    <div class="book">${M.map(m=>found[m.id]?`<div class="bk got"><b>No.${m.id} ${m.name}</b>${m.find}</div>`:'<div class="bk no">？</div>').join('')}</div>
+    <div class="row"><button class="main" id="mClose">とじる</button></div>`);
+  $('mClose').onclick=closeModal;
+};
+function intro(){
+  modal(`<div class="big ok" style="font-size:30px">糸の部屋</div>
+    <div class="intro">
+      <p>立体の上で、点Aから点Bまで<b style="color:var(--r)">赤い糸</b>をかける。いちばん短くなるのはどんなとき？</p>
+      <p>① まず<b>予想</b>する。</p>
+      <p>② 左の展開図で<b>白い丸</b>を動かすと、右の立体の糸も動く。長さがいちばん短くなる所をさがそう。</p>
+      <p>③「<b>ひらく</b>」で立体を展開図にひらける。糸がどんな線になっているか見てみよう。</p>
+      <p class="mut">こまったら「ピンと張る」。右の画面は1本指で見る向き、2本指で拡大。</p>
+    </div>
+    <div class="row" style="margin-top:12px"><button class="main" id="mGo">はじめる</button></div>`);
+  $('mGo').onclick=()=>{closeModal();sv('ito_intro',1);};
+}
+$('btnIntro').onclick=intro;
+
+resize();select(M[0]);
+if(!ld('ito_intro',0))intro();
+}
+</script>
+</body>
+</html>
