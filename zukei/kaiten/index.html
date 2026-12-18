@@ -88,7 +88,7 @@ body.bench #gridWrap{width:min(100%,40vh)}
 .pre{font-size:14px;padding:8px 10px}
 .pulse{animation:pl 1s ease-in-out infinite}
 @keyframes pl{50%{transform:scale(1.08)}}
-#predict{position:absolute;z-index:3;left:12px;right:12px;bottom:12px;background:#fff;border-radius:18px;padding:14px;box-shadow:0 8px 28px rgba(60,40,20,.16);border:3px solid var(--o)}
+#predict{position:relative;z-index:3;margin:8px 10px 0;background:#fff;border-radius:18px;padding:14px;box-shadow:0 8px 28px rgba(60,40,20,.16);border:3px solid var(--o)}
 .lab{font-size:13px;color:var(--o);font-weight:800}
 #pq{font-size:19px;font-weight:800;margin-bottom:10px;line-height:1.45}
 #pch{display:flex;gap:8px;flex-wrap:wrap}
@@ -106,8 +106,8 @@ body.bench #gridWrap{width:min(100%,40vh)}
       <div id="views"><button data-v="naname" class="sel">斜め</button><button data-v="shomen">正面</button><button data-v="ue">真上</button><button data-v="yoko">真横</button></div>
       <div id="toast"></div>
       <div id="nums"></div>
-      <div id="predict" class="hide"><div id="pq"></div><div id="pch"></div></div>
     </div>
+    <div id="predict" class="hide"><div id="pq"></div><div id="pch"></div></div>
     <div id="bar">
       <span id="angTxt">0°</span>
       <input type="range" id="slider" min="0" max="360" step="1" value="0" aria-label="まわす角度">
@@ -163,24 +163,24 @@ const P=id=>PARTS.find(p=>p.id===id);
 
 /* ---------- 発見ミッション ---------- */
 const M=[
- {id:1,name:'長方形',part:'rect',axis:'left',q:'この長方形を、軸のまわりに1回転させると？',ch:['円柱','円錐','球'],ans:0,target:360,
+ {id:1,name:'長方形',part:'rect',axis:'left',q:'この長方形を、軸のまわりに1回転させると？',ch:['円柱','円すい','球'],ans:0,target:360,
   find:'長方形をまわすと<b>円柱</b>。軸にくっついた辺が「高さ」、軸からいちばん遠い辺までが「半径」になる。',calc:'3×3×4 = <b>36×3.14</b>'},
- {id:2,name:'直角三角形',part:'tri',axis:'left',q:'この直角三角形を1回転させると？',ch:['円柱','円錐','円錐台'],ans:1,target:360,
-  find:'直角三角形をまわすと<b>円錐</b>。同じ半径・高さの円柱（36×3.14）の<b>3分の1</b>。',calc:'3×3×4÷3 = <b>12×3.14</b>'},
+ {id:2,name:'直角三角形',part:'tri',axis:'left',q:'この直角三角形を1回転させると？',ch:['円柱','円すい','円すい台'],ans:1,target:360,
+  find:'直角三角形をまわすと<b>円すい</b>。同じ半径・高さの円柱（36×3.14）の<b>3分の1</b>。',calc:'3×3×4÷3 = <b>12×3.14</b>'},
  {id:3,name:'向きをかえた三角形',pts:[[0,0],[4,0],[0,3]],axis:'left',q:'さっきと同じ三角形。軸につける辺をかえると、体積は？',ch:['さっきより大きい','同じ','さっきより小さい'],ans:0,target:360,
   find:'同じ三角形でも、<b>どの辺を軸にするか</b>で立体がかわる。半径が大きくなるほうが体積は大きい。',calc:'4×4×3÷3 = <b>16×3.14</b>（さっきは12×3.14）'},
- {id:4,name:'台形',pts:[[0,0],[6,0],[3,3],[0,3]],axis:'left',q:'この台形を1回転させると？',ch:['円錐','円錐台（円錐の先を切った形）','円柱'],ans:1,target:360,
-  find:'台形をまわすと<b>円錐台</b>。ななめの辺をのばすと、<b>大きい円錐 引く 小さい円錐</b>と見られる。',calc:'6×6×6÷3 − 3×3×3÷3 = 72 − 9 = <b>63×3.14</b>'},
- {id:5,name:'はなれた長方形',pts:[[0,0],[2,0],[2,3],[0,3]],axis:'out',q:'軸からはなれた長方形を1回転させると？',ch:['円柱','穴のあいた円柱','円錐'],ans:1,target:360,
+ {id:4,name:'台形',pts:[[0,0],[6,0],[3,3],[0,3]],axis:'left',q:'この台形を1回転させると？',ch:['円すい','円すい台（円すいの先を切った形）','円柱'],ans:1,target:360,
+  find:'台形をまわすと<b>円すい台</b>。ななめの辺をのばすと、<b>大きい円すい 引く 小さい円すい</b>と見られる。',calc:'6×6×6÷3 − 3×3×3÷3 = 72 − 9 = <b>63×3.14</b>'},
+ {id:5,name:'はなれた長方形',pts:[[0,0],[2,0],[2,3],[0,3]],axis:'out',q:'軸からはなれた長方形を1回転させると？',ch:['円柱','穴のあいた円柱','円すい'],ans:1,target:360,
   find:'軸からはなすと、<b>まん中に穴</b>があく。<b>大きい円柱 引く 小さい円柱</b>。むらさきの面が穴の内側。',calc:'4×4×3 − 2×2×3 = 48 − 12 = <b>36×3.14</b>'},
- {id:6,name:'L字',part:'L',axis:'left',q:'このL字の図形を1回転させると？',ch:['円柱が2だん','円錐台','穴のあいた円柱'],ans:0,target:360,
+ {id:6,name:'L字',part:'L',axis:'left',q:'このL字の図形を1回転させると？',ch:['円柱が2だん','円すい台','穴のあいた円柱'],ans:0,target:360,
   find:'でこぼこの図形は、<b>円柱を2つ足した形</b>になる。',calc:'4×4×2 + 2×2×3 = 32 + 12 = <b>44×3.14</b>'},
- {id:7,name:'切り口',part:'tri',axis:'left',q:'この円錐を、軸を通るように半分に切ると、切り口は？<br><span class="mut">「半分に切る」ボタンでたしかめよう</span>',ch:['元の三角形を2つならべた形','元の三角形1つ','円'],ans:0,target:180,cut:true,
+ {id:7,name:'切り口',part:'tri',axis:'left',q:'この円すいを、軸を通るように半分に切ると、切り口は？<br><span class="mut">「半分に切る」ボタンでたしかめよう</span>',ch:['元の三角形を2つならべた形','元の三角形1つ','円'],ans:0,target:180,cut:true,
   find:'軸を通る切り口は、<b>元の図形を軸で折り返して2つならべた形</b>（軸で線対称）。',calc:'切り口は 底辺6cm・高さ4cm の二等辺三角形'},
- {id:8,name:'半円',part:'semi',axis:'left',q:'半円を、直径を軸にして1回転させると？',ch:['円柱','円錐','球'],ans:2,target:360,exactV:36,exactS:36,
+ {id:8,name:'半円',part:'semi',axis:'left',q:'半円を、直径を軸にして1回転させると？',ch:['円柱','円すい','球'],ans:2,target:360,exactV:36,exactS:36,
   find:'半円をまわすと<b>球</b>。体積は 半径×半径×半径×4÷3×3.14。',calc:'3×3×3×4÷3 = <b>36×3.14</b>'},
- {id:9,name:'ひし形',part:'dia',axis:'center',q:'ひし形を、たての対角線を軸にして1回転させると？',ch:['円錐が2つ（そろばん玉）','円柱','球'],ans:0,target:360,
-  find:'ひし形を対角線のまわりにまわすと、<b>円錐が2つくっついた形</b>。軸の左右は重なるので、<b>半分だけ</b>考えればいい。',calc:'2×2×3÷3 × 2 = <b>8×3.14</b>'},
+ {id:9,name:'ひし形',part:'dia',axis:'center',q:'ひし形を、たての対角線を軸にして1回転させると？',ch:['円すいが2つ（そろばん玉）','円柱','球'],ans:0,target:360,
+  find:'ひし形を対角線のまわりにまわすと、<b>円すいが2つくっついた形</b>。軸の左右は重なるので、<b>半分だけ</b>考えればいい。',calc:'2×2×3÷3 × 2 = <b>8×3.14</b>'},
 ];
 const BENCH={id:10,name:'作業台',find:'パーツと軸を自由に組み合わせた。<b>同じ図形でも、軸がかわれば立体がかわる</b>。'};
 
