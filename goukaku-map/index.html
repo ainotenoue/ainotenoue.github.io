@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>わたしの合格マップ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#4a3f5c;--sub:#8a7f9c;--pink:#f28bb0;--pinkL:#fde8f0;--lav:#a58ad8;--lavL:#f1ebfb;--mint:#5cc2a8;--mintL:#e3f6f0;--sun:#f6b94a;--sunL:#fff4dc;--bg:#fff9fb}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);font-family:"Zen Maru Gothic","Hiragino Maru Gothic ProN","Hiragino Sans","Yu Gothic",sans-serif;line-height:1.75;-webkit-text-size-adjust:100%;
+ background:radial-gradient(circle at 10% 0%,#fde3ee 0,transparent 40%),radial-gradient(circle at 95% 10%,#e9e0fb 0,transparent 38%),radial-gradient(circle at 50% 100%,#dff4ee 0,transparent 45%),var(--bg);background-attachment:fixed}
+main{max-width:860px;margin:auto;padding:18px max(16px,env(safe-area-inset-right)) 70px max(16px,env(safe-area-inset-left))}
+a{color:var(--lav)}
+.back{font-weight:700;text-decoration:none;font-size:15px;color:var(--lav)}
+.hero{text-align:center;padding:22px 0 6px}
+.hero svg{width:110px;height:110px}
+h1{font-size:clamp(28px,6.5vw,42px);font-weight:900;margin:6px 0 0;letter-spacing:.06em}
+h1 span{background:linear-gradient(transparent 62%,#fcd3e3 62%)}
+.hero p{margin:6px 0 0;font-weight:700;color:var(--sub)}
+.box{background:#fff;border-radius:26px;padding:22px;margin:20px 0;box-shadow:0 8px 26px #c497c51f}
+h2{font-size:21px;font-weight:900;margin:0 0 12px;display:flex;align-items:center;gap:8px}
+h2 .n{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--pink);color:#fff;font-size:16px}
+.promise{background:linear-gradient(135deg,#fde8f0,#f1ebfb);border-radius:22px;padding:20px 22px;text-align:center}
+.promise b{font-size:clamp(20px,4.5vw,26px);display:block;line-height:1.5}
+.promise p{margin:8px 0 0;font-weight:700}
+.now{display:flex;gap:14px;align-items:center;background:var(--sunL);border:3px dashed var(--sun);border-radius:22px;padding:16px 18px}
+.now .pin{font-size:40px;flex:none}
+.now b{font-size:19px}
+.now small{display:block;color:var(--sub);font-weight:700;font-size:14px}
+.goals{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.goal{border-radius:20px;padding:16px}
+.goal.k{background:#eaf1fd}.goal.y{background:var(--mintL)}
+.goal .sc{font-weight:900;font-size:17px;margin-bottom:4px}
+.goal.k .sc{color:#4f74b8}.goal.y .sc{color:#2f9478}
+.goal p{margin:4px 0;font-weight:700;font-size:15px}
+.calm{margin-top:12px;text-align:center;font-weight:900;color:var(--pink)}
+.gems{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+@media(max-width:720px){.gems{grid-template-columns:repeat(2,1fr)}}
+.gem{border-radius:20px;padding:14px 12px;text-align:center;background:#fff;border:2px solid #f3e8f5}
+.gem svg{width:44px;height:44px}
+.gem .t{font-weight:900;font-size:16px;margin-top:2px}
+.gem .h{font-size:13px;color:var(--sub);font-weight:700;line-height:1.55;margin-top:4px}
+.gem a{display:inline-block;margin-top:6px;font-size:12px;font-weight:900;text-decoration:none;background:var(--lavL);border-radius:99px;padding:2px 10px}
+.grp{font-weight:900;margin:14px 0 8px;font-size:16px}
+.grp small{font-weight:700;color:var(--sub)}
+.road{position:relative;padding-left:34px}
+.road:before{content:"";position:absolute;left:14px;top:10px;bottom:10px;width:4px;border-radius:4px;background:repeating-linear-gradient(#e7d7f3 0 10px,transparent 10px 18px)}
+.st{position:relative;background:#fff;border-radius:22px;padding:16px 18px;margin:0 0 14px;border:2px solid #f1e6f6}
+.st:before{content:"";position:absolute;left:-28px;top:20px;width:20px;height:20px;border-radius:50%;background:#fff;border:4px solid #e7d7f3}
+.st.cur{border-color:var(--sun);box-shadow:0 0 0 4px #fff0cf}
+.st.cur:before{background:var(--sun);border-color:#ffe2a6}
+.st.fin:before{background:var(--mint);border-color:#bfeadd}
+.st .d{font-size:13px;font-weight:900;color:var(--lav)}
+.st .badge{float:right;font-size:12px;font-weight:900;border-radius:99px;padding:2px 10px;background:var(--sun);color:#fff;display:none}
+.st.cur .badge{display:inline-block}
+.st.fin .badge{display:inline-block;background:var(--mint)}
+.st h3{margin:2px 0 2px;font-size:19px;font-weight:900}
+.st .msg{margin:0 0 8px;font-weight:700;color:var(--sub);font-size:14px}
+.st ul{list-style:none;padding:0;margin:0}
+.st li label{display:flex;gap:10px;align-items:center;padding:8px 10px;border-radius:14px;cursor:pointer;font-weight:700}
+.st li label:hover{background:#fbf6fd}
+.st input{appearance:none;-webkit-appearance:none;width:30px;height:30px;flex:none;border-radius:50%;border:3px solid #e3d3ef;background:#fff;display:grid;place-items:center;cursor:pointer;margin:0}
+.st input:checked{background:var(--pink);border-color:var(--pink)}
+.st input:checked:after{content:"★";color:#fff;font-size:17px;line-height:1}
+.st input:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.st input:checked+span{color:var(--sub)}
+.st .done{display:none;margin-top:8px;text-align:center;font-weight:900;color:var(--mint)}
+.st.allok .done{display:block}
+.rest{text-align:center;font-weight:900;color:var(--sub);background:#fff;border-radius:18px;padding:10px;margin:0 0 14px;border:2px dashed #f1e6f6}
+.stars{display:flex;align-items:center;gap:12px;justify-content:center;font-weight:900}
+.stars .bar{flex:1;max-width:360px;height:14px;border-radius:99px;background:#f3e8f5;overflow:hidden}
+.stars .bar div{height:100%;width:0;background:linear-gradient(90deg,var(--pink),var(--lav));transition:width .4s}
+.daily{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.daily div{border-radius:20px;padding:16px;background:var(--lavL);font-weight:700}
+.daily b{display:block;font-size:17px;font-weight:900}
+.drill{display:inline-block;margin-top:8px;background:var(--lav);color:#fff;text-decoration:none;font-weight:900;border-radius:14px;padding:8px 16px}
+.words{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.word{border-radius:20px;padding:14px 16px;background:var(--pinkL);font-weight:700}
+.word b{display:block;font-size:17px;font-weight:900;color:#d4608c}
+.end{text-align:center;padding:26px 10px 6px}
+.end b{font-size:clamp(20px,4.6vw,26px);display:block;line-height:1.6}
+.end p{color:var(--sub);font-weight:700}
+@media(max-width:600px){.goals,.daily,.words{grid-template-columns:1fr}.box{padding:18px}}
+@media(prefers-reduced-motion:reduce){.stars .bar div{transition:none}}
+</style></head><body><main>
+
+<a class="back" href="../">‹ ひろば</a>
+
+<header class="hero">
+ <svg viewBox="0 0 120 120" aria-hidden="true">
+  <circle cx="60" cy="62" r="46" fill="#fde8f0"/>
+  <path d="M28 82 C 44 82, 38 60, 58 60 S 74 34, 92 32" fill="none" stroke="#a58ad8" stroke-width="5" stroke-dasharray="8 6" stroke-linecap="round"/>
+  <circle cx="28" cy="82" r="8" fill="#f28bb0"/>
+  <path d="M92 14 l5 11 12 1 -9 8 3 12 -11-6 -11 6 3-12 -9-8 12-1z" fill="#f6b94a"/>
+ </svg>
+ <h1><span>わたしの合格マップ</span></h1>
+ <p>鎌倉国際文理・山手学院　12/20 スタート！</p>
+</header>
+
+<section class="box">
+ <div class="promise">
+  <b>やることは、もう決まっているよ。<br>この地図のとおりに進めば だいじょうぶ。</b>
+  <p>2つの学校は、よく出る単元がほとんど同じ。<br>1つがんばると、2つの学校の力が同時につくよ。</p>
+ </div>
+</section>
+
+<section class="box" aria-live="polite">
+ <div class="now"><span class="pin">📍</span><div><b id="nowT">いまここ</b><small id="nowS"></small></div></div>
+</section>
+
+<section class="box">
+ <h2><span class="n">1</span>めあては、これだけ</h2>
+ <div class="goals">
+  <div class="goal k"><div class="sc">鎌倉国際文理</div><p>はじめの計算と小問（大問1・2）を、ぜんぶ正解にする。</p><p>いまの力にプラスすれば、じゅうぶん届くよ。</p></div>
+  <div class="goal y"><div class="sc">山手学院</div><p>(1)の問題は、ぜんぶとる。</p><p>(2)(3)は、3問のうち1問とれればOK。</p></div>
+ </div>
+ <p class="calm">ぜんぶ解けなくても、合格できるよ。</p>
+</section>
+
+<section class="box">
+ <h2><span class="n">2</span>がんばる単元は10こ</h2>
+ <div class="grp">💎 まもる5つ <small>― どっちの学校にも毎年出る</small></div>
+ <div class="gems">
+  <div class="gem"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M12 8h24l8 12-20 22L4 20z" fill="#f28bb0"/><path d="M4 20h40M18 8l6 12 6-12M24 42l-6-22M24 42l6-22" stroke="#fff" stroke-width="1.5" fill="none" opacity=".7"/></svg><div class="t">計算</div><div class="h">毎日10分。いちばん点になるところ</div><a href="../kamakura-kokusai/part2/units/gyakusan.html">せつめい</a></div>
+  <div class="gem"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M12 8h24l8 12-20 22L4 20z" fill="#7fb8ef"/><path d="M4 20h40M18 8l6 12 6-12M24 42l-6-22M24 42l6-22" stroke="#fff" stroke-width="1.5" fill="none" opacity=".7"/></svg><div class="t">食塩水</div><div class="h">「食塩の重さ」が変わらないところを見つけよう</div><a href="../kamakura-kokusai/part2/units/shokuensui.html">せつめい</a></div>
+  <div class="gem"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M12 8h24l8 12-20 22L4 20z" fill="#a58ad8"/><path d="M4 20h40M18 8l6 12 6-12M24 42l-6-22M24 42l6-22" stroke="#fff" stroke-width="1.5" fill="none" opacity=".7"/></svg><div class="t">場合の数</div><div class="h">もれなく、だぶらず、書き出す</div><a href="../kamakura-kokusai/part2/units/baai.html">せつめい</a></div>
+  <div class="gem"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M12 8h24l8 12-20 22L4 20z" fill="#5cc2a8"/><path d="M4 20h40M18 8l6 12 6-12M24 42l-6-22M24 42l6-22" stroke="#fff" stroke-width="1.5" fill="none" opacity=".7"/></svg><div class="t">図形（角度・面積）</div><div class="h">わかった角や長さを、図に書きこもう</div><a href="../kamakura-kokusai/part2/units/en.html">せつめい</a></div>
+  <div class="gem"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M12 8h24l8 12-20 22L4 20z" fill="#f6b94a"/><path d="M4 20h40M18 8l6 12 6-12M24 42l-6-22M24 42l6-22" stroke="#fff" stroke-width="1.5" fill="none" opacity=".7"/></svg><div class="t">速さとグラフ</div><div class="h">グラフの「かたむき」が速さ</div><a href="../kamakura-kokusai/part2/units/hayasa.html">せつめい</a></div>
+ </div>
+ <div class="grp">🌱 のばす5つ <small>― 山手学院によく出る</small></div>
+ <div class="gems">
+  <div class="gem"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="16" fill="#fcd3e3"/><path d="M24 12v24M12 24h24" stroke="#f28bb0" stroke-width="4" stroke-linecap="round"/></svg><div class="t">仕事算</div><div class="h">全体の仕事を「きりのいい数」にしてみる</div></div>
+  <div class="gem"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="19" cy="24" r="12" fill="#d8cdf3" opacity=".9"/><circle cx="29" cy="24" r="12" fill="#c5e9de" opacity=".9"/></svg><div class="t">約数と倍数</div><div class="h">かさなりは、図にかいて引き算</div></div>
+  <div class="gem"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M10 8v32h28V8" fill="none" stroke="#a58ad8" stroke-width="3"/><rect x="12" y="24" width="24" height="14" fill="#7fb8ef" opacity=".8"/></svg><div class="t">水そうのグラフ</div><div class="h">グラフが折れたところで、何かが変わった</div></div>
+  <div class="gem"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="12" cy="34" r="5" fill="#f28bb0"/><circle cx="24" cy="34" r="5" fill="#f28bb0"/><circle cx="36" cy="34" r="5" fill="#f28bb0"/><circle cx="18" cy="24" r="5" fill="#a58ad8"/><circle cx="30" cy="24" r="5" fill="#a58ad8"/><circle cx="24" cy="14" r="5" fill="#f6b94a"/></svg><div class="t">きまり（規則性）</div><div class="h">はじめの3つを書くと、きまりが見えてくる</div></div>
+  <div class="gem"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 18l14-10h18v18L26 40 8 22z" fill="#fde0a6"/><circle cx="32" cy="15" r="3" fill="#fff"/><text x="22" y="30" font-size="11" font-weight="900" fill="#d4608c">%</text></svg><div class="t">割合と売買</div><div class="h">「もとにする量」はどれかな？</div><a href="../kamakura-kokusai/part2/units/wariai.html">せつめい</a></div>
+ </div>
+</section>
+
+<section class="box">
+ <h2><span class="n">3</span>合格までの道のり</h2>
+ <div class="stars"><span>★ <span id="cnt">0</span> / <span id="tot">0</span></span><div class="bar"><div id="bar"></div></div></div>
+ <p style="text-align:center;font-size:13px;color:var(--sub);font-weight:700;margin:4px 0 14px">できたら ○ をタップして ★ にしよう</p>
+ <div class="road" id="road"></div>
+</section>
+
+<section class="box">
+ <h2><span class="n">4</span>毎日のおやくそく</h2>
+ <div class="daily">
+  <div><b>✏️ 計算10分</b>どの期も、さいごの日まで毎日。計算は、ぜったいに点になる力。</div>
+  <div><b>🧪 まいにちドリル</b>「できる」をふやすドリル。まちがえても、もう1問でとり返せるよ。<br><a class="drill" href="../juken-roadmap/drill/">ドリルをひらく</a></div>
+ </div>
+</section>
+
+<section class="box">
+ <h2><span class="n">5</span>こまったときの合言葉</h2>
+ <div class="words">
+  <div class="word"><b>まず、図をかく</b>わかっていることを書きこむと、道が見えてくるよ。</div>
+  <div class="word"><b>(1)はヒント</b>(2)(3)は、(1)の答えを使うと解けることが多いよ。</div>
+  <div class="word"><b>まちがいは宝もの</b>まちがえた問題がわかれば、本番で同じミスをしなくてすむ。</div>
+  <div class="word"><b>わからない問題はとばしてOK</b>解ける問題から先に。それが合格のコツ。</div>
+ </div>
+</section>
+
+<section class="end">
+ <b>毎日すこしずつで、<br>ちゃんと力はついていくよ。</b>
+ <p>この地図を信じて、一歩ずつ進もう 🌷</p>
+</section>
+
+</main>
+<script>
+(function(){
+ var KEY='goukaku-map-v1',saved={};
+ try{saved=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){saved={}}
+ var P=[
+  {d:'12/20〜12/24',s:[2026,12,20],e:[2026,12,24],t:'1期　「できる」を集めよう',m:'いま解ける問題を、まちがえずに解けるようにする期間。',l:['計算10分を毎日やる','食塩水（まいにちドリル）','場合の数（ならべ方・総当たり）']},
+  {d:'12/25〜12/31',s:[2026,12,25],e:[2026,12,31],t:'2期　「できる」をもっと集めよう',m:'まもる5つを、ぜんぶ「できる」にする。',l:['図形（角度・円の面積）','速さとグラフ','1期の単元の「半歩先」にチャレンジ']},
+  {rest:'1/1〜1/2　お正月はゆっくり休もう 🎍',s:[2027,1,1],e:[2027,1,2]},
+  {d:'1/3〜1/10',s:[2027,1,3],e:[2027,1,10],t:'3期　山手学院の単元を足そう',m:'のばす5つのうち、3つに出会う期間。',l:['仕事算','約数と倍数','割合と売買']},
+  {d:'1/11〜1/17',s:[2027,1,11],e:[2027,1,17],t:'4期　のばす単元をそろえよう',m:'のばす5つがそろう。鎌倉国際の過去問にも挑戦。',l:['水そうのグラフ','きまり（規則性）','鎌倉国際の過去問を1年分（大問1・2ぜんぶ正解をめざす）']},
+  {d:'1/18〜1/24',s:[2027,1,18],e:[2027,1,24],t:'5期　過去問で本番のれんしゅう',m:'(1)はぜんぶ、(2)(3)は3問に1問でOK。',l:['山手学院の過去問（新しい年から）','鎌倉国際の過去問をもう1回','まちがえた問題をノートに書く']},
+  {d:'1/25〜1/31',s:[2027,1,25],e:[2027,1,31],t:'6期　しあげ',m:'新しいことはふやさない。いまの力をピカピカにする。',l:['まちがいノートを、ぜんぶ○にする','計算10分は、さいごの日まで','早ねて早おき。体調をととのえる']}
+ ];
+ function dt(a){return new Date(a[0],a[1]-1,a[2])}
+ var now=new Date(),qd=location.search.match(/d=(\d+)-(\d+)-(\d+)/);if(qd)now=new Date(+qd[1],qd[2]-1,+qd[3]);var today=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+ var road=document.getElementById('road'),html='',boxes,curI=-1,curRest=null;
+ P.forEach(function(p,i){
+  var inP=today>=dt(p.s)&&today<=dt(p.e);
+  if(p.rest){if(inP)curRest=p;html+='<div class="rest">'+p.rest+'</div>';return}
+  var past=today>dt(p.e);if(inP)curI=i;
+  html+='<div class="st'+(inP?' cur':'')+(past?' fin':'')+'" data-i="'+i+'"><span class="badge">'+(inP?'いまここ':'おわったよ')+'</span><div class="d">'+p.d+'</div><h3>'+p.t+'</h3><p class="msg">'+p.m+'</p><ul>'+
+   p.l.map(function(x,j){var id='p'+i+'_'+j;return '<li><label><input type="checkbox" data-id="'+id+'"'+(saved[id]?' checked':'')+'><span>'+x+'</span></label></li>'}).join('')+
+   '</ul><div class="done">🎉 この期、ぜんぶできたね！</div></div>';
+ });
+ road.innerHTML=html;
+ boxes=[].slice.call(road.querySelectorAll('input'));
+ function upd(){
+  var c=boxes.filter(function(b){return b.checked}).length;
+  document.getElementById('cnt').textContent=c;document.getElementById('tot').textContent=boxes.length;
+  document.getElementById('bar').style.width=(c/boxes.length*100)+'%';
+  [].forEach.call(road.querySelectorAll('.st'),function(s){var bs=s.querySelectorAll('input'),ok=[].every.call(bs,function(b){return b.checked});s.classList.toggle('allok',ok)});
+ }
+ boxes.forEach(function(b){b.addEventListener('change',function(){saved[b.dataset.id]=b.checked;try{localStorage.setItem(KEY,JSON.stringify(saved))}catch(e){}upd()})});
+ upd();
+ var T=document.getElementById('nowT'),S=document.getElementById('nowS');
+ if(curI>=0){var pt=P[curI].t.split('　');T.textContent='いまは '+pt[0]+'：'+pt[1];S.textContent=P[curI].d+'｜'+P[curI].m}
+ else if(curRest){T.textContent='いまは お正月休み';S.textContent='1/3から3期がスタート。ゆっくり休んで、元気をためよう。'}
+ else if(today<dt(P[0].s)){T.textContent='12/20から1期がスタート！';S.textContent='まずは計算10分と、食塩水のまいにちドリルから。'}
+ else{T.textContent='いよいよ本番！';S.textContent='ここまで進んできた自分を信じて。いつもどおりで だいじょうぶ。'}
+})();
+</script>
+</body></html>
