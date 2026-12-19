@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Question Trend Analysis</title>
+<style>
+:root{color-scheme:light;--ink:#2b2b3a;--mut:#8a8a99;--o:#ff7a2f;--t:#1fb5a8;--line:#efe3d3}
+*{box-sizing:border-box}
+body{margin:0;background:#fffaf3;color:var(--ink);font-family:-apple-system,"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;line-height:1.7;padding:20px 16px 48px}
+main{max-width:880px;margin:0 auto;display:flex;flex-direction:column;gap:20px}
+.back{color:var(--t);font-weight:800;text-decoration:none;font-size:15px}
+h1{margin:4px 0 0;font-size:clamp(28px,6vw,42px);font-weight:900}
+.lead{margin:0;color:var(--mut);font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+@media (max-width:560px){.grid{grid-template-columns:1fr}}
+.room{display:flex;gap:16px;align-items:center;border-radius:22px;padding:18px;background:#fff;border:2px solid var(--line);text-decoration:none;color:var(--ink);box-shadow:0 6px 18px rgba(160,110,60,.1)}
+a.room{transition:transform .15s}a.room:active{transform:scale(.98)}
+a.room:focus-visible{outline:3px solid var(--o);outline-offset:2px}
+.room svg{width:76px;height:76px;flex:none}
+.nm{font-size:21px;font-weight:900;line-height:1.3}
+.ds{font-size:14px;color:#5d5d6c;font-weight:700}
+.tag{display:inline-block;font-size:12px;font-weight:800;border-radius:20px;padding:1px 10px;margin-top:4px}
+.open .tag{background:var(--o);color:#fff}
+.soon{opacity:.55}
+.open .tag.tg{background:#2f7a6b}.open .tag.tp{background:#6a4fb0}
+.open .tag{background:#4168a7}
+.soon .tag{background:#e9e3da;color:#7a7268}
+@media (prefers-reduced-motion:reduce){a.room{transition:none}}
+</style>
+</head>
+<body>
+<main>
+  <div><a class="back" href="../">‹ ひろば</a>
+  <h1>Question Trend Analysis</h1>
+  <p class="lead">志望校の過去問を分析して、合格までの道すじを立てる部屋</p></div>
+  <div class="grid">
+    <a class="room open" href="../kamakura-kokusai/">
+      <svg viewBox="0 0 80 80" aria-hidden="true"><rect x="12" y="30" width="56" height="38" rx="3" fill="#e3efff" stroke="#4168a7" stroke-width="2"/><path d="M8 32 L40 12 L72 32 Z" fill="#4168a7"/><rect x="34" y="46" width="12" height="22" fill="#4168a7"/><text x="40" y="29" text-anchor="middle" font-size="11" font-weight="900" fill="#fff">1</text></svg>
+      <div><div class="nm">鎌倉国際 過去問分析</div><div class="ds">算数の過去問3年分・出題傾向分析</div><span class="tag">鎌倉国際文理</span></div>
+    </a>
+    <a class="room open" href="../kamakura-kokusai/part2/">
+      <svg viewBox="0 0 80 80" aria-hidden="true"><rect x="10" y="10" width="60" height="60" rx="8" fill="#e3efff"/><rect x="18" y="44" width="10" height="18" rx="2" fill="#4168a7"/><rect x="35" y="32" width="10" height="30" rx="2" fill="#6f92c9"/><rect x="52" y="20" width="10" height="42" rx="2" fill="#4168a7"/></svg>
+      <div><div class="nm">鎌倉国際 過去問分析2</div><div class="ds">3年分の傾向・大問2の年度比較・単元ごとの解説と例題</div><span class="tag">鎌倉国際文理</span></div>
+    </a>
+    <a class="room open" href="../yamate-gakuin/">
+      <svg viewBox="0 0 80 80" aria-hidden="true"><rect x="12" y="30" width="56" height="38" rx="3" fill="#e2f3ec" stroke="#2f7a6b" stroke-width="2"/><path d="M8 32 L40 12 L72 32 Z" fill="#2f7a6b"/><rect x="34" y="46" width="12" height="22" fill="#2f7a6b"/></svg>
+      <div><div class="nm">山手学院 過去問分析</div><div class="ds">算数7年分の出題傾向・年度別一覧・対策の優先順位</div><span class="tag tg">山手学院</span></div>
+    </a>
+    <a class="room open" href="../juken-roadmap/">
+      <svg viewBox="0 0 80 80" aria-hidden="true"><path d="M14 66 C 30 66, 22 44, 40 44 S 50 18, 66 16" fill="none" stroke="#6a4fb0" stroke-width="4" stroke-dasharray="7 5" stroke-linecap="round"/><circle cx="14" cy="66" r="6" fill="#4168a7"/><circle cx="66" cy="16" r="7" fill="#2f7a6b"/><path d="M62 4 L62 16 M62 4 L72 8 L62 12" fill="#ff7a2f" stroke="#ff7a2f" stroke-width="2"/></svg>
+      <div><div class="nm">鎌倉国際・山手学院 合格ロードマップ</div><div class="ds">2校を合わせた分析と、入試までの学習計画・まいにちドリル</div><span class="tag tp">2校合同</span></div>
+    </a>
+  </div>
+</main>
+</body>
+</html>
