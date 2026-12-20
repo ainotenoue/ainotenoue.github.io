@@ -27,7 +27,7 @@ a.step:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
 .ph{margin:12px 0 8px}.ph h2{margin:4px 0 0;font-size:clamp(19px,4.5vw,24px);font-weight:900}
 /* 本番のような問題用紙 */
 .exam{background:#fff;border:1.5px solid #cfc8d8;border-radius:6px;padding:18px 20px;font-family:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif;color:#222;box-shadow:0 4px 14px #0000000a}
-.exam .ld{margin:0 0 6px;font-size:17px;line-height:1.9}
+.exam .ld{margin:0 0 6px;font-size:17px;line-height:1.9;white-space:pre-line}
 .exam .nt{margin:6px 0 0;font-size:14px;color:#444}
 .fw{text-align:center;margin:8px 0 0}
 svg.fig{width:100%;height:auto;font-family:"Hiragino Sans","Yu Gothic",sans-serif}
