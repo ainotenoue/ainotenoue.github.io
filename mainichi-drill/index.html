@@ -36,10 +36,14 @@ a.unit:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
 <div class="grp">💎 まもる5つ <small>― どっちの学校にも毎年出る</small></div>
 <div class="units">
  <a class="unit" href="hayasa/"><span class="ic">🏃‍♀️</span><span style="flex:1"><b>速さとグラフ</b><small>グラフの読み取りから「2人の間の距離」まで</small><span class="bar"><div data-u="hayasa" data-n="7"></div></span><span class="pc" data-p="hayasa" data-n="7"></span></span></a>
- <a class="unit" href="zukei/"><span class="ic">📐</span><span style="flex:1"><b>平面図形</b><small>角度・折り返し・面積・面積の比</small><span class="bar"><div data-u="zukei" data-n="9"></div></span><span class="pc" data-p="zukei" data-n="9"></span></span></a>
+ <a class="unit" href="kakudo/"><span class="ic">📐</span><span style="flex:1"><b>平面図形（角度）</b><small>くの字・ブーメラン型・星形・折り返し</small><span class="bar"><div data-u="kakudo" data-n="8"></div></span><span class="pc" data-p="kakudo" data-n="8"></span></span></a>
+ <a class="unit" href="menseki/"><span class="ic">🟦</span><span style="flex:1"><b>平面図形（面積）</b><small>公式のわけ・中点・2つの正方形</small><span class="bar"><div data-u="menseki" data-n="5"></div></span><span class="pc" data-p="menseki" data-n="5"></span></span></a>
+ <a class="unit" href="en/"><span class="ic">⭕</span><span style="flex:1"><b>円とおうぎ形</b><small>周の長さ・面積・3.14のまとめ計算</small><span class="bar"><div data-u="en" data-n="5"></div></span><span class="pc" data-p="en" data-n="5"></span></span></a>
+ <a class="unit" href="hi/"><span class="ic">🔺</span><span style="flex:1"><b>平面図形（比）</b><small>面積の比・ピラミッド型・ちょうちょ型</small><span class="bar"><div data-u="hi" data-n="6"></div></span><span class="pc" data-p="hi" data-n="6"></span></span></a>
  <a class="unit" href="shokuensui/"><span class="ic">🧪</span><span style="flex:1"><b>食塩水</b><small>1日分のドリル（計算のウォームアップつき）</small><span class="bar"><div id="saltBar"></div></span><span class="pc" id="saltPc"></span></span></a>
  <div class="unit soon"><span class="ic">✏️</span><span><b>計算</b><small>じゅんび中</small></span></div>
  <div class="unit soon"><span class="ic">🎲</span><span><b>場合の数</b><small>じゅんび中</small></span></div>
+ <div class="unit soon"><span class="ic">🌼</span><span><b>身近な場面の面積</b><small>じゅんび中（鎌倉国際の大問4の型）</small></span></div>
 </div>
 
 <div class="grp">🌱 のばす5つ <small>― 山手学院によく出る</small></div>
@@ -49,13 +53,15 @@ a.unit:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
  <div class="unit soon"><span class="ic">🚰</span><span><b>水そうのグラフ</b><small>じゅんび中</small></span></div>
  <div class="unit soon"><span class="ic">🔷</span><span><b>きまり（規則性）</b><small>じゅんび中</small></span></div>
  <div class="unit soon"><span class="ic">🏷️</span><span><b>割合と売買</b><small>じゅんび中</small></span></div>
+ <div class="unit soon"><span class="ic">🕰️</span><span><b>時計算</b><small>じゅんび中</small></span></div>
 </div>
 
 <p class="foot">記録はこの端末に保存されます。<a href="../goukaku-map/">わたしの合格マップ</a>もいっしょに見てね。</p>
 </main>
+<script src="engine.js"></script>
 <script>
 (function(){
- var d={},s={};try{d=JSON.parse(localStorage.getItem('mdrill-v1'))||{}}catch(e){}try{s=JSON.parse(localStorage.getItem('drill-salt-v1'))||{}}catch(e){}
+ var d={},s={};try{d=DH.migrate()||{}}catch(e){}try{s=JSON.parse(localStorage.getItem('drill-salt-v1'))||{}}catch(e){}
  [].forEach.call(document.querySelectorAll('[data-u]'),function(el){var u=d[el.dataset.u]||{},n=+el.dataset.n,c=0;for(var i=1;i<=n;i++)if(u['s'+i])c++;el.style.width=(c/n*100)+'%'});
  [].forEach.call(document.querySelectorAll('[data-p]'),function(el){var u=d[el.dataset.p]||{},n=+el.dataset.n,c=0;for(var i=1;i<=n;i++)if(u['s'+i])c++;el.textContent='★ '+c+' / '+n+' ステップ'});
  var st=s.stamps||{},c=Object.keys(st).filter(function(k){return /^[SH]/.test(k)}).length;
