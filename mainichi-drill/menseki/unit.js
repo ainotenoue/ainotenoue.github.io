@@ -6,6 +6,28 @@ function away(P,C,d){var u=DH.unit(P,C);return [P[0]+u[0]*d,P[1]+u[1]*d]} /* C�
 function lab(P,C,s,d){return S.text(away(P,C,d||14),s,{size:16,bold:true})}
 
 var steps=[
+/* L 長方形と直角三角形 */{name:'長方形と直角三角形',lv:'w',desc:'直角三角形は、長方形を対角線で半分にした形。',
+ gen:function(){var W=ri(4,15),H=ri(3,12);
+  var sc=Math.min(300/W,190/H),ox=50,oy=24,A=[ox,oy],B=[ox,oy+H*sc],C=[ox+W*sc,oy+H*sc],D=[ox+W*sc,oy];
+  var s=S.poly([A,B,C],{fill:'#e3e3e3'})+S.poly([A,B,C,D])+S.line(A,C)+S.right(B,A,C,10)+
+   S.text([A[0]-12,A[1]-8],'A',{size:15,bold:true})+S.text([B[0]-12,B[1]+10],'B',{size:15,bold:true})+S.text([C[0]+12,C[1]+10],'C',{size:15,bold:true})+S.text([D[0]+12,D[1]-8],'D',{size:15,bold:true})+
+   S.text([(B[0]+C[0])/2,B[1]+16],W+'cm',{size:13})+S.text([A[0]-26,(A[1]+B[1])/2],H+'cm',{size:13});
+  return {lead:'下の図は、たて'+H+'cm、横'+W+'cmの長方形ABCDに、対角線ACをひいたものです。次の問いに答えなさい。',fig:S.svg(400,Math.round(oy+H*sc+30),s),
+   parts:[{q:'長方形ABCDの面積は何cm²ですか。',ans:W*H,unit:'cm²',steps:['長方形の面積＝たて×横',H+'×'+W+'＝'+(W*H)]},
+    {q:'色のついた直角三角形ABCの面積は何cm²ですか。',ans:W*H/2,unit:'cm²',hints:['対角線で、長方形がちょうど半分に分かれているよ。'],steps:['三角形ABCは長方形のちょうど半分',(W*H)+'÷2＝'+DH.fmt(W*H/2),'（三角形の公式：底辺'+W+'×高さ'+H+'÷2 と同じ）']}]}}},
+
+/* L 平行四辺形と三角形 */{name:'平行四辺形と三角形',lv:'k',desc:'高さは、底辺に垂直な長さ。ななめの辺の長さではないよ。',
+ gen:function(){var b=ri(5,14),h=ri(3,10),o=ri(2,5);
+  var Bm=[0,0],Cm=[b,0],Dm=[b+o,h],Am=[o,h],Hm=[b+o,0];
+  var f=fit([Am,Bm,Cm,Dm],400,220,34),A=f(Am),B=f(Bm),C=f(Cm),D=f(Dm),Hh=f(Hm);
+  var s=S.poly([A,B,C],{fill:'#e3e3e3'})+S.poly([A,B,C,D])+S.line(A,C)+S.line(C,Hh,{dash:'5 4',w:1.3,c:'#555'})+S.line(D,Hh,{dash:'5 4',w:1.3,c:'#555'})+S.right(Hh,D,B,9)+
+   S.text([A[0]-10,A[1]-10],'A',{size:15,bold:true})+S.text([D[0]+10,D[1]-10],'D',{size:15,bold:true})+S.text([B[0]-12,B[1]+10],'B',{size:15,bold:true})+S.text([C[0]+12,C[1]+10],'C',{size:15,bold:true})+
+   S.text([(B[0]+C[0])/2,B[1]+18],b+'cm',{size:13})+S.text([Hh[0]+24,(D[1]+Hh[1])/2],h+'cm',{size:13});
+  return {lead:'下の図の四角形ABCDは平行四辺形で、BC＝'+b+'cm、高さは'+h+'cmです。対角線ACをひきました。次の問いに答えなさい。',fig:S.svg(400,220,s),
+   parts:[{q:'平行四辺形ABCDの面積は何cm²ですか。',ans:b*h,unit:'cm²',steps:['平行四辺形の面積＝底辺×高さ',b+'×'+h+'＝'+(b*h)]},
+    {q:'色のついた三角形ABCの面積は何cm²ですか。',ans:b*h/2,unit:'cm²',hints:['三角形ABCの底辺はBC。高さは平行四辺形の高さと同じだよ。'],steps:['底辺'+b+'cm、高さ'+h+'cm',b+'×'+h+'÷2＝'+DH.fmt(b*h/2)]},
+    {q:'三角形ACDの面積は何cm²ですか。',ans:b*h/2,unit:'cm²',steps:['平行四辺形から三角形ABCを引く',(b*h)+'−'+DH.fmt(b*h/2)+'＝'+DH.fmt(b*h/2),'（対角線で、平行四辺形はちょうど半分に分かれる）']}]}}},
+
 /* M 台形の公式 */{name:'台形を2つの三角形に分ける',lv:'k',desc:'対角線で分けると、台形の公式（上底＋下底）×高さ÷2 のわけがわかる。',
  gen:function(){return search(function(){var p=ri(3,9),q=ri(p+3,16),h=ri(4,10),o=ri(0,q-p);if((q*h)%2||(p*h)%2)return null;
   var Am=[o,h],Dm=[o+p,h],Bm=[0,0],Cm=[q,0],Hm=[o,0];
@@ -70,5 +92,5 @@ var steps=[
     {q:'色のついた三角形BDFの面積は何cm²ですか。',ans:a*a/2,unit:'cm²',steps:[big+'−'+DH.fmt(t1+t2+t3)+'＝'+DH.fmt(a*a/2),'（じつは大きい正方形のちょうど半分。小さい正方形の大きさに関係なく、いつも同じになる）']}]}}}
 ];
 
-DH.boot({id:'menseki',icon:'🟦',title:'平面図形（面積）',lead:'公式のわけから、2つの正方形の問題まで5ステップ。',steps:steps});
+DH.boot({id:'menseki',icon:'🟦',title:'平面図形（面積）',lead:'長方形と直角三角形から、2つの正方形の問題まで7ステップ。',steps:steps});
 })();

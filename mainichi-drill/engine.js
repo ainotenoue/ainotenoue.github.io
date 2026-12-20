@@ -73,15 +73,19 @@ function migrate(d){var z=d.zukei;if(!z||d._m1)return d;
  var map={s1:['kakudo','s1'],s2:['kakudo','s2'],s3:['kakudo','s4'],s4:['kakudo','s7'],s5:['kakudo','s8'],s6:['menseki','s2'],s7:['en','s3'],s8:['menseki','s4'],s9:['hi','s3']};
  for(var k in map)if(z[k]){var t=map[k];d[t[0]]=d[t[0]]||{};d[t[0]][t[1]]=(d[t[0]][t[1]]||0)+z[k]}
  d._m1=1;save(d);return d}
+function migrate2(d){if(d._m2)return d;
+ /* 面積・比の前に下位ステップを2つ足したので、★を2つうしろへずらす */
+ ['menseki','hi'].forEach(function(u){var o=d[u];if(!o)return;var n={};for(var k in o){var m=k.match(/^s(\d+)$/);if(m)n['s'+(+m[1]+2)]=o[k];else n[k]=o[k]}d[u]=n});
+ d._m2=1;save(d);return d}
 
 function parse(v){v=String(v).trim().replace(/[０-９]/g,function(c){return String.fromCharCode(c.charCodeAt(0)-65248)}).replace(/[．。]/g,'.').replace(/[／]/g,'/').replace(/[，,\s]/g,'').replace(/[a-zA-Zｍ％%度分㎝²cm]/g,'');
  if(!v)return NaN;if(v.indexOf('/')>=0){var a=v.split('/');return parseFloat(a[0])/parseFloat(a[1])}return parseFloat(v)}
 
-var LV={k:['鎌倉国際レベル','lk'],y1:['山手学院 小問レベル','ly'],y2:['山手学院 大問レベル','ly2']};
+var LV={w:['ウォームアップ','lw'],k:['鎌倉国際レベル','lk'],y1:['山手学院 小問レベル','ly'],y2:['山手学院 大問レベル','ly2']};
 
 /* ---------- 画面 ---------- */
 function boot(U){
- var store=migrate(load());store[U.id]=store[U.id]||{};
+ var store=migrate2(migrate(load()));store[U.id]=store[U.id]||{};
  var root=document.getElementById('app');
  function cleared(i){return store[U.id]['s'+(i+1)]||0}
  function list(){
@@ -132,5 +136,5 @@ function boot(U){
  window.addEventListener('hashchange',route);route();
 }
 
-window.DH={ri:ri,pick:pick,gcd:gcd,lcm:lcm,fmt:fmt,search:search,S:S,fit:fit,graph:graph,unit:unit,boot:boot,KEY:KEY,migrate:function(){return migrate(load())}};
+window.DH={ri:ri,pick:pick,gcd:gcd,lcm:lcm,fmt:fmt,search:search,S:S,fit:fit,graph:graph,unit:unit,boot:boot,KEY:KEY,migrate:function(){return migrate2(migrate(load()))}};
 })();

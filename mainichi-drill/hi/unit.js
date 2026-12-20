@@ -6,6 +6,25 @@ function away(P,C,d){var u=DH.unit(P,C);return [P[0]+u[0]*d,P[1]+u[1]*d]} /* C�
 function lab(P,C,s,d){return S.text(away(P,C,d||14),s,{size:16,bold:true})}
 
 var steps=[
+/* L 比をかんたんにする */{name:'比をかんたんにする',lv:'w',desc:'比のウォームアップ。両方に同じ数をかけたり、わったりしても比は同じ。',
+ gen:function(){return search(function(){var a=ri(1,9),b=ri(1,9);if(a===b||DH.gcd(a,b)>1)return null;var k=ri(2,9);
+  var c=ri(1,9),d=ri(1,9);if(c===d||DH.gcd(c,d)>1)return null;var m=pick([1,2,3,4,6]),x1=DH.fmt(c*m/10),x2=DH.fmt(d*m/10);if(c*m%10===0&&d*m%10===0)return null;
+  var p=ri(2,9),q=ri(2,9);if(p===q||DH.gcd(p,q)>1)return null;
+  return {lead:'次の比を、もっとも簡単な整数の比にします。□にあてはまる数を答えなさい。',
+   parts:[{q:(a*k)+'：'+(b*k)+'＝'+a+'：□',ans:b,unit:'',steps:['両方を'+k+'でわる',(a*k)+'÷'+k+'＝'+a+'、'+(b*k)+'÷'+k+'＝'+b]},
+    {q:x1+'：'+x2+'＝'+c+'：□',ans:d,unit:'',hints:['小数は、両方を10倍すると整数になるよ。'],steps:['両方を10倍：'+(c*m)+'：'+(d*m),'両方を'+m+'でわる → '+c+'：'+d]},
+    {q:'1/'+p+'：1/'+q+'＝'+q+'：□',ans:p,unit:'',hints:['分数の比は、分母の数（'+p+'と'+q+'）でわれる数をかけると整数になるよ。'],steps:['両方に'+(p*q)+'をかける','1/'+p+'×'+(p*q)+'＝'+q+'、1/'+q+'×'+(p*q)+'＝'+p,'→ '+q+'：'+p]}]}})}},
+
+/* L 線分を比で分ける */{name:'長さを比で分ける',lv:'w',desc:'比の「1こ分」を先に出すのが、比の問題すべての基本。',
+ gen:function(){return search(function(){var m=ri(1,6),n=ri(1,6);if(DH.gcd(m,n)>1)return null;var u=ri(2,9),L=(m+n)*u;if(L>60)return null;
+  var x0=30,x1=370,y=60,px=x0+(x1-x0)*m/(m+n),s=S.line([x0,y],[x1,y],{w:2.4})+S.line([x0,y-8],[x0,y+8])+S.line([x1,y-8],[x1,y+8])+S.line([px,y-8],[px,y+8])+
+   S.text([x0,y-20],'A',{size:15,bold:true})+S.text([px,y-20],'P',{size:15,bold:true})+S.text([x1,y-20],'B',{size:15,bold:true})+
+   '<path d="M'+x0+' '+(y+22)+' Q'+((x0+x1)/2)+' '+(y+44)+' '+x1+' '+(y+22)+'" fill="none" stroke="#666" stroke-width="1.2"/>'+S.text([(x0+x1)/2,y+48],L+'cm',{size:13});
+  return {lead:'下の図のように、長さ'+L+'cmの線分ABを、点Pで AP：PB＝'+m+'：'+n+' に分けました。次の問いに答えなさい。',fig:S.svg(400,120,s),
+   parts:[{q:'比の「1」にあたる長さは何cmですか。',ans:u,unit:'cm',hints:['全体は '+m+'＋'+n+'＝'+(m+n)+' こ分だよ。'],steps:['全体は'+m+'＋'+n+'＝'+(m+n)+'こ分',L+'÷'+(m+n)+'＝'+u]},
+    {q:'APの長さは何cmですか。',ans:m*u,unit:'cm',steps:[u+'×'+m+'＝'+(m*u)]},
+    {q:'PBの長さは何cmですか。',ans:n*u,unit:'cm',steps:[u+'×'+n+'＝'+(n*u)]}]}})}},
+
 /* H 高さが同じ */{name:'高さが同じ三角形の面積の比',lv:'k',desc:'高さが同じ三角形は、面積の比＝底辺の比。',
  gen:function(){return search(function(){var m=ri(1,5),n=ri(1,5);if(DH.gcd(m,n)>1)return null;var Sx=(m+n)*ri(3,12);if(Sx>120)return null;
   var Am=[.4,1],Bm=[0,0],Cm=[1.3,0],Dm=[1.3*m/(m+n),0];var f=fit([Am,Bm,Cm],360,220,32),A=f(Am),B=f(Bm),C=f(Cm),D=f(Dm);
@@ -78,5 +97,5 @@ var steps=[
     {q:'台形ABCDの面積は何cm²ですか。',ans:(p+q)*(p+q)*k,unit:'cm²',steps:[T+'＋'+(p*q*k)+'＋'+(p*q*k)+'＋'+(q*q*k)+'＝'+((p+q)*(p+q)*k)]}]}})}}
 ];
 
-DH.boot({id:'hi',icon:'🔺',title:'平面図形（比）',lead:'面積の比から相似まで6ステップ。山手学院の大問レベルへ。',steps:steps});
+DH.boot({id:'hi',icon:'🔺',title:'平面図形（比）',lead:'比のウォームアップから相似まで8ステップ。山手学院の大問レベルへ。',steps:steps});
 })();
