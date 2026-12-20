@@ -104,7 +104,8 @@ function gameOf(k){
  if(k.startsWith('geoExplorer'))return 'Geo Explorer';
  if(/^(ito|kaiten|setsudan|suiso)_/.test(k))return '図形の部屋';
  if(k.startsWith('goukaku-map'))return 'わたしの合格マップ';
- if(k.startsWith('juken-roadmap')||k.startsWith('drill-'))return '合格ロードマップ';
+ if(k.startsWith('mdrill')||k.startsWith('drill-'))return '合格まいにちドリル';
+ if(k.startsWith('juken-roadmap'))return '合格ロードマップ';
  if(/-done$|-order$|^mm-|^tsurukame/.test(k))return 'Miss Maths';
  return 'そのほか';
 }

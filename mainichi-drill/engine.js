@@ -1,0 +1,131 @@
+/* 合格まいにちドリル 共通エンジン */
+(function(){
+'use strict';
+var KEY='mdrill-v1';
+
+/* ---------- 数の道具 ---------- */
+function ri(a,b){return a+Math.floor(Math.random()*(b-a+1))}
+function pick(a){return a[Math.floor(Math.random()*a.length)]}
+function gcd(a,b){while(b){var t=a%b;a=b;b=t}return a}
+function lcm(){var r=1;for(var i=0;i<arguments.length;i++)r=r*arguments[i]/gcd(r,arguments[i]);return r}
+function fmt(x){return String(parseFloat((+x).toFixed(6)))}
+function search(f){for(var i=0;i<20000;i++){var r=f();if(r)return r}throw new Error('generator failed')}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+
+/* ---------- 図の道具（SVG） ---------- */
+function n2(v){return Math.round(v*10)/10}
+var S={
+ line:function(a,b,o){o=o||{};return '<line x1="'+n2(a[0])+'" y1="'+n2(a[1])+'" x2="'+n2(b[0])+'" y2="'+n2(b[1])+'" stroke="'+(o.c||'#222')+'" stroke-width="'+(o.w||2)+'"'+(o.dash?' stroke-dasharray="'+o.dash+'"':'')+' stroke-linecap="round"/>'},
+ poly:function(pts,o){o=o||{};return '<polygon points="'+pts.map(function(p){return n2(p[0])+','+n2(p[1])}).join(' ')+'" fill="'+(o.fill||'none')+'" stroke="'+(o.c||'#222')+'" stroke-width="'+(o.w===undefined?2:o.w)+'" stroke-linejoin="round"/>'},
+ pline:function(pts,o){o=o||{};return '<polyline points="'+pts.map(function(p){return n2(p[0])+','+n2(p[1])}).join(' ')+'" fill="none" stroke="'+(o.c||'#222')+'" stroke-width="'+(o.w||2.4)+'"'+(o.dash?' stroke-dasharray="'+o.dash+'"':'')+' stroke-linejoin="round" stroke-linecap="round"/>'},
+ text:function(p,s,o){o=o||{};return '<text x="'+n2(p[0])+'" y="'+n2(p[1])+'" text-anchor="'+(o.a||'middle')+'" dominant-baseline="middle" font-size="'+(o.size||15)+'" font-weight="'+(o.bold?800:500)+'" fill="'+(o.c||'#222')+'">'+esc(s)+'</text>'},
+ dot:function(p,r){return '<circle cx="'+n2(p[0])+'" cy="'+n2(p[1])+'" r="'+(r||3)+'" fill="#222"/>'},
+ circle:function(c,r,o){o=o||{};return '<circle cx="'+n2(c[0])+'" cy="'+n2(c[1])+'" r="'+n2(r)+'" fill="'+(o.fill||'none')+'" stroke="'+(o.c||'#222')+'" stroke-width="'+(o.w===undefined?2:o.w)+'"/>'},
+ /* 頂点Pで、Pから見たA方向とB方向のあいだの角に弧と文字をかく */
+ arc:function(P,A,B,r,lab,o){o=o||{};
+  var a1=Math.atan2(A[1]-P[1],A[0]-P[0]),a2=Math.atan2(B[1]-P[1],B[0]-P[0]),d=a2-a1;
+  while(d<=-Math.PI)d+=2*Math.PI;while(d>Math.PI)d-=2*Math.PI;
+  var s=[P[0]+r*Math.cos(a1),P[1]+r*Math.sin(a1)],e=[P[0]+r*Math.cos(a1+d),P[1]+r*Math.sin(a1+d)];
+  var m=a1+d/2,lr=r+(o.lr||13);
+  return '<path d="M'+n2(s[0])+' '+n2(s[1])+' A'+r+' '+r+' 0 0 '+(d>0?1:0)+' '+n2(e[0])+' '+n2(e[1])+'" fill="none" stroke="'+(o.c||'#222')+'" stroke-width="1.6"/>'+
+   (lab!==undefined&&lab!==''?S.text([P[0]+lr*Math.cos(m),P[1]+lr*Math.sin(m)],lab,{size:o.size||14,bold:o.bold}):'')},
+ right:function(P,A,B,k){k=k||11;var u=unit(A,P),v=unit(B,P);
+  var p1=[P[0]+u[0]*k,P[1]+u[1]*k],p2=[p1[0]+v[0]*k,p1[1]+v[1]*k],p3=[P[0]+v[0]*k,P[1]+v[1]*k];
+  return '<polyline points="'+[p1,p2,p3].map(function(p){return n2(p[0])+','+n2(p[1])}).join(' ')+'" fill="none" stroke="#222" stroke-width="1.4"/>'},
+ tick:function(A,B,n){n=n||1;var m=[(A[0]+B[0])/2,(A[1]+B[1])/2],u=unit(B,A),v=[-u[1],u[0]],s='';
+  for(var i=0;i<n;i++){var o=(i-(n-1)/2)*5,c=[m[0]+u[0]*o,m[1]+u[1]*o];s+=S.line([c[0]-v[0]*6,c[1]-v[1]*6],[c[0]+v[0]*6,c[1]+v[1]*6],{w:1.6})}return s},
+ /* 辺ABの外側に長さの文字 */
+ len:function(A,B,lab,off){off=off||16;var m=[(A[0]+B[0])/2,(A[1]+B[1])/2],u=unit(B,A),v=[u[1],-u[0]];return S.text([m[0]+v[0]*off,m[1]+v[1]*off],lab,{size:14})},
+ svg:function(w,h,inner,label){return '<svg class="fig" viewBox="0 0 '+w+' '+h+'" role="img" aria-label="'+esc(label||'問題の図')+'" style="max-width:'+w+'px">'+inner+'</svg>'}
+};
+function unit(B,A){var dx=B[0]-A[0],dy=B[1]-A[1],l=Math.hypot(dx,dy)||1;return [dx/l,dy/l]}
+/* 点の集まりを枠に収める（数学の座標 y上向き → 画面） */
+function fit(pts,w,h,pad){
+ var xs=pts.map(function(p){return p[0]}),ys=pts.map(function(p){return p[1]});
+ var x0=Math.min.apply(0,xs),x1=Math.max.apply(0,xs),y0=Math.min.apply(0,ys),y1=Math.max.apply(0,ys);
+ var k=Math.min((w-2*pad)/((x1-x0)||1),(h-2*pad)/((y1-y0)||1));
+ var ox=(w-(x1-x0)*k)/2,oy=(h-(y1-y0)*k)/2;
+ return function(p){return [ox+(p[0]-x0)*k,h-oy-(p[1]-y0)*k]}
+}
+/* 速さのグラフ：横軸 時間、縦軸 道のり */
+function graph(o){
+ var W=420,Hh=290,ox=58,oy=Hh-40,gw=W-ox-40,gh=oy-34;
+ var X=function(t){return ox+t/o.tmax*gw},Y=function(d){return oy-d/o.dmax*gh};
+ var s='';
+ s+=S.line([ox,oy],[W-22,oy],{w:1.6})+S.line([ox,oy],[ox,14],{w:1.6});
+ s+='<path d="M'+(W-22)+' '+oy+' l-8 -4 v8z M'+ox+' 14 l-4 8 h8z" fill="#222"/>';
+ s+=S.text([ox-10,oy+14],'0',{size:14});
+ s+=S.text([W-22,oy+22],o.xlab||'(分)',{size:13});
+ s+=S.text([ox,6],o.ylab||'(m)',{size:13,a:'middle'});
+ if(o.yname)s+=S.text([ox+8,24],o.yname,{size:12,a:'start',c:'#555'});
+ (o.xt||[]).forEach(function(t){var x=X(t.v);if(t.y!==undefined&&t.y>0)s+=S.line([x,oy],[x,Y(t.y)],{w:1.2,dash:'4 4',c:'#666'});s+=S.text([x,oy+15],String(t.lab),{size:14,bold:!!t.key})});
+ (o.yt||[]).forEach(function(t){var y=Y(t.v);if(t.x!==undefined&&t.x>0)s+=S.line([ox,y],[X(t.x),y],{w:1.2,dash:'4 4',c:'#666'});s+=S.text([ox-8,y],String(t.lab),{size:14,a:'end',bold:!!t.key})});
+ (o.lines||[]).forEach(function(L){s+=S.pline(L.pts.map(function(p){return [X(p[0]),Y(p[1])]}),{dash:L.dash,w:2.6});
+  if(L.lab){var e=L.labAt||L.pts[L.pts.length-1];s+=S.text([X(e[0])+(L.dx||10),Y(e[1])+(L.dy||-10)],L.lab,{size:15,bold:true})}});
+ return S.svg(W,Hh,s,'グラフ');
+}
+
+/* ---------- 保存 ---------- */
+function load(){try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return {}}}
+function save(d){try{localStorage.setItem(KEY,JSON.stringify(d))}catch(e){}}
+
+function parse(v){v=String(v).trim().replace(/[０-９]/g,function(c){return String.fromCharCode(c.charCodeAt(0)-65248)}).replace(/[．。]/g,'.').replace(/[／]/g,'/').replace(/[，,\s]/g,'').replace(/[a-zA-Zｍ％%度分㎝²cm]/g,'');
+ if(!v)return NaN;if(v.indexOf('/')>=0){var a=v.split('/');return parseFloat(a[0])/parseFloat(a[1])}return parseFloat(v)}
+
+var LV={k:['鎌倉国際レベル','lk'],y1:['山手学院 小問レベル','ly'],y2:['山手学院 大問レベル','ly2']};
+
+/* ---------- 画面 ---------- */
+function boot(U){
+ var store=load();store[U.id]=store[U.id]||{};
+ var root=document.getElementById('app');
+ function cleared(i){return store[U.id]['s'+(i+1)]||0}
+ function list(){
+  var next=-1;for(var i=0;i<U.steps.length;i++)if(!cleared(i)){next=i;break}
+  var n=U.steps.filter(function(_,i){return cleared(i)}).length;
+  root.innerHTML='<header class="uh"><a class="back" href="../">‹ 合格まいにちドリル</a><h1>'+U.icon+' '+esc(U.title)+'</h1><p class="lead">'+esc(U.lead)+'</p>'+
+   '<div class="prog"><div style="width:'+(n/U.steps.length*100)+'%"></div></div><p class="pn">クリアしたステップ　'+n+' / '+U.steps.length+'</p></header>'+
+   '<ol class="steps">'+U.steps.map(function(st,i){var c=cleared(i),lv=LV[st.lv];
+    return '<li><a class="step'+(c?' ok':'')+(i===next?' nx':'')+'" href="#s'+(i+1)+'"><span class="no">'+(c?'★':(i+1))+'</span><span class="bd"><b>ステップ'+(i+1)+'　'+esc(st.name)+'</b><small>'+esc(st.desc)+'</small><span class="lv '+lv[1]+'">'+lv[0]+'</span>'+(c?'<span class="cnt">クリア '+c+'回</span>':'')+(i===next?'<span class="nxt">つぎはここ</span>':'')+'</span></a></li>'}).join('')+'</ol>';
+  window.scrollTo(0,0);
+ }
+ function prob(i){
+  var st=U.steps[i],P=st.gen(),lv=LV[st.lv],done=0,wrong=0;
+  root.innerHTML='<div class="nav"><a class="back" href="#">‹ ステップ一覧</a><span>ステップ'+(i+1)+' / '+U.steps.length+'</span></div>'+
+   '<div class="ph"><span class="lv '+lv[1]+'">'+lv[0]+'</span><h2>ステップ'+(i+1)+'　'+esc(st.name)+'</h2></div>'+
+   '<section class="exam"><p class="ld">'+esc(P.lead)+'</p>'+(P.fig?'<div class="fw">'+P.fig+'</div>':'')+(P.note?'<p class="nt">'+esc(P.note)+'</p>':'')+'</section>'+
+   '<div id="parts">'+P.parts.map(function(pt,j){return '<div class="part'+(j?' lock':'')+'" id="pt'+j+'"><p class="pq"><b>（'+(j+1)+'）</b>'+esc(pt.q)+'</p>'+
+    '<div class="row">'+(pt.pre?'<span class="u">'+esc(pt.pre)+'</span>':'')+'<input class="ans" inputmode="decimal" autocomplete="off" aria-label="（'+(j+1)+'）のこたえ"'+(j?' disabled':'')+'><span class="u">'+esc(pt.unit||'')+'</span><button class="go"'+(j?' disabled':'')+'>こたえる</button></div>'+
+    (pt.hints?'<div class="hs"><button class="hb"'+(j?' disabled':'')+'>ヒント（1/'+pt.hints.length+'）</button></div>':'')+'<div class="fb"></div></div>'}).join('')+'</div><div id="end"></div>';
+  P.parts.forEach(function(pt,j){
+   var el=document.getElementById('pt'+j),inp=el.querySelector('.ans'),go=el.querySelector('.go'),fb=el.querySelector('.fb'),hb=el.querySelector('.hb'),hn=0;
+   function steps(){return '<ol>'+pt.steps.map(function(s){return '<li>'+esc(s)+'</li>'}).join('')+'</ol>'}
+   function check(){
+    var v=parse(inp.value);
+    if(isNaN(v)){fb.className='fb ng';fb.innerHTML='数字を入れてね。分数は 3/4 のように入力できます。';return}
+    inp.disabled=true;go.disabled=true;if(hb)hb.disabled=true;
+    if(Math.abs(v-pt.ans)<1e-6){fb.className='fb ok';fb.innerHTML='<b class="big">せいかい！</b><details><summary>考え方を見る</summary>'+steps()+'</details>'}
+    else{wrong++;fb.className='fb ng';fb.innerHTML='<b class="big">おしい！</b>　こたえは <b>'+esc((pt.pre||'')+fmt(pt.ans)+(pt.unit||''))+'</b>'+steps()}
+    done++;
+    if(j+1<P.parts.length){var nx=document.getElementById('pt'+(j+1));nx.classList.remove('lock');[].forEach.call(nx.querySelectorAll('input,button'),function(b){b.disabled=false});try{nx.querySelector('.ans').focus({preventScroll:true})}catch(e){}}
+    else finish();
+   }
+   go.onclick=check;inp.addEventListener('keydown',function(e){if(e.key==='Enter')check()});
+   if(hb)hb.onclick=function(){var d=document.createElement('div');d.className='hint';d.textContent='ヒント'+(hn+1)+'：'+pt.hints[hn];el.querySelector('.hs').insertBefore(d,hb);hn++;if(hn>=pt.hints.length)hb.remove();else hb.textContent='ヒント（'+(hn+1)+'/'+pt.hints.length+'）'};
+  });
+  try{root.querySelector('.ans').focus({preventScroll:true})}catch(e){}
+  window.scrollTo(0,0);
+  function finish(){
+   var E=document.getElementById('end'),last=i+1>=U.steps.length;
+   if(!wrong){store[U.id]['s'+(i+1)]=(store[U.id]['s'+(i+1)]||0)+1;save(store);
+    E.innerHTML='<div class="res ok"><b>ステップ'+(i+1)+' クリア！ ★</b><p>'+(cleared(i)>1?'これで'+cleared(i)+'回目のクリア。この型は自分のものになってきたね。':'この型はもうだいじょうぶ。')+'</p><div class="btns">'+(last?'<a class="b1" href="#">ステップ一覧へ</a>':'<a class="b1" href="#s'+(i+2)+'">つぎのステップへ</a>')+'<button class="b2" id="again">数字をかえてもう1回</button></div></div>'}
+   else E.innerHTML='<div class="res ng"><b>おしかった！</b><p>考え方を読んだら、数字をかえてもう1回。ぜんぶ正解でクリアだよ。</p><div class="btns"><button class="b1" id="again">数字をかえてもう1回</button><a class="b2" href="#">ステップ一覧へ</a></div></div>';
+   document.getElementById('again').onclick=function(){prob(i)};
+   E.scrollIntoView({behavior:'smooth',block:'nearest'});
+  }
+ }
+ function route(){var m=location.hash.match(/^#s(\d+)$/);if(m&&U.steps[+m[1]-1])prob(+m[1]-1);else list()}
+ window.addEventListener('hashchange',route);route();
+}
+
+window.DH={ri:ri,pick:pick,gcd:gcd,lcm:lcm,fmt:fmt,search:search,S:S,fit:fit,graph:graph,unit:unit,boot:boot,KEY:KEY};
+})();

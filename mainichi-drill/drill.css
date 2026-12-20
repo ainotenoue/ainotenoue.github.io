@@ -1,0 +1,57 @@
+:root{--ink:#463d58;--sub:#857c98;--pink:#f28bb0;--lav:#8f72cf;--lavL:#f1ebfb;--mint:#3fae92;--sun:#f6b94a;--ng:#d0584a}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);font-family:"Zen Maru Gothic","Hiragino Maru Gothic ProN","Hiragino Sans","Yu Gothic",sans-serif;line-height:1.75;-webkit-text-size-adjust:100%;
+ background:radial-gradient(circle at 8% 0%,#fde3ee 0,transparent 38%),radial-gradient(circle at 96% 8%,#e9e0fb 0,transparent 36%),#fff9fb;background-attachment:fixed}
+main{max-width:780px;margin:auto;padding:16px max(14px,env(safe-area-inset-right)) 70px max(14px,env(safe-area-inset-left))}
+a{color:var(--lav)}
+.back{font-weight:700;text-decoration:none;font-size:15px}
+.uh h1{font-size:clamp(26px,6vw,36px);margin:10px 0 2px;font-weight:900}
+.lead{margin:0;color:var(--sub);font-weight:700}
+.prog{height:12px;border-radius:99px;background:#f0e6f4;overflow:hidden;margin:14px 0 2px}
+.prog div{height:100%;background:linear-gradient(90deg,var(--pink),var(--lav));border-radius:99px}
+.pn{margin:0;font-size:13px;font-weight:700;color:var(--sub)}
+ol.steps{list-style:none;padding:0;margin:18px 0 0;display:grid;gap:12px}
+a.step{display:flex;gap:14px;align-items:flex-start;text-decoration:none;color:var(--ink);background:#fff;border:2px solid #f1e6f6;border-radius:20px;padding:14px 16px;box-shadow:0 6px 18px #c497c514}
+a.step:active{transform:scale(.99)}
+a.step.nx{border-color:var(--sun);box-shadow:0 0 0 4px #fff0cf}
+a.step:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.step .no{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:18px;background:var(--lavL);color:var(--lav)}
+.step.ok .no{background:var(--pink);color:#fff}
+.step .bd b{display:block;font-size:17px}
+.step .bd small{display:block;color:var(--sub);font-weight:700;font-size:13px;line-height:1.55;margin:2px 0 6px}
+.lv{display:inline-block;font-size:12px;font-weight:900;border-radius:99px;padding:1px 10px;margin-right:6px}
+.lk{background:#e7eefb;color:#4f74b8}.ly{background:#dff3ec;color:#2f8c72}.ly2{background:#2f8c72;color:#fff}
+.cnt{font-size:12px;font-weight:900;color:var(--pink);margin-right:6px}
+.nxt{font-size:12px;font-weight:900;color:#fff;background:var(--sun);border-radius:99px;padding:1px 10px}
+.nav{display:flex;justify-content:space-between;align-items:center;font-size:14px;font-weight:700;color:var(--sub)}
+.ph{margin:12px 0 8px}.ph h2{margin:4px 0 0;font-size:clamp(19px,4.5vw,24px);font-weight:900}
+/* 本番のような問題用紙 */
+.exam{background:#fff;border:1.5px solid #cfc8d8;border-radius:6px;padding:18px 20px;font-family:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif;color:#222;box-shadow:0 4px 14px #0000000a}
+.exam .ld{margin:0 0 6px;font-size:17px;line-height:1.9}
+.exam .nt{margin:6px 0 0;font-size:14px;color:#444}
+.fw{text-align:center;margin:8px 0 0}
+svg.fig{width:100%;height:auto;font-family:"Hiragino Sans","Yu Gothic",sans-serif}
+.part{background:#fff;border-radius:18px;padding:14px 16px;margin-top:12px;border:2px solid #f1e6f6}
+.part.lock{opacity:.45}
+.pq{margin:0 0 8px;font-size:17px;font-weight:700;line-height:1.75}
+.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+input.ans{font-size:24px;width:150px;padding:8px 12px;border:2px solid #ddd2ee;border-radius:12px;text-align:right;font-family:inherit;color:var(--ink);background:#fff}
+input.ans:focus{outline:none;border-color:var(--lav)}
+.u{font-size:19px;font-weight:700}
+button,.b1,.b2{font-family:inherit;font-weight:900;font-size:17px;border:none;border-radius:14px;padding:10px 20px;cursor:pointer;text-decoration:none;display:inline-block}
+button.go,.b1{background:var(--lav);color:#fff}
+.b2{background:var(--lavL);color:var(--lav)}
+button.hb{background:#fff0dd;color:#a65d20;font-size:14px;padding:6px 14px}
+button:disabled{opacity:.4;cursor:default}
+.hs{margin-top:8px}
+.hint{background:#fff8ec;border-radius:12px;padding:8px 12px;margin:6px 0;font-weight:700;font-size:15px}
+.fb{display:none;margin-top:10px;border-radius:12px;padding:10px 14px;font-weight:700}
+.fb.ok{display:block;background:#e7f6f0}.fb.ng{display:block;background:#fdeeed}
+.fb .big{font-size:20px}.fb.ok .big{color:var(--mint)}.fb.ng .big{color:var(--ng)}
+.fb ol{margin:6px 0 0;padding-left:1.4em;font-weight:600}
+.fb summary{cursor:pointer;color:var(--lav)}
+.res{margin-top:16px;border-radius:20px;padding:18px;text-align:center}
+.res.ok{background:linear-gradient(135deg,#fde8f0,#f1ebfb)}.res.ng{background:#fff6e8}
+.res b{font-size:22px}.res p{margin:6px 0 12px;font-weight:700}
+.btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+@media(max-width:520px){.exam{padding:14px}.exam .ld{font-size:16px}}
