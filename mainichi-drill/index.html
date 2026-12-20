@@ -27,11 +27,16 @@ button.edit small{font-size:11px;font-weight:700;margin-left:2px}
 .mhint{display:none;margin:10px 0 0;font-size:13px;font-weight:700;color:var(--sub)}
 .editing .mhint{display:block}
 .empty-msg{grid-column:1/-1;text-align:center;color:var(--sub);font-weight:700;font-size:14px;padding:10px}
-.editing .units a.unit{outline:2px dashed #d9c8ec;outline-offset:2px}
+.editing .units .unit[data-id]{outline:2px dashed #d9c8ec;outline-offset:2px}
+.editing .unit.soon{opacity:.75}
 a.unit,.unit{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 .ghost{position:fixed;z-index:50;pointer-events:none;transform:translate(-50%,-50%) rotate(-3deg) scale(1.04);opacity:.92;box-shadow:0 14px 30px #4a3a8a40;width:min(320px,80vw)}
 .lifted{opacity:.35}
-.grp{font-weight:900;margin:20px 0 10px;font-size:17px}.grp small{color:var(--sub);font-weight:700}
+.grp{font-weight:900;margin:20px 0 10px;font-size:18px}.gc{font-size:13px;color:var(--sub);font-weight:700;margin-left:4px}
+.units{min-height:70px;border-radius:20px;transition:background .15s}
+.editing .units{background:#ffffff66;outline:2px dashed #eadcf2;outline-offset:6px}
+.units.over{background:#fff4dc}
+.drop-mark{outline:3px solid var(--sun)!important;outline-offset:2px}
 .units{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 a.unit,.unit{display:flex;gap:12px;align-items:center;background:#fff;border:2px solid #f1e6f6;border-radius:20px;padding:14px;text-decoration:none;color:var(--ink);box-shadow:0 6px 18px #c497c514}
 a.unit:active{transform:scale(.99)}
@@ -50,14 +55,14 @@ a.unit:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
 <header class="hero"><h1><span>合格まいにちドリル</span></h1><p>鎌倉国際文理・山手学院の合格へ。小さなステップを1つずつ。</p></header>
 
 <section class="menu" id="menu" aria-label="きょうのメニュー">
- <div class="mh"><h2>📌 きょうのメニュー</h2><button class="edit" id="editBtn" type="button">✏️ メニューをえらぶ<small>（おうちの人）</small></button></div>
+ <div class="mh"><h2>📌 きょうのメニュー</h2><button class="edit" id="editBtn" type="button">✏️ メニューをえらぶ</button></div>
  <p class="mdate" id="mdate"></p>
  <div class="slots" id="slots"></div>
- <p class="mhint" id="mhint">下の部屋を<b>長おし</b>して、ここへドラッグしてね（タップでも入ります）。入れたパーツは ✕ で外せます。</p>
+ <p class="mhint" id="mhint">部屋を<b>長おし</b>して、ここへドラッグしてね（タップでも入ります）。入れたパーツは ✕ で外せます。<br>「まもる」「のばす」の間でドラッグすると、部屋の場所も入れかえられます。</p>
 </section>
 
-<div class="grp">💎 まもる5つ <small>― どっちの学校にも毎年出る</small></div>
-<div class="units">
+<div class="grp">💎 まもる <span class="gc" data-gc="mamoru"></span></div>
+<div class="units" data-g="mamoru">
  <a class="unit" href="hayasa/" data-id="hayasa"><span class="ic">🏃‍♀️</span><span style="flex:1"><b>速さとグラフ</b><span class="bar"><div data-u="hayasa" data-n="7"></div></span><span class="pc" data-p="hayasa" data-n="7"></span></span></a>
  <a class="unit" href="kakudo/" data-id="kakudo"><span class="ic">📐</span><span style="flex:1"><b>平面図形（角度）</b><span class="bar"><div data-u="kakudo" data-n="8"></div></span><span class="pc" data-p="kakudo" data-n="8"></span></span></a>
  <a class="unit" href="menseki/" data-id="menseki"><span class="ic">🟦</span><span style="flex:1"><b>平面図形（面積）</b><span class="bar"><div data-u="menseki" data-n="7"></div></span><span class="pc" data-p="menseki" data-n="7"></span></span></a>
@@ -66,17 +71,18 @@ a.unit:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
  <a class="unit" href="shokuensui/" data-id="shokuensui"><span class="ic">🧪</span><span style="flex:1"><b>食塩水</b><span class="bar"><div id="saltBar"></div></span><span class="pc" id="saltPc"></span></span></a>
  <a class="unit" href="keisan/" data-id="keisan"><span class="ic">✏️</span><span style="flex:1"><b>計算</b><span class="bar"><div data-u="keisan" data-n="7"></div></span><span class="pc" data-p="keisan" data-n="7"></span></span></a>
  <a class="unit" href="baai/" data-id="baai"><span class="ic">🎲</span><span style="flex:1"><b>場合の数</b><span class="bar"><div data-u="baai" data-n="8"></div></span><span class="pc" data-p="baai" data-n="8"></span></span></a>
- <div class="unit soon"><span class="ic">🌼</span><span><b>身近な場面の面積</b></span></div>
 </div>
 
-<div class="grp">🌱 のばす5つ <small>― 山手学院によく出る</small></div>
-<div class="units">
- <div class="unit soon"><span class="ic">🤝</span><span><b>仕事算</b></span></div>
- <div class="unit soon"><span class="ic">🔢</span><span><b>約数と倍数</b></span></div>
- <div class="unit soon"><span class="ic">🚰</span><span><b>水そうのグラフ</b></span></div>
- <div class="unit soon"><span class="ic">🔷</span><span><b>きまり（規則性）</b></span></div>
- <div class="unit soon"><span class="ic">🏷️</span><span><b>割合と売買</b></span></div>
- <div class="unit soon"><span class="ic">🕰️</span><span><b>時計算</b></span></div>
+<div class="grp">🌱 のばす <span class="gc" data-gc="nobasu"></span></div>
+<div class="units" data-g="nobasu">
+ <div class="unit soon" data-id="shigoto"><span class="ic">🤝</span><span><b>仕事算</b></span></div>
+ <div class="unit soon" data-id="yakusu"><span class="ic">🔢</span><span><b>約数と倍数</b></span></div>
+ <div class="unit soon" data-id="suiso"><span class="ic">🚰</span><span><b>水そうのグラフ</b></span></div>
+ <div class="unit soon" data-id="kimari"><span class="ic">🔷</span><span><b>きまり（規則性）</b></span></div>
+ <div class="unit soon" data-id="wariai"><span class="ic">🏷️</span><span><b>割合と売買</b></span></div>
+ <div class="unit soon" data-id="tokei"><span class="ic">🕰️</span><span><b>時計算</b></span></div>
+ <div class="unit soon" data-id="mijika"><span class="ic">🌼</span><span><b>身近な場面の面積</b></span></div>
+ <div class="unit soon" data-id="rittai"><span class="ic">🧊</span><span><b>立体</b></span></div>
 </div>
 
 <p class="foot">記録はこの端末に保存されます。<a href="../goukaku-map/">わたしの合格マップ</a>もいっしょに見てね。</p>
@@ -96,7 +102,12 @@ a.unit:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
 (function(){
  var KEY='mdrill-menu',MAX=4,menu={items:[],date:''};
  try{var m=JSON.parse(localStorage.getItem(KEY));if(m&&m.items)menu=m}catch(e){}
- var root=document.getElementById('menu'),slots=document.getElementById('slots'),editing=false;
+ var root=document.getElementById('menu'),slots=document.getElementById('slots'),editing=false,GKEY='mdrill-groups';
+ function gbox(g){return document.querySelector('.units[data-g="'+g+'"]')}
+ function saveGroups(){var o={};['mamoru','nobasu'].forEach(function(g){o[g]=[].map.call(gbox(g).querySelectorAll('.unit[data-id]'),function(c){return c.dataset.id})});try{localStorage.setItem(GKEY,JSON.stringify(o))}catch(e){}counts()}
+ function counts(){['mamoru','nobasu'].forEach(function(g){document.querySelector('[data-gc="'+g+'"]').textContent=gbox(g).querySelectorAll('.unit[data-id]').length+'つ'})}
+ (function(){var o=null;try{o=JSON.parse(localStorage.getItem(GKEY))}catch(e){}
+  if(o)['mamoru','nobasu'].forEach(function(g){(o[g]||[]).forEach(function(id){var c=document.querySelector('.units .unit[data-id="'+id+'"]');if(c)gbox(g).appendChild(c)})});counts()})();
  function card(id){return document.querySelector('.units a.unit[data-id="'+id+'"]')}
  function save(){var d=new Date();menu.date=(d.getMonth()+1)+'/'+d.getDate();try{localStorage.setItem(KEY,JSON.stringify(menu))}catch(e){}}
  menu.items=menu.items.filter(function(id){return id&&card(id)}).slice(0,MAX);
@@ -108,25 +119,29 @@ a.unit:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
     var rm=document.createElement('button');rm.className='rm';rm.type='button';rm.setAttribute('aria-label','メニューから外す');rm.textContent='✕';rm.onclick=function(e){e.preventDefault();menu.items[i]=null;save();render()};sl.appendChild(rm)}
    else sl.textContent=editing?'＋ ここに入れる':'';
    slots.appendChild(sl)});
-  if(!any&&!editing){var m=document.createElement('p');m.className='empty-msg';m.textContent='まだメニューがありません。おうちの人に「メニューをえらぶ」で決めてもらおう。';slots.innerHTML='';slots.appendChild(m)}
+  if(!any&&!editing){var m=document.createElement('p');m.className='empty-msg';m.textContent='まだメニューがありません。「メニューをえらぶ」で、きょうやる部屋を決めよう。';slots.innerHTML='';slots.appendChild(m)}
   document.getElementById('mdate').textContent=any&&menu.date?menu.date+' にえらんだメニュー　上から順番にやってみよう':'';
  }
  function setEdit(on){if(!on){var f=menu.items.filter(Boolean);while(f.length<MAX)f.push(null);if(f.join()!==menu.items.join()){menu.items=f;save()}}editing=on;root.classList.toggle('editing',on);document.body.classList.toggle('editing',on);
-  document.getElementById('editBtn').innerHTML=on?'✓ できあがり':'✏️ メニューをえらぶ<small>（おうちの人）</small>';render()}
+  document.getElementById('editBtn').innerHTML=on?'✓ できあがり':'✏️ メニューをえらぶ';render()}
  document.getElementById('editBtn').onclick=function(){setEdit(!editing)};
  function place(id,i,from){if(from!==undefined&&from!==null){var t=menu.items[i];menu.items[i]=id;menu.items[from]=t}else{var dup=menu.items.indexOf(id);if(dup>=0&&dup!==i)menu.items[dup]=null;menu.items[i]=id}save();render()}
  function addFirst(id){if(menu.items.indexOf(id)>=0)return;var i=menu.items.indexOf(null);if(i<0)return;place(id,i)}
 
  /* --- ドラッグ（マウスは少し動かすと、タッチは長おしで持ち上がる） --- */
  var st=null,ghost=null,drag=false,timer=null,suppress=false;
+ function groupAt(x,y){var el=document.elementFromPoint(x,y);while(el&&el!==document.body){if(el.dataset&&el.dataset.g)return el;el=el.parentNode}return null}
+ function cardAt(x,y){var el=document.elementFromPoint(x,y);return el&&el.closest?el.closest('.units .unit[data-id]'):null}
  function slotAt(x,y){var el=document.elementFromPoint(x,y);while(el&&el!==document.body){if(el.dataset&&el.dataset.slot!==undefined)return el;el=el.parentNode}return null}
  function startDrag(){drag=true;ghost=st.el.cloneNode(true);ghost.classList.add('ghost');document.body.appendChild(ghost);st.el.classList.add('lifted');move(st.x,st.y);try{navigator.vibrate&&navigator.vibrate(15)}catch(e){}}
- function move(x,y){if(!ghost)return;ghost.style.left=x+'px';ghost.style.top=y+'px';[].forEach.call(slots.children,function(s){s.classList.remove('over')});var sl=slotAt(x,y);if(sl)sl.classList.add('over')}
- function end(x,y){clearTimeout(timer);if(drag){var sl=slotAt(x,y);if(sl)place(st.id,+sl.dataset.slot,st.from);else if(st.from!==undefined&&st.from!==null){menu.items[st.from]=null;save();render()}suppress=true;setTimeout(function(){suppress=false},350)}
-  if(ghost)ghost.remove();ghost=null;if(st&&st.el)st.el.classList.remove('lifted');[].forEach.call(slots.children,function(s){s.classList.remove('over')});drag=false;st=null}
+ function move(x,y){if(!ghost)return;ghost.style.left=x+'px';ghost.style.top=y+'px';clearMarks();var sl=slotAt(x,y);if(sl&&!st.soon){sl.classList.add('over');return}if(st.from===null){var g=groupAt(x,y);if(g){g.classList.add('over');var c=cardAt(x,y);if(c&&c!==st.el)c.classList.add('drop-mark')}}}
+ function clearMarks(){[].forEach.call(document.querySelectorAll('.over,.drop-mark'),function(e){e.classList.remove('over','drop-mark')})}
+ function end(x,y){clearTimeout(timer);if(drag){var sl=slotAt(x,y),g=groupAt(x,y);if(sl&&!st.soon)place(st.id,+sl.dataset.slot,st.from);else if(st.from!==undefined&&st.from!==null){menu.items[st.from]=null;save();render()}
+  else if(g){var c=cardAt(x,y);if(c&&c!==st.el)g.insertBefore(st.el,c);else if(!c)g.appendChild(st.el);saveGroups();render()}suppress=true;setTimeout(function(){suppress=false},350)}
+  if(ghost)ghost.remove();ghost=null;if(st&&st.el)st.el.classList.remove('lifted');clearMarks();drag=false;st=null}
  document.addEventListener('pointerdown',function(e){
-  if(!editing)return;var a=e.target.closest&&e.target.closest('a.unit');if(!a||e.target.closest('.rm'))return;
-  st={el:a,id:a.dataset.id,from:a.dataset.from!==undefined?+a.dataset.from:null,x:e.clientX,y:e.clientY,type:e.pointerType};
+  if(!editing)return;var a=e.target.closest&&(e.target.closest('.units .unit[data-id]')||e.target.closest('.slot a.unit'));if(!a||e.target.closest('.rm'))return;
+  st={el:a,id:a.dataset.id,soon:a.classList.contains('soon'),from:a.dataset.from!==undefined?+a.dataset.from:null,x:e.clientX,y:e.clientY,type:e.pointerType};
   if(e.pointerType!=='mouse')timer=setTimeout(startDrag,320);
  });
  document.addEventListener('pointermove',function(e){if(!st)return;var dx=e.clientX-st.x,dy=e.clientY-st.y,d=Math.hypot(dx,dy);
@@ -137,7 +152,7 @@ a.unit:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
  document.addEventListener('touchmove',function(e){if(drag)e.preventDefault()},{passive:false});
  document.addEventListener('dragstart',function(e){if(e.target.closest&&e.target.closest('a.unit'))e.preventDefault()});
  [].forEach.call(document.querySelectorAll('a.unit'),function(x){x.setAttribute('draggable','false')});
- document.addEventListener('contextmenu',function(e){if(editing&&e.target.closest&&e.target.closest('a.unit'))e.preventDefault()});
+ document.addEventListener('contextmenu',function(e){if(editing&&e.target.closest&&e.target.closest('.unit'))e.preventDefault()});
  /* タップ：ふだんは部屋へ移動。編集中は、下のカードをタップするとメニューに入る */
  document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a.unit');if(!a)return;
   if(suppress){e.preventDefault();return}
