@@ -9,8 +9,28 @@
 .hero h1{font-size:clamp(28px,6.5vw,40px);margin:4px 0 0;font-weight:900;letter-spacing:.05em}
 .hero h1 span{background:linear-gradient(transparent 62%,#fcd3e3 62%)}
 .hero p{margin:6px 0 0;font-weight:700;color:var(--sub)}
-.how{background:#fff;border-radius:22px;padding:16px 18px;margin:18px 0;box-shadow:0 6px 18px #c497c514;font-weight:700}
-.how ol{margin:6px 0 0;padding-left:1.3em}.how li{margin:4px 0}
+.menu{background:linear-gradient(135deg,#fff7fb,#f6f1ff);border:2px solid #f1e3f3;border-radius:24px;padding:16px;margin:18px 0 6px;box-shadow:0 8px 22px #c497c51c}
+.mh{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.mh h2{margin:0;font-size:21px;font-weight:900}
+button.edit{font-family:inherit;font-weight:900;font-size:14px;border:none;border-radius:99px;padding:8px 14px;background:#fff;color:var(--lav);box-shadow:0 2px 8px #8f72cf22;cursor:pointer}
+button.edit small{font-size:11px;font-weight:700;margin-left:2px}
+.editing button.edit{background:var(--lav);color:#fff}
+.mdate{margin:4px 0 10px;font-size:13px;font-weight:700;color:var(--sub);min-height:1em}
+.slots{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.slot{position:relative;min-height:84px;border-radius:20px;border:2.5px dashed #e6d7ef;display:flex;align-items:center;justify-content:center;color:#c9b8d8;font-weight:900;font-size:15px;background:#ffffff80;transition:background .15s,border-color .15s}
+.slot.over{border-color:var(--sun);background:#fff4dc}
+.menu:not(.editing) .slot:empty{display:none}
+.slot .unit{width:100%;margin:0;border-color:#f6c2d6}
+.slot .unit .no{position:absolute;top:-9px;left:-9px;width:28px;height:28px;border-radius:50%;background:var(--pink);color:#fff;display:grid;place-items:center;font-size:14px;font-weight:900;box-shadow:0 2px 6px #f28bb055}
+.slot .rm{display:none;position:absolute;top:-10px;right:-10px;width:32px;height:32px;border-radius:50%;border:none;background:#fff;color:var(--ng);font-size:16px;font-weight:900;box-shadow:0 2px 8px #0002;cursor:pointer;z-index:2}
+.editing .slot .rm{display:block}
+.mhint{display:none;margin:10px 0 0;font-size:13px;font-weight:700;color:var(--sub)}
+.editing .mhint{display:block}
+.empty-msg{grid-column:1/-1;text-align:center;color:var(--sub);font-weight:700;font-size:14px;padding:10px}
+.editing .units a.unit{outline:2px dashed #d9c8ec;outline-offset:2px}
+a.unit,.unit{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.ghost{position:fixed;z-index:50;pointer-events:none;transform:translate(-50%,-50%) rotate(-3deg) scale(1.04);opacity:.92;box-shadow:0 14px 30px #4a3a8a40;width:min(320px,80vw)}
+.lifted{opacity:.35}
 .grp{font-weight:900;margin:20px 0 10px;font-size:17px}.grp small{color:var(--sub);font-weight:700}
 .units{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 a.unit,.unit{display:flex;gap:12px;align-items:center;background:#fff;border:2px solid #f1e6f6;border-radius:20px;padding:14px;text-decoration:none;color:var(--ink);box-shadow:0 6px 18px #c497c514}
@@ -24,25 +44,28 @@ a.unit:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
 .unit .pc{font-size:12px;font-weight:900;color:var(--lav)}
 .unit.soon{opacity:.5;box-shadow:none;border-style:dashed}
 .foot{margin-top:24px;text-align:center;color:var(--sub);font-weight:700;font-size:13px}
-@media(max-width:560px){.units{grid-template-columns:1fr}}
+@media(max-width:560px){.units{grid-template-columns:1fr}.slots{grid-template-columns:1fr 1fr;gap:10px}.slot .unit .ic{font-size:28px}.slot .unit b{font-size:15px}}
 </style></head><body><main>
 <a class="back" href="../">‹ ひろば</a>
 <header class="hero"><h1><span>合格まいにちドリル</span></h1><p>鎌倉国際文理・山手学院の合格へ。小さなステップを1つずつ。</p></header>
 
-<section class="how">このドリルの進め方
- <ol><li>単元をえらんで、ステップ1から順番に進もう。</li><li>問題は本番とにた形。（1）がわかれば（2）（3）のヒントになるよ。</li><li>まちがえても、数字をかえてもう1回。ぜんぶ正解で★がつくよ。</li></ol>
+<section class="menu" id="menu" aria-label="きょうのメニュー">
+ <div class="mh"><h2>📌 きょうのメニュー</h2><button class="edit" id="editBtn" type="button">✏️ メニューをえらぶ<small>（おうちの人）</small></button></div>
+ <p class="mdate" id="mdate"></p>
+ <div class="slots" id="slots"></div>
+ <p class="mhint" id="mhint">下の部屋を<b>長おし</b>して、ここへドラッグしてね（タップでも入ります）。入れたパーツは ✕ で外せます。</p>
 </section>
 
 <div class="grp">💎 まもる5つ <small>― どっちの学校にも毎年出る</small></div>
 <div class="units">
- <a class="unit" href="hayasa/"><span class="ic">🏃‍♀️</span><span style="flex:1"><b>速さとグラフ</b><span class="bar"><div data-u="hayasa" data-n="7"></div></span><span class="pc" data-p="hayasa" data-n="7"></span></span></a>
- <a class="unit" href="kakudo/"><span class="ic">📐</span><span style="flex:1"><b>平面図形（角度）</b><span class="bar"><div data-u="kakudo" data-n="8"></div></span><span class="pc" data-p="kakudo" data-n="8"></span></span></a>
- <a class="unit" href="menseki/"><span class="ic">🟦</span><span style="flex:1"><b>平面図形（面積）</b><span class="bar"><div data-u="menseki" data-n="7"></div></span><span class="pc" data-p="menseki" data-n="7"></span></span></a>
- <a class="unit" href="en/"><span class="ic">⭕</span><span style="flex:1"><b>円とおうぎ形</b><span class="bar"><div data-u="en" data-n="5"></div></span><span class="pc" data-p="en" data-n="5"></span></span></a>
- <a class="unit" href="hi/"><span class="ic">🔺</span><span style="flex:1"><b>平面図形（比）</b><span class="bar"><div data-u="hi" data-n="8"></div></span><span class="pc" data-p="hi" data-n="8"></span></span></a>
- <a class="unit" href="shokuensui/"><span class="ic">🧪</span><span style="flex:1"><b>食塩水</b><span class="bar"><div id="saltBar"></div></span><span class="pc" id="saltPc"></span></span></a>
- <a class="unit" href="keisan/"><span class="ic">✏️</span><span style="flex:1"><b>計算</b><span class="bar"><div data-u="keisan" data-n="7"></div></span><span class="pc" data-p="keisan" data-n="7"></span></span></a>
- <a class="unit" href="baai/"><span class="ic">🎲</span><span style="flex:1"><b>場合の数</b><span class="bar"><div data-u="baai" data-n="8"></div></span><span class="pc" data-p="baai" data-n="8"></span></span></a>
+ <a class="unit" href="hayasa/" data-id="hayasa"><span class="ic">🏃‍♀️</span><span style="flex:1"><b>速さとグラフ</b><span class="bar"><div data-u="hayasa" data-n="7"></div></span><span class="pc" data-p="hayasa" data-n="7"></span></span></a>
+ <a class="unit" href="kakudo/" data-id="kakudo"><span class="ic">📐</span><span style="flex:1"><b>平面図形（角度）</b><span class="bar"><div data-u="kakudo" data-n="8"></div></span><span class="pc" data-p="kakudo" data-n="8"></span></span></a>
+ <a class="unit" href="menseki/" data-id="menseki"><span class="ic">🟦</span><span style="flex:1"><b>平面図形（面積）</b><span class="bar"><div data-u="menseki" data-n="7"></div></span><span class="pc" data-p="menseki" data-n="7"></span></span></a>
+ <a class="unit" href="en/" data-id="en"><span class="ic">⭕</span><span style="flex:1"><b>円とおうぎ形</b><span class="bar"><div data-u="en" data-n="5"></div></span><span class="pc" data-p="en" data-n="5"></span></span></a>
+ <a class="unit" href="hi/" data-id="hi"><span class="ic">🔺</span><span style="flex:1"><b>平面図形（比）</b><span class="bar"><div data-u="hi" data-n="8"></div></span><span class="pc" data-p="hi" data-n="8"></span></span></a>
+ <a class="unit" href="shokuensui/" data-id="shokuensui"><span class="ic">🧪</span><span style="flex:1"><b>食塩水</b><span class="bar"><div id="saltBar"></div></span><span class="pc" id="saltPc"></span></span></a>
+ <a class="unit" href="keisan/" data-id="keisan"><span class="ic">✏️</span><span style="flex:1"><b>計算</b><span class="bar"><div data-u="keisan" data-n="7"></div></span><span class="pc" data-p="keisan" data-n="7"></span></span></a>
+ <a class="unit" href="baai/" data-id="baai"><span class="ic">🎲</span><span style="flex:1"><b>場合の数</b><span class="bar"><div data-u="baai" data-n="8"></div></span><span class="pc" data-p="baai" data-n="8"></span></span></a>
  <div class="unit soon"><span class="ic">🌼</span><span><b>身近な場面の面積</b></span></div>
 </div>
 
@@ -66,6 +89,60 @@ a.unit:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
  [].forEach.call(document.querySelectorAll('[data-p]'),function(el){var u=d[el.dataset.p]||{},n=+el.dataset.n,c=0;for(var i=1;i<=n;i++)if(u['s'+i])c++;el.textContent='★ '+c+' / '+n+' ステップ'});
  var st=s.stamps||{},c=Object.keys(st).filter(function(k){return /^[SH]/.test(k)}).length;
  document.getElementById('saltBar').style.width=(c/8*100)+'%';document.getElementById('saltPc').textContent='型コレクション '+c+' / 8';
+})();
+</script>
+<script>
+/* きょうのメニュー：最大4つ。おうちの人が「メニューをえらぶ」で編集 */
+(function(){
+ var KEY='mdrill-menu',MAX=4,menu={items:[],date:''};
+ try{var m=JSON.parse(localStorage.getItem(KEY));if(m&&m.items)menu=m}catch(e){}
+ var root=document.getElementById('menu'),slots=document.getElementById('slots'),editing=false;
+ function card(id){return document.querySelector('.units a.unit[data-id="'+id+'"]')}
+ function save(){var d=new Date();menu.date=(d.getMonth()+1)+'/'+d.getDate();try{localStorage.setItem(KEY,JSON.stringify(menu))}catch(e){}}
+ menu.items=menu.items.filter(function(id){return id&&card(id)}).slice(0,MAX);
+ while(menu.items.length<MAX)menu.items.push(null);
+ function render(){
+  slots.innerHTML='';var any=false;
+  menu.items.forEach(function(id,i){var sl=document.createElement('div');sl.className='slot';sl.dataset.slot=i;
+   if(id&&card(id)){any=true;var c=card(id).cloneNode(true);c.classList.add('in-slot');c.dataset.from=i;var no=document.createElement('span');no.className='no';no.textContent=i+1;c.appendChild(no);sl.appendChild(c);
+    var rm=document.createElement('button');rm.className='rm';rm.type='button';rm.setAttribute('aria-label','メニューから外す');rm.textContent='✕';rm.onclick=function(e){e.preventDefault();menu.items[i]=null;save();render()};sl.appendChild(rm)}
+   else sl.textContent=editing?'＋ ここに入れる':'';
+   slots.appendChild(sl)});
+  if(!any&&!editing){var m=document.createElement('p');m.className='empty-msg';m.textContent='まだメニューがありません。おうちの人に「メニューをえらぶ」で決めてもらおう。';slots.innerHTML='';slots.appendChild(m)}
+  document.getElementById('mdate').textContent=any&&menu.date?menu.date+' にえらんだメニュー　上から順番にやってみよう':'';
+ }
+ function setEdit(on){if(!on){var f=menu.items.filter(Boolean);while(f.length<MAX)f.push(null);if(f.join()!==menu.items.join()){menu.items=f;save()}}editing=on;root.classList.toggle('editing',on);document.body.classList.toggle('editing',on);
+  document.getElementById('editBtn').innerHTML=on?'✓ できあがり':'✏️ メニューをえらぶ<small>（おうちの人）</small>';render()}
+ document.getElementById('editBtn').onclick=function(){setEdit(!editing)};
+ function place(id,i,from){if(from!==undefined&&from!==null){var t=menu.items[i];menu.items[i]=id;menu.items[from]=t}else{var dup=menu.items.indexOf(id);if(dup>=0&&dup!==i)menu.items[dup]=null;menu.items[i]=id}save();render()}
+ function addFirst(id){if(menu.items.indexOf(id)>=0)return;var i=menu.items.indexOf(null);if(i<0)return;place(id,i)}
+
+ /* --- ドラッグ（マウスは少し動かすと、タッチは長おしで持ち上がる） --- */
+ var st=null,ghost=null,drag=false,timer=null,suppress=false;
+ function slotAt(x,y){var el=document.elementFromPoint(x,y);while(el&&el!==document.body){if(el.dataset&&el.dataset.slot!==undefined)return el;el=el.parentNode}return null}
+ function startDrag(){drag=true;ghost=st.el.cloneNode(true);ghost.classList.add('ghost');document.body.appendChild(ghost);st.el.classList.add('lifted');move(st.x,st.y);try{navigator.vibrate&&navigator.vibrate(15)}catch(e){}}
+ function move(x,y){if(!ghost)return;ghost.style.left=x+'px';ghost.style.top=y+'px';[].forEach.call(slots.children,function(s){s.classList.remove('over')});var sl=slotAt(x,y);if(sl)sl.classList.add('over')}
+ function end(x,y){clearTimeout(timer);if(drag){var sl=slotAt(x,y);if(sl)place(st.id,+sl.dataset.slot,st.from);else if(st.from!==undefined&&st.from!==null){menu.items[st.from]=null;save();render()}suppress=true;setTimeout(function(){suppress=false},350)}
+  if(ghost)ghost.remove();ghost=null;if(st&&st.el)st.el.classList.remove('lifted');[].forEach.call(slots.children,function(s){s.classList.remove('over')});drag=false;st=null}
+ document.addEventListener('pointerdown',function(e){
+  if(!editing)return;var a=e.target.closest&&e.target.closest('a.unit');if(!a||e.target.closest('.rm'))return;
+  st={el:a,id:a.dataset.id,from:a.dataset.from!==undefined?+a.dataset.from:null,x:e.clientX,y:e.clientY,type:e.pointerType};
+  if(e.pointerType!=='mouse')timer=setTimeout(startDrag,320);
+ });
+ document.addEventListener('pointermove',function(e){if(!st)return;var dx=e.clientX-st.x,dy=e.clientY-st.y,d=Math.hypot(dx,dy);
+  if(!drag){if(st.type==='mouse'){if(d>6){st.x=e.clientX;st.y=e.clientY;startDrag()}}else if(d>10){clearTimeout(timer);st=null}return}
+  move(e.clientX,e.clientY)});
+ document.addEventListener('pointerup',function(e){if(st)end(e.clientX,e.clientY)});
+ document.addEventListener('pointercancel',function(){if(st&&!drag){clearTimeout(timer);st=null}});
+ document.addEventListener('touchmove',function(e){if(drag)e.preventDefault()},{passive:false});
+ document.addEventListener('dragstart',function(e){if(e.target.closest&&e.target.closest('a.unit'))e.preventDefault()});
+ [].forEach.call(document.querySelectorAll('a.unit'),function(x){x.setAttribute('draggable','false')});
+ document.addEventListener('contextmenu',function(e){if(editing&&e.target.closest&&e.target.closest('a.unit'))e.preventDefault()});
+ /* タップ：ふだんは部屋へ移動。編集中は、下のカードをタップするとメニューに入る */
+ document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a.unit');if(!a)return;
+  if(suppress){e.preventDefault();return}
+  if(editing&&!a.classList.contains('in-slot')){e.preventDefault();addFirst(a.dataset.id)}},true);
+ setEdit(!menu.items.some(Boolean));
 })();
 </script>
 </body></html>
