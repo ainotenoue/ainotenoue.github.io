@@ -35,6 +35,10 @@ a.card.pic img{display:block;width:100%;height:100%;object-fit:cover}\na.card.pi
 .note{text-align:center;font-size:12px;color:var(--ink2);margin:0}
 @media (prefers-reduced-motion:reduce){a.card{transition:none}}
 .card.empty{visibility:hidden}
+.bk{align-self:center;display:inline-flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);background:#fff;border-radius:999px;padding:8px 20px;font-weight:800;font-size:15px;box-shadow:0 6px 16px rgba(200,140,100,.16)}
+.bk small{font-weight:700;color:var(--ink2);font-size:13px}
+.bk.due{background:#fff1f1;box-shadow:0 0 0 2.5px var(--accent),0 6px 16px rgba(208,101,109,.2)}
+.bk.due small{color:var(--accent)}
 @media (max-width:520px){.card.empty{display:none}}
 </style>
 </head>
@@ -44,8 +48,9 @@ a.card.pic img{display:block;width:100%;height:100%;object-fit:cover}\na.card.pi
  <h1>まなびゲーム ひろば</h1>
  <p class="lead">〜あそびながら、中学受験の力をつけよう〜</p>
 </header>
+<a class="bk" id="bk" href="backup/">💾 記録のバックアップ <small id="bkLast"></small></a>
 <div id="list" style="display:contents"></div>
-<p class="note">ゲームの記録は、それぞれのゲームのなかに保存されます。</p>
+<p class="note">ゲームの記録は、このiPadのブラウザに保存されます。ときどき「記録のバックアップ」で守っておこう。</p>
 </main>
 <script>
 /* ゲームを増やすときは、GAMES に1行足すだけ。
@@ -74,6 +79,13 @@ document.getElementById('list').innerHTML=[0].map(()=>{
   '<a class="card" href="'+BASE+esc(x.repo)+'/" style="background:linear-gradient(145deg,'+x.a+','+x.b+')">'+
   '<span class="ic" aria-hidden="true">'+x.icon+'</span><span class="tx"><span class="nm">'+esc(x.name)+'</span><div class="ds">'+esc(x.desc)+'</div></span><span class="go" aria-hidden="true">›</span></a>').join('')+'</div></section>';
 }).join('');
+/* バックアップの案内：まだ、または7日以上たっていたら目立たせる */
+(()=>{let s=null,any=false;try{s=localStorage.getItem('hiroba-backup-last');any=localStorage.length>(s?1:0);}catch(e){}
+ const el=document.getElementById('bkLast'),t=new Date(),td=t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0');
+ const days=s?Math.round((new Date(td)-new Date(s))/864e5):null;
+ el.textContent=s?'最後：'+(days<=0?'今日':days+'日前'):'まだしていません';
+ if(any&&(days===null||days>=7)){document.getElementById('bk').classList.add('due');el.textContent+='　そろそろバックアップしよう';}
+})();
 </script>
 </body>
 </html>

@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>記録のバックアップ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--ink:#4a3438;--ink2:#8e7770;--bg-top:#fff3df;--accent:#d0656d;--ok:#3f9b4a;--line:#f0e2d4}
+*{box-sizing:border-box}
+body{margin:0;background:#fff linear-gradient(180deg,var(--bg-top),#fff 460px) no-repeat;color:var(--ink);
+ font-family:"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic",sans-serif;line-height:1.7;
+ padding:28px max(16px,env(safe-area-inset-right)) 56px max(16px,env(safe-area-inset-left))}
+main{max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:20px}
+header{text-align:center}
+h1{margin:0;font-size:clamp(26px,5vw,36px);font-weight:900;letter-spacing:.04em}
+.lead{margin:0;color:var(--ink2);font-weight:700;font-size:15px}
+.back{align-self:flex-start;color:var(--ink2);font-weight:800;text-decoration:none;font-size:14px}
+.stage{background:#fff;border-radius:26px;padding:clamp(16px,3vw,26px);box-shadow:0 10px 36px rgba(200,140,100,.18);display:flex;flex-direction:column;gap:12px}
+h2{margin:0;font-size:20px;font-weight:900;display:flex;align-items:center;gap:10px}
+h2 .n{display:inline-grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--accent);color:#fff;font-size:17px}
+p{margin:0}
+.sub{font-size:14px;color:var(--ink2);font-weight:700}
+.btns{display:flex;flex-wrap:wrap;gap:10px}
+button,.filebtn{font:inherit;font-weight:900;font-size:17px;border:none;border-radius:999px;padding:12px 22px;cursor:pointer;
+ background:#fff;color:var(--ink);box-shadow:inset 0 0 0 2.5px var(--line);-webkit-tap-highlight-color:transparent}
+button.main,.filebtn.main{background:var(--accent);color:#fff;box-shadow:0 6px 14px rgba(208,101,109,.3)}
+button.ok{background:var(--ok);color:#fff;box-shadow:0 6px 14px rgba(63,155,74,.3)}
+button:active,.filebtn:active{transform:scale(.97)}
+button:disabled{opacity:.45;cursor:default}
+.filebtn input{display:none}
+table{width:100%;border-collapse:collapse;font-size:15px}
+td{padding:7px 4px;border-bottom:1px dashed var(--line)}
+td.r{text-align:right;color:var(--ink2);font-weight:700;font-size:13px;white-space:nowrap}
+.empty{color:var(--ink2);font-weight:700;font-size:14px}
+textarea{width:100%;min-height:90px;font:13px/1.5 ui-monospace,Menlo,monospace;border:2px solid var(--line);border-radius:14px;padding:10px;color:var(--ink);resize:vertical}
+.msg{font-weight:800;min-height:1.7em}
+.msg.good{color:var(--ok)}.msg.bad{color:var(--accent)}
+.last{display:inline-block;background:#fff6e9;border-radius:12px;padding:4px 12px;font-weight:800;font-size:14px}
+.tip{background:#f3f8f3;border-radius:18px;padding:14px 18px;font-size:14px;font-weight:700}
+.tip b{color:var(--ok)}
+.confirm{display:none;background:#fff6e9;border-radius:18px;padding:14px 16px;flex-direction:column;gap:10px}
+.confirm.on{display:flex}
+details summary{cursor:pointer;font-weight:800;color:var(--ink2);font-size:14px}
+</style>
+</head>
+<body>
+<main>
+<a class="back" href="../">‹ ひろばへもどる</a>
+<header>
+ <h1>💾 記録のバックアップ</h1>
+ <p class="lead">ひろばの全部のゲームの記録を、1つのファイルにまとめて守ります</p>
+</header>
+
+<section class="stage">
+ <h2><span class="n">1</span>いまの記録を保存する</h2>
+ <p>このiPadに入っている記録です。<span class="last" id="last"></span></p>
+ <table id="now"></table>
+ <div class="btns">
+  <button class="main" id="save">ファイルに保存</button>
+  <button id="copy">文字でコピー</button>
+ </div>
+ <p class="sub">「ファイルに保存」を押したら、「"ファイル"に保存」でiCloud Driveなどにしまっておこう。</p>
+ <p class="msg" id="saveMsg"></p>
+</section>
+
+<section class="stage">
+ <h2><span class="n">2</span>記録を元にもどす</h2>
+ <p>保存したファイルをえらぶと、記録をもどせます。</p>
+ <div class="btns">
+  <label class="filebtn main">ファイルをえらぶ<input type="file" id="file" accept=".json,application/json,text/plain"></label>
+ </div>
+ <details><summary>文字でコピーした場合は、ここにはりつけ</summary>
+  <textarea id="paste" placeholder="MH1: ではじまる文字をはりつけ"></textarea>
+  <div class="btns" style="margin-top:8px"><button id="readPaste">読みこむ</button></div>
+ </details>
+ <div class="confirm" id="confirm">
+  <p><b id="cfDate"></b> の記録です。もどすと、いまの記録は上書きされます。</p>
+  <table id="cfList"></table>
+  <div class="btns"><button class="ok" id="restore">この記録にもどす</button><button id="cancel">やめる</button></div>
+ </div>
+ <p class="msg" id="loadMsg"></p>
+</section>
+
+<div class="tip">
+ 💡 <b>記録を消さないコツ</b><br>
+ SafariでWebページとして開いていると、何日か開かない日が続いたときに、記録が自動で消えることがあります。
+ ひろばを<b>ホーム画面に追加</b>して、いつもそのアイコンから開くと消えにくくなります（Safariの共有ボタン →「ホーム画面に追加」）。
+ それでも念のため、ときどきここでバックアップしておこう。
+</div>
+</main>
+
+<script>
+const $=id=>document.getElementById(id);
+const LAST='hiroba-backup-last';
+/* 記録の名前 → どのゲームか */
+function gameOf(k){
+ if(k===LAST)return null;
+ if(k.startsWith('gokudojo'))return 'Wild Word World';
+ if(k.startsWith('kanjiCandy'))return 'KANJI CANDY';
+ if(k.startsWith('mathmash'))return 'NUMBER BEATER';
+ if(k.startsWith('geoExplorer'))return 'Geo Explorer';
+ if(/^(ito|kaiten|setsudan|suiso)_/.test(k))return '図形の部屋';
+ if(k.startsWith('goukaku-map'))return 'わたしの合格マップ';
+ if(k.startsWith('juken-roadmap')||k.startsWith('drill-'))return '合格ロードマップ';
+ if(/-done$|-order$|^mm-|^tsurukame/.test(k))return 'Miss Maths';
+ return 'そのほか';
+}
+function allData(){
+ const d={};
+ try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k!==LAST)d[k]=localStorage.getItem(k);}}catch(e){}
+ return d;
+}
+function groups(d){
+ const g={};
+ for(const k in d){const n=gameOf(k);if(!n)continue;g[n]=(g[n]||0)+(d[k]||'').length;}
+ return g;
+}
+function table(el,d){
+ const g=groups(d),names=Object.keys(g);
+ el.innerHTML=names.length?names.map(n=>'<tr><td>'+n+'</td><td class="r">記録あり</td></tr>').join(''):'<tr><td class="empty">まだ記録がありません</td></tr>';
+ return names.length;
+}
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
+const jdate=s=>{const m=String(s||'').match(/(\d+)-(\d+)-(\d+)/);return m?(+m[1])+'年'+(+m[2])+'月'+(+m[3])+'日':'日付不明';};
+function pack(){return {app:'manabi-hiroba-backup',v:1,date:today(),data:allData()};}
+const toCode=o=>'MH1:'+btoa(unescape(encodeURIComponent(JSON.stringify(o))));
+const fromCode=t=>JSON.parse(decodeURIComponent(escape(atob(t.trim().slice(4)))));
+function markSaved(){try{localStorage.setItem(LAST,today());}catch(e){}showLast();}
+function showLast(){
+ let s=null;try{s=localStorage.getItem(LAST);}catch(e){}
+ if(!s){$('last').textContent='まだバックアップしていません';return;}
+ const days=Math.round((new Date(today())-new Date(s))/864e5);
+ $('last').textContent='最後のバックアップ：'+(days<=0?'今日':days+'日前');
+}
+function refresh(){const n=table($('now'),allData());$('save').disabled=$('copy').disabled=!n;showLast();}
+
+/* 1. 保存 */
+$('save').onclick=async()=>{
+ const o=pack(),name='まなびひろば_記録_'+o.date+'.json',blob=new Blob([JSON.stringify(o)],{type:'application/json'});
+ const msg=$('saveMsg');msg.className='msg';
+ try{
+  const f=new File([blob],name,{type:'application/json'});
+  if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:name});markSaved();msg.className='msg good';msg.textContent='保存できました！';return;}
+ }catch(e){if(e&&e.name==='AbortError'){msg.textContent='保存をやめました';return;}}
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();
+ setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},2000);
+ markSaved();msg.className='msg good';msg.textContent='ダウンロードしました（「ファイル」アプリの「ダウンロード」に入ります）';
+};
+$('copy').onclick=async()=>{
+ const t=toCode(pack()),msg=$('saveMsg');
+ try{await navigator.clipboard.writeText(t);markSaved();msg.className='msg good';msg.textContent='コピーしました！メモなどにはりつけて保存してね';}
+ catch(e){msg.className='msg bad';msg.textContent='コピーできませんでした。「ファイルに保存」を使ってね';}
+};
+
+/* 2. もどす */
+let pending=null;
+function preview(o){
+ if(!o||o.app!=='manabi-hiroba-backup'||typeof o.data!=='object')throw 0;
+ pending=o;$('cfDate').textContent=jdate(o.date);
+ const n=table($('cfList'),o.data);
+ $('restore').disabled=!n;$('confirm').classList.add('on');$('loadMsg').textContent='';
+}
+function bad(){pending=null;$('confirm').classList.remove('on');const m=$('loadMsg');m.className='msg bad';m.textContent='このファイル（文字）は、ひろばの記録ではないみたい。';}
+$('file').onchange=e=>{
+ const f=e.target.files[0];if(!f)return;
+ const r=new FileReader();
+ r.onload=()=>{try{const t=String(r.result).trim();preview(t.startsWith('MH1:')?fromCode(t):JSON.parse(t));}catch(err){bad();}};
+ r.readAsText(f);e.target.value='';
+};
+$('readPaste').onclick=()=>{try{const t=$('paste').value.trim();if(!t.startsWith('MH1:'))throw 0;preview(fromCode(t));}catch(e){bad();}};
+$('cancel').onclick=()=>{pending=null;$('confirm').classList.remove('on');};
+$('restore').onclick=()=>{
+ if(!pending)return;const m=$('loadMsg');
+ try{for(const k in pending.data){if(typeof pending.data[k]==='string')localStorage.setItem(k,pending.data[k]);}
+  try{if(!localStorage.getItem(LAST)&&pending.date)localStorage.setItem(LAST,pending.date);}catch(e){}
+  m.className='msg good';m.textContent='記録をもどしました！ゲームを開きなおすと反映されます。';}
+ catch(e){m.className='msg bad';m.textContent='もどせませんでした（プライベートブラウズでは保存できません）';}
+ pending=null;$('confirm').classList.remove('on');refresh();
+};
+refresh();
+</script>
+</body>
+</html>
