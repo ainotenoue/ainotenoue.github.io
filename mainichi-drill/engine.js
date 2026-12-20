@@ -79,7 +79,7 @@ function migrate2(d){if(d._m2)return d;
  d._m2=1;save(d);return d}
 
 function parse(v){v=String(v).trim().replace(/[０-９]/g,function(c){return String.fromCharCode(c.charCodeAt(0)-65248)}).replace(/[．。]/g,'.').replace(/[／]/g,'/').replace(/[，,\s]/g,'').replace(/[a-zA-Zｍ％%度分㎝²cm]/g,'');
- if(!v)return NaN;if(v.indexOf('/')>=0){var a=v.split('/');return parseFloat(a[0])/parseFloat(a[1])}return parseFloat(v)}
+ if(!v)return NaN;var mx=v.match(/^(\d+)と(\d+)\/(\d+)$/);if(mx)return +mx[1]+(+mx[2])/(+mx[3]);if(v.indexOf('/')>=0){var a=v.split('/');return parseFloat(a[0])/parseFloat(a[1])}return parseFloat(v)}
 
 var LV={w:['ウォームアップ','lw'],k:['鎌倉国際レベル','lk'],y1:['山手学院 小問レベル','ly'],y2:['山手学院 大問レベル','ly2']};
 
@@ -102,7 +102,7 @@ function boot(U){
   root.innerHTML='<div class="nav"><a class="back" href="#">‹ ステップ一覧</a><span>ステップ'+(i+1)+' / '+U.steps.length+'</span></div>'+
    '<div class="ph"><span class="lv '+lv[1]+'">'+lv[0]+'</span><h2>ステップ'+(i+1)+'　'+esc(st.name)+'</h2></div>'+
    '<section class="exam"><p class="ld">'+esc(P.lead)+'</p>'+(P.fig?'<div class="fw">'+P.fig+'</div>':'')+(P.note?'<p class="nt">'+esc(P.note)+'</p>':'')+'</section>'+
-   '<div id="parts">'+P.parts.map(function(pt,j){return '<div class="part'+(j?' lock':'')+'" id="pt'+j+'"><p class="pq"><b>（'+(j+1)+'）</b>'+esc(pt.q)+'</p>'+
+   '<div id="parts">'+P.parts.map(function(pt,j){return '<div class="part'+(j?' lock':'')+'" id="pt'+j+'"><p class="pq"><b>（'+(j+1)+'）</b>'+(pt.qh||esc(pt.q))+'</p>'+
     '<div class="row">'+(pt.pre?'<span class="u">'+esc(pt.pre)+'</span>':'')+'<input class="ans" inputmode="decimal" autocomplete="off" aria-label="（'+(j+1)+'）のこたえ"'+(j?' disabled':'')+'><span class="u">'+esc(pt.unit||'')+'</span><button class="go"'+(j?' disabled':'')+'>こたえる</button></div>'+
     (pt.hints?'<div class="hs"><button class="hb"'+(j?' disabled':'')+'>ヒント（1/'+pt.hints.length+'）</button></div>':'')+'<div class="fb"></div></div>'}).join('')+'</div><div id="end"></div>';
   P.parts.forEach(function(pt,j){
@@ -110,10 +110,10 @@ function boot(U){
    function steps(){return '<ol>'+pt.steps.map(function(s){return '<li>'+esc(s)+'</li>'}).join('')+'</ol>'}
    function check(){
     var v=parse(inp.value);
-    if(isNaN(v)){fb.className='fb ng';fb.innerHTML='数字を入れてね。分数は 3/4 のように入力できます。';return}
+    if(isNaN(v)){fb.className='fb ng';fb.innerHTML='数字を入れてね。分数は 3/4、帯分数は 1と3/4 のように入力できます。';return}
     inp.disabled=true;go.disabled=true;if(hb)hb.disabled=true;
     if(Math.abs(v-pt.ans)<1e-6){fb.className='fb ok';fb.innerHTML='<b class="big">せいかい！</b><details><summary>考え方を見る</summary>'+steps()+'</details>'}
-    else{wrong++;fb.className='fb ng';fb.innerHTML='<b class="big">おしい！</b>　こたえは <b>'+esc((pt.pre||'')+fmt(pt.ans)+(pt.unit||''))+'</b>'+steps()}
+    else{wrong++;fb.className='fb ng';fb.innerHTML='<b class="big">おしい！</b>　こたえは <b>'+esc((pt.pre||'')+(pt.ansText||fmt(pt.ans))+(pt.unit||''))+'</b>'+steps()}
     done++;
     if(j+1<P.parts.length){var nx=document.getElementById('pt'+(j+1));nx.classList.remove('lock');[].forEach.call(nx.querySelectorAll('input,button'),function(b){b.disabled=false});try{nx.querySelector('.ans').focus({preventScroll:true})}catch(e){}}
     else finish();
