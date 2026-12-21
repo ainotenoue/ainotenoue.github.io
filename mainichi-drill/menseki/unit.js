@@ -92,5 +92,5 @@ var steps=[
     {q:'色のついた三角形BDFの面積は何cm²ですか。',ans:a*a/2,unit:'cm²',steps:[big+'−'+DH.fmt(t1+t2+t3)+'＝'+DH.fmt(a*a/2),'（じつは大きい正方形のちょうど半分。小さい正方形の大きさに関係なく、いつも同じになる）']}]}}}
 ];
 
-DH.boot({id:'menseki',icon:'🟦',title:'平面図形（面積）',lead:'長方形と直角三角形から、2つの正方形の問題まで7ステップ。',steps:steps});
+DH.boot({id:'menseki',icon:'🟦',title:'平面図形（面積）',lead:'長方形と直角三角形から、2つの正方形の問題まで7レベル。',steps:steps});
 })();

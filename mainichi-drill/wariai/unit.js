@@ -74,5 +74,5 @@ var steps=[
     {q:'さいごにのこった'+X+'円は、所持金の何分のいくつですか。',ans:n2/d2,ansText:frt(n2,d2),unit:'',hints:['くつを買ったあとは「のこりの'+(c-b)+'/'+c+'」がのこっているよ。'],steps:['くつを買ったあと、のこりの 1−'+b+'/'+c+'＝'+frt(c-b,c)+' がのこる',frt(a-1,a)+'×'+frt(c-b,c)+'＝'+frt(n2,d2)]},
     {q:'所持金は何円でしたか。',ans:M,unit:'円',steps:[X+'円が所持金の'+frt(n2,d2)+'にあたる',X+'÷'+frt(n2,d2)+'＝'+M]}]}})}}
 ];
-DH.boot({id:'wariai',icon:'🏷️',title:'割合と売買',lead:'割合のウォームアップから、売買損益・相当算まで8ステップ。',steps:steps});
+DH.boot({id:'wariai',icon:'🏷️',title:'割合と売買',lead:'割合のウォームアップから、売買損益・相当算まで8レベル。',steps:steps});
 })();

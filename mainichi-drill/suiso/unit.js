@@ -73,5 +73,5 @@ var steps=[
     {q:'深さ'+h1+'cmから'+H+'cmまで水を入れるのに、何分かかりますか。',ans:t2,unit:'分',steps:['台より上は横'+W+'cm全体に水が入る',W+'×'+b+'×'+(H-h1)+'＝'+V2,V2+'÷'+q+'＝'+t2+'分']},
     {q:'深さが'+h1+'cmになるまでと、そのあとでは、1分間に上がる水の深さは何cmちがいますか。',ans:Math.abs(h1/t1-(H-h1)/t2),unit:'cm',steps:['はじめ：'+h1+'÷'+t1+'＝'+fmt(h1/t1)+'cm','あと：'+(H-h1)+'÷'+t2+'＝'+fmt((H-h1)/t2)+'cm','ちがい：'+fmt(Math.abs(h1/t1-(H-h1)/t2))+'cm']}]}})}}
 ];
-DH.boot({id:'suiso',icon:'🚰',title:'水そうとグラフ',lead:'容積のウォームアップから、段差のある水そうまで7ステップ。',steps:steps});
+DH.boot({id:'suiso',icon:'🚰',title:'水そうとグラフ',lead:'容積のウォームアップから、段差のある水そうまで7レベル。',steps:steps});
 })();

@@ -85,14 +85,14 @@ function migrate(d){var z=d.zukei;if(!z||d._m1)return d;
  for(var k in map)if(z[k]){var t=map[k];d[t[0]]=d[t[0]]||{};d[t[0]][t[1]]=(d[t[0]][t[1]]||0)+z[k]}
  d._m1=1;save(d);return d}
 function migrate2(d){if(d._m2)return d;
- /* 面積・比の前に下位ステップを2つ足したので、★を2つうしろへずらす */
+ /* 面積・比の前に下位レベルを2つ足したので、★を2つうしろへずらす */
  ['menseki','hi'].forEach(function(u){var o=d[u];if(!o)return;var n={};for(var k in o){var m=k.match(/^s(\d+)$/);if(m)n['s'+(+m[1]+2)]=o[k];else n[k]=o[k]}d[u]=n});
  d._m2=1;save(d);return d}
 
 function parse(v){v=String(v).trim().replace(/[０-９]/g,function(c){return String.fromCharCode(c.charCodeAt(0)-65248)}).replace(/[．。]/g,'.').replace(/[／]/g,'/').replace(/[，,\s]/g,'').replace(/[a-zA-Zｍ％%度分㎝²cm]/g,'');
  if(!v)return NaN;var mx=v.match(/^(\d+)と(\d+)\/(\d+)$/);if(mx)return +mx[1]+(+mx[2])/(+mx[3]);if(v.indexOf('/')>=0){var a=v.split('/');return parseFloat(a[0])/parseFloat(a[1])}return parseFloat(v)}
 
-var LV={w:['ウォームアップ','lw'],k:['鎌倉国際レベル','lk'],y1:['山手学院 小問レベル','ly'],y2:['山手学院 大問レベル','ly2']};
+var LV={w:['ウォームアップ','lw'],k:['鎌倉国際','lk'],y1:['山手 小問','ly'],y2:['山手 大問','ly2']};
 
 /* ---------- 画面 ---------- */
 function boot(U){
@@ -103,15 +103,15 @@ function boot(U){
   var next=-1;for(var i=0;i<U.steps.length;i++)if(!cleared(i)){next=i;break}
   var n=U.steps.filter(function(_,i){return cleared(i)}).length;
   root.innerHTML='<header class="uh"><a class="back" href="../">‹ 合格まいにちドリル</a><h1>'+U.icon+' '+esc(U.title)+'</h1><p class="lead">'+esc(U.lead)+'</p>'+
-   '<div class="prog"><div style="width:'+(n/U.steps.length*100)+'%"></div></div><p class="pn">クリアしたステップ　'+n+' / '+U.steps.length+'</p></header>'+
+   '<div class="prog"><div style="width:'+(n/U.steps.length*100)+'%"></div></div><p class="pn">クリアしたレベル　'+n+' / '+U.steps.length+'</p></header>'+
    '<ol class="steps">'+U.steps.map(function(st,i){var c=cleared(i),lv=LV[st.lv];
-    return '<li><a class="step'+(c?' ok':'')+(i===next?' nx':'')+'" href="#s'+(i+1)+'"><span class="no">'+(c?'★':(i+1))+'</span><span class="bd"><b>ステップ'+(i+1)+'　'+esc(st.name)+'</b><small>'+esc(st.desc)+'</small><span class="lv '+lv[1]+'">'+lv[0]+'</span>'+(c?'<span class="cnt">クリア '+c+'回</span>':'')+(i===next?'<span class="nxt">つぎはここ</span>':'')+'</span></a></li>'}).join('')+'</ol>';
+    return '<li><a class="step'+(c?' ok':'')+(i===next?' nx':'')+'" href="#s'+(i+1)+'"><span class="no">'+(c?'★':(i+1))+'</span><span class="bd"><b>レベル'+(i+1)+'　'+esc(st.name)+'</b><small>'+esc(st.desc)+'</small><span class="lv '+lv[1]+'">'+lv[0]+'</span>'+(c?'<span class="cnt">クリア '+c+'回</span>':'')+(i===next?'<span class="nxt">つぎはここ</span>':'')+'</span></a></li>'}).join('')+'</ol>';
   window.scrollTo(0,0);
  }
  function prob(i){
   var st=U.steps[i],P=st.gen(),frac=/分数/.test(P.note||''),lv=LV[st.lv],done=0,wrong=0,rec=LOG.start({u:U.id,ut:U.title,s:i+1,sn:st.name,lv:lv[0],lead:plain(P.lead)});
-  root.innerHTML='<div class="nav"><a class="back" href="#">‹ ステップ一覧</a><span>ステップ'+(i+1)+' / '+U.steps.length+'</span></div>'+
-   '<div class="ph"><span class="lv '+lv[1]+'">'+lv[0]+'</span><h2>ステップ'+(i+1)+'　'+esc(st.name)+'</h2></div>'+
+  root.innerHTML='<div class="nav"><a class="back" href="#">‹ レベル一覧</a><span>レベル'+(i+1)+' / '+U.steps.length+'</span></div>'+
+   '<div class="ph"><span class="lv '+lv[1]+'">'+lv[0]+'</span><h2>レベル'+(i+1)+'　'+esc(st.name)+'</h2></div>'+
    '<section class="exam"><p class="ld">'+esc(P.lead)+'</p>'+(P.fig?'<div class="fw">'+P.fig+'</div>':'')+(P.note?'<p class="nt">'+esc(P.note)+'</p>':'')+'</section>'+
    '<div id="parts">'+P.parts.map(function(pt,j){return '<div class="part'+(j?' lock':'')+'" id="pt'+j+'"><p class="pq"><b>（'+(j+1)+'）</b>'+(pt.qh||esc(pt.q))+'</p>'+
     '<div class="row">'+(pt.pre?'<span class="u">'+esc(pt.pre)+'</span>':'')+'<input class="ans" inputmode="decimal" autocomplete="off" aria-label="（'+(j+1)+'）のこたえ"'+(j?' disabled':'')+'>'+(frac?'<span class="kb"><button type="button" class="kbt" data-ch="/"'+(j?' disabled':'')+' aria-label="分数の線">／</button><button type="button" class="kbt" data-ch="と"'+(j?' disabled':'')+' aria-label="帯分数の「と」">と</button></span>':'')+'<span class="u">'+esc(pt.unit||'')+'</span><button class="go"'+(j?' disabled':'')+'>こたえる</button></div>'+
@@ -143,8 +143,8 @@ function boot(U){
   function finish(){
    var E=document.getElementById('end'),last=i+1>=U.steps.length;LOG.end(rec,!wrong);
    if(!wrong){store[U.id]['s'+(i+1)]=(store[U.id]['s'+(i+1)]||0)+1;save(store);
-    E.innerHTML='<div class="res ok"><b>ステップ'+(i+1)+' クリア！ ★</b><p>'+(cleared(i)>1?'これで'+cleared(i)+'回目のクリア。この型は自分のものになってきたね。':'この型はもうだいじょうぶ。')+'</p><div class="btns">'+(last?'<a class="b1" href="#">ステップ一覧へ</a>':'<a class="b1" href="#s'+(i+2)+'">つぎのステップへ</a>')+'<button class="b2" id="again">数字をかえてもう1回</button></div></div>'}
-   else E.innerHTML='<div class="res ng"><b>おしかった！</b><p>考え方を読んだら、数字をかえてもう1回。ぜんぶ正解でクリアだよ。</p><div class="btns"><button class="b1" id="again">数字をかえてもう1回</button><a class="b2" href="#">ステップ一覧へ</a></div></div>';
+    E.innerHTML='<div class="res ok"><b>レベル'+(i+1)+' クリア！ ★</b><p>'+(cleared(i)>1?'これで'+cleared(i)+'回目のクリア。この型は自分のものになってきたね。':'この型はもうだいじょうぶ。')+'</p><div class="btns">'+(last?'<a class="b1" href="#">レベル一覧へ</a>':'<a class="b1" href="#s'+(i+2)+'">つぎのレベルへ</a>')+'<button class="b2" id="again">数字をかえてもう1回</button></div></div>'}
+   else E.innerHTML='<div class="res ng"><b>おしかった！</b><p>考え方を読んだら、数字をかえてもう1回。ぜんぶ正解でクリアだよ。</p><div class="btns"><button class="b1" id="again">数字をかえてもう1回</button><a class="b2" href="#">レベル一覧へ</a></div></div>';
    document.getElementById('again').onclick=function(){prob(i)};
    E.scrollIntoView({behavior:'smooth',block:'nearest'});
   }

@@ -71,5 +71,5 @@ var steps=[
      steps:['弧の和：（'+(2*Rr)+'＋'+(2*r)+'）×3.14÷4＝'+DH.fmt((2*Rr+2*r)*3.14/4),'まっすぐな部分：'+(Rr-r)+'×2＝'+(2*(Rr-r)),DH.fmt((2*Rr+2*r)*3.14/4)+'＋'+(2*(Rr-r))+'＝'+DH.fmt(per)]}]}})}}
 ];
 
-DH.boot({id:'en',icon:'⭕',title:'円とおうぎ形',lead:'3.14の計算に強くなる5ステップ。',steps:steps});
+DH.boot({id:'en',icon:'⭕',title:'円とおうぎ形',lead:'3.14の計算に強くなる5レベル。',steps:steps});
 })();

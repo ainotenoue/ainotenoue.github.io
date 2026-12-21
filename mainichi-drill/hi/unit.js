@@ -42,7 +42,7 @@ var steps=[
    parts:[{q:'三角形ADCの面積は何cm²ですか。',ans:n*u,unit:'cm²',hints:['三角形ABDは比の「'+m+'こ分」。まず1こ分は何cm²かな？'],steps:['三角形ABD＝'+m+'こ分＝'+T+'cm² → 1こ分は'+T+'÷'+m+'＝'+u,'三角形ADC＝'+n+'こ分：'+u+'×'+n+'＝'+(n*u)]},
     {q:'三角形ABCの面積は何cm²ですか。',ans:(m+n)*u,unit:'cm²',steps:[T+'＋'+(n*u)+'＝'+((m+n)*u),'（'+(m+n)+'こ分：'+u+'×'+(m+n)+' でもよい）']}]}})}},
 
-/* 9 辺の比と面積比 */{name:'辺の比と面積の比',lv:'y2',desc:'高さが同じ三角形は、面積の比＝底辺の比。2回使えば山手学院の大問レベル。',
+/* 9 辺の比と面積比 */{name:'辺の比と面積の比',lv:'y2',desc:'高さが同じ三角形は、面積の比＝底辺の比。2回使えば山手学院の大問の形。',
  gen:function(){return search(function(){var m=ri(1,4),n=ri(1,4),p=ri(1,4),q=ri(1,4);if(DH.gcd(m,n)>1||DH.gcd(p,q)>1)return null;var u=(m+n)*(p+q),Sx=u*ri(2,6);if(Sx>240||Sx<24)return null;
   var adc=Sx*m/(m+n),ade=adc*p/(p+q),rest=Sx-ade;
   var Am=[.35,1],Bm=[0,0],Cm=[1.25,0],Dm=[Am[0]+(Bm[0]-Am[0])*m/(m+n),Am[1]+(Bm[1]-Am[1])*m/(m+n)],Em=[Am[0]+(Cm[0]-Am[0])*p/(p+q),Am[1]+(Cm[1]-Am[1])*p/(p+q)];
@@ -85,7 +85,7 @@ var steps=[
      steps:['ABとCDが平行なので、三角形OABと三角形ODCは相似','AO：OD＝AB：DC＝'+p+'：'+q,'AO＝'+L+'×'+p+'/'+(p+q)+'＝'+DH.fmt(L*p/(p+q))]},
     {q:'OCの長さは何cmですか。',ans:M*q/(p+q),unit:'cm',steps:['BO：OC＝AB：DC＝'+p+'：'+q,'OC＝'+M+'×'+q+'/'+(p+q)+'＝'+DH.fmt(M*q/(p+q))]}]}})}},
 
-/* H 台形の対角線 */{name:'台形の対角線と面積の比',lv:'y2',desc:'相似の比から、4つの三角形の面積の比がわかる。山手学院の大問レベル。',
+/* H 台形の対角線 */{name:'台形の対角線と面積の比',lv:'y2',desc:'相似の比から、4つの三角形の面積の比がわかる。山手学院の大問の形。',
  gen:function(){return search(function(){var p=ri(1,4),q=ri(p+1,6);if(DH.gcd(p,q)>1)return null;var k=ri(1,4),T=p*p*k;if((p+q)*(p+q)*k>200)return null;
   var Am=[.25,.75],Dm=[.25+p/q*1.2,.75],Bm=[0,0],Cm=[1.2,0],t=p/(p+q),Om=[Am[0]+(Cm[0]-Am[0])*t,Am[1]+(Cm[1]-Am[1])*t];
   var f=fit([Am,Bm,Cm,Dm],360,220,32),A=f(Am),B=f(Bm),C=f(Cm),D=f(Dm),O=f(Om);
@@ -97,5 +97,5 @@ var steps=[
     {q:'台形ABCDの面積は何cm²ですか。',ans:(p+q)*(p+q)*k,unit:'cm²',steps:[T+'＋'+(p*q*k)+'＋'+(p*q*k)+'＋'+(q*q*k)+'＝'+((p+q)*(p+q)*k)]}]}})}}
 ];
 
-DH.boot({id:'hi',icon:'🔺',title:'平面図形（比）',lead:'比のウォームアップから相似まで8ステップ。山手学院の大問レベルへ。',steps:steps});
+DH.boot({id:'hi',icon:'🔺',title:'平面図形（比）',lead:'比のウォームアップから相似まで、山手学院の大問につながる8レベル。',steps:steps});
 })();

@@ -65,5 +65,5 @@ var steps=[
      steps:['アはBがP地点に着いて止まったとき','Bは'+L+'mを分速'+b+'mで進む',L+'÷'+b+'＝'+t2]}]}})}}
 ];
 
-DH.boot({id:'hayasa',icon:'🏃‍♀️',title:'速さとグラフ',lead:'鎌倉国際レベルから、山手学院の大問レベルまで7ステップ。数字は毎回かわるよ。',steps:steps});
+DH.boot({id:'hayasa',icon:'🏃‍♀️',title:'速さとグラフ',lead:'鎌倉国際から、山手学院の大問まで7レベル。数字は毎回かわるよ。',steps:steps});
 })();

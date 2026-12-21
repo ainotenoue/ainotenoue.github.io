@@ -77,5 +77,5 @@ var steps=[
     {q:'花だんの面積は何m²ですか。',ans:A2,unit:'m²',hints:['上の段は、たての道が1本。下の段は2本。段ごとに道をよせよう。'],steps:['上の段：（'+L+'−'+fmt(d)+'）×'+fmt(ha)+'＝'+fmt(r2((L-d)*ha)),'下の段：（'+L+'−'+fmt(d)+'×2）×'+fmt(hb)+'＝'+fmt(r2((L-2*d)*hb)),'合計 '+fmt(A2)]},
     {q:'たて1本・横1本の十字の道（はば'+fmt(d)+'m）にした場合とくらべて、花だんは何m²せまいですか。',ans:r2(-diff),unit:'m²',steps:['十字の道：（'+L+'−'+fmt(d)+'）×（'+W+'−'+fmt(d)+'）＝'+fmt(A1),fmt(A1)+'−'+fmt(A2)+'＝'+fmt(r2(-diff))]}]}})}}
 ];
-DH.boot({id:'mijika',icon:'🌼',title:'身近な場面の面積',lead:'道をよせるウォームアップから、道の形を変える問題まで7ステップ。',steps:steps});
+DH.boot({id:'mijika',icon:'🌼',title:'身近な場面の面積',lead:'道をよせるウォームアップから、道の形を変える問題まで7レベル。',steps:steps});
 })();

@@ -59,7 +59,7 @@ td.n{text-align:right;white-space:nowrap}
 
 <section class="box"><h2>まちがえた問題</h2><div id="mis"></div></section>
 
-<section class="box"><h2>全期間：まちがいが多いステップ</h2><p class="sub">これまでのすべての記録から集計。メニュー決めの参考に。</p><div class="tw"><table id="weak"></table></div></section>
+<section class="box"><h2>全期間：まちがいが多いレベル</h2><p class="sub">これまでのすべての記録から集計。メニュー決めの参考に。</p><div class="tw"><table id="weak"></table></div></section>
 
 <section class="box"><h2>データ</h2><div class="tools"><button id="csv">CSVをダウンロード</button><button class="danger" id="clr">記録をすべて消す</button></div></section>
 </main>
@@ -82,17 +82,17 @@ td.n{text-align:right;white-space:nowrap}
   var okN=parts.filter(function(p){return p.ok}).length,clr=rs.filter(function(r){return r.end&&r.end.clear}).length;
   var t0=Math.min.apply(0,rs.map(function(r){return r.t})),t1=Math.max.apply(0,rs.map(function(r){var l=r.parts[r.parts.length-1];return (r.end&&r.end.t)||l.t}));
   document.getElementById('dtitle').textContent=wd(k)+'　'+hm(t0)+'〜'+hm(t1);
-  document.getElementById('kpi').innerHTML=[[rs.length,'問題（ステップ）'],[clr,'クリア'],[parts.length,'小問'],[parts.length?Math.round(okN/parts.length*100)+'%':'-','正答率'],[parts.length-okN,'まちがえた小問']].map(function(x){return '<div><b>'+x[0]+'</b><span>'+x[1]+'</span></div>'}).join('');
+  document.getElementById('kpi').innerHTML=[[rs.length,'問題（レベル）'],[clr,'クリア'],[parts.length,'小問'],[parts.length?Math.round(okN/parts.length*100)+'%':'-','正答率'],[parts.length-okN,'まちがえた小問']].map(function(x){return '<div><b>'+x[0]+'</b><span>'+x[1]+'</span></div>'}).join('');
   /* 単元ごと */
   var U={};rs.forEach(function(r){var u=U[r.ut]=U[r.ut]||{n:0,c:0,w:0,p:0,steps:{}};u.n++;if(r.end&&r.end.clear)u.c++;u.w+=wrongs(r);u.p+=r.parts.length;var s=u.steps[r.s]=u.steps[r.s]||{n:0,c:0,name:r.sn};s.n++;if(r.end&&r.end.clear)s.c++});
-  document.getElementById('units').innerHTML='<tr><th>単元</th><th>挑戦</th><th>クリア</th><th>小問のまちがい</th><th>取り組んだステップ（クリア/挑戦）</th></tr>'+Object.keys(U).map(function(n){var u=U[n];
+  document.getElementById('units').innerHTML='<tr><th>単元</th><th>挑戦</th><th>クリア</th><th>小問のまちがい</th><th>取り組んだ回数（クリア/挑戦）</th></tr>'+Object.keys(U).map(function(n){var u=U[n];
    return '<tr><td>'+esc(n)+'</td><td class="n">'+u.n+'</td><td class="n">'+u.c+'</td><td class="n'+(u.w?' ng':'')+'">'+u.w+' / '+u.p+'</td><td>'+Object.keys(u.steps).sort(function(a,b){return a-b}).map(function(s){var x=u.steps[s];return '<span class="tag" title="'+esc(x.name)+'">'+(n==='食塩水'?esc(x.name.split('：')[1]||x.name):'S'+s)+' '+x.c+'/'+x.n+'</span>'}).join(' ')+'</td></tr>'}).join('');
   /* 順番 */
   document.getElementById('seq').innerHTML='<div class="seq">'+rs.map(function(r){var st=status(r);return '<span class="'+st+'" title="'+esc(r.sn)+'">'+hm(r.t)+' '+esc(r.ut)+((r.u==='shokuensui'&&/：/.test(r.sn))?'':' S'+r.s)+'</span>'}).join('')+'</div>';
   /* まちがい */
   var ms=[];rs.forEach(function(r){r.parts.forEach(function(p){if(!p.ok)ms.push([r,p])})});
   document.getElementById('mis').innerHTML=ms.length?ms.map(function(x){var r=x[0],p=x[1];
-   return '<div class="mis"><div class="hd">'+hm(p.t)+'　'+esc(r.ut)+((r.u==='shokuensui'&&/：/.test(r.sn))?'':'　ステップ'+r.s)+'「'+esc(r.sn)+'」<span class="tag">'+esc(r.lv)+'</span>'+(p.h?'<span class="tag">ヒント'+p.h+'回</span>':'')+'</div>'+
+   return '<div class="mis"><div class="hd">'+hm(p.t)+'　'+esc(r.ut)+((r.u==='shokuensui'&&/：/.test(r.sn))?'':'　レベル'+r.s)+'「'+esc(r.sn)+'」<span class="tag">'+esc(r.lv)+'</span>'+(p.h?'<span class="tag">ヒント'+p.h+'回</span>':'')+'</div>'+
     '<div class="q">（'+p.j+'）'+esc(p.q)+'</div><div class="ans"><span>子どもの答え</span><span class="ng">'+esc(p.a||'（空欄）')+'</span><span>正しい答え</span><span class="ok">'+esc(p.c)+'</span></div>'+
     (r.lead?'<details><summary>問題文</summary>'+esc(r.lead)+'</details>':'')+'</div>'}).join(''):'<p class="empty">この日のまちがいはありません。</p>';
  }
@@ -101,10 +101,10 @@ td.n{text-align:right;white-space:nowrap}
  /* 全期間の弱点 */
  var W={};LOG.forEach(function(r){if(!r.parts||!r.parts.length)return;var k=r.ut+'|'+r.s;var w=W[k]=W[k]||{ut:r.ut,s:r.s,sn:r.sn,n:0,c:0,m:0,p:0,last:0};w.n++;if(r.end&&r.end.clear)w.c++;w.p+=r.parts.length;w.m+=wrongs(r);w.last=Math.max(w.last,r.t)});
  var wl=Object.keys(W).map(function(k){return W[k]}).filter(function(w){return w.m>0}).sort(function(a,b){return b.m-a.m||b.last-a.last}).slice(0,20);
- document.getElementById('weak').innerHTML=wl.length?'<tr><th>単元</th><th>ステップ</th><th>挑戦</th><th>クリア</th><th>小問のまちがい</th><th>最後に取り組んだ日</th></tr>'+wl.map(function(w){
+ document.getElementById('weak').innerHTML=wl.length?'<tr><th>単元</th><th>レベル</th><th>挑戦</th><th>クリア</th><th>小問のまちがい</th><th>最後に取り組んだ日</th></tr>'+wl.map(function(w){
   return '<tr><td>'+esc(w.ut)+'</td><td>'+(w.ut==='食塩水'?'':'S'+w.s+' ')+esc(w.sn)+'</td><td class="n">'+w.n+'</td><td class="n">'+w.c+'</td><td class="n ng">'+w.m+' / '+w.p+'</td><td>'+wd(dkey(w.last))+'</td></tr>'}).join(''):'<tr><td class="empty">まちがいの記録はまだありません。</td></tr>';
  /* CSV */
- document.getElementById('csv').onclick=function(){var rows=[['日付','時刻','単元','ステップ','ステップ名','レベル','小問','問題','子どもの答え','正しい答え','正誤','ヒント回数','ステップ結果']];
+ document.getElementById('csv').onclick=function(){var rows=[['日付','時刻','単元','レベル','レベル名','難易度','小問','問題','子どもの答え','正しい答え','正誤','ヒント回数','レベル結果']];
   LOG.forEach(function(r){(r.parts||[]).forEach(function(p){rows.push([dkey(p.t),hm(p.t),r.ut,(r.u==='shokuensui'&&/：/.test(r.sn))?'':r.s,r.sn,r.lv,p.j,p.q,p.a,p.c,p.ok?'○':'×',p.h||0,r.end?(r.end.clear?'クリア':'まちがいあり'):'とちゅう'])})});
   var csv='\ufeff'+rows.map(function(r){return r.map(function(c){c=String(c==null?'':c);return /[",\n]/.test(c)?'"'+c.replace(/"/g,'""')+'"':c}).join(',')}).join('\n');
   var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='まいにちドリル記録_'+dkey(Date.now())+'.csv';document.body.appendChild(a);a.click();a.remove()};
