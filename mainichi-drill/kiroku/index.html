@@ -88,11 +88,11 @@ td.n{text-align:right;white-space:nowrap}
   document.getElementById('units').innerHTML='<tr><th>単元</th><th>挑戦</th><th>クリア</th><th>小問のまちがい</th><th>取り組んだステップ（クリア/挑戦）</th></tr>'+Object.keys(U).map(function(n){var u=U[n];
    return '<tr><td>'+esc(n)+'</td><td class="n">'+u.n+'</td><td class="n">'+u.c+'</td><td class="n'+(u.w?' ng':'')+'">'+u.w+' / '+u.p+'</td><td>'+Object.keys(u.steps).sort(function(a,b){return a-b}).map(function(s){var x=u.steps[s];return '<span class="tag" title="'+esc(x.name)+'">'+(n==='食塩水'?esc(x.name.split('：')[1]||x.name):'S'+s)+' '+x.c+'/'+x.n+'</span>'}).join(' ')+'</td></tr>'}).join('');
   /* 順番 */
-  document.getElementById('seq').innerHTML='<div class="seq">'+rs.map(function(r){var st=status(r);return '<span class="'+st+'" title="'+esc(r.sn)+'">'+hm(r.t)+' '+esc(r.ut)+(r.u==='shokuensui'?'':' S'+r.s)+'</span>'}).join('')+'</div>';
+  document.getElementById('seq').innerHTML='<div class="seq">'+rs.map(function(r){var st=status(r);return '<span class="'+st+'" title="'+esc(r.sn)+'">'+hm(r.t)+' '+esc(r.ut)+((r.u==='shokuensui'&&/：/.test(r.sn))?'':' S'+r.s)+'</span>'}).join('')+'</div>';
   /* まちがい */
   var ms=[];rs.forEach(function(r){r.parts.forEach(function(p){if(!p.ok)ms.push([r,p])})});
   document.getElementById('mis').innerHTML=ms.length?ms.map(function(x){var r=x[0],p=x[1];
-   return '<div class="mis"><div class="hd">'+hm(p.t)+'　'+esc(r.ut)+(r.u==='shokuensui'?'':'　ステップ'+r.s)+'「'+esc(r.sn)+'」<span class="tag">'+esc(r.lv)+'</span>'+(p.h?'<span class="tag">ヒント'+p.h+'回</span>':'')+'</div>'+
+   return '<div class="mis"><div class="hd">'+hm(p.t)+'　'+esc(r.ut)+((r.u==='shokuensui'&&/：/.test(r.sn))?'':'　ステップ'+r.s)+'「'+esc(r.sn)+'」<span class="tag">'+esc(r.lv)+'</span>'+(p.h?'<span class="tag">ヒント'+p.h+'回</span>':'')+'</div>'+
     '<div class="q">（'+p.j+'）'+esc(p.q)+'</div><div class="ans"><span>子どもの答え</span><span class="ng">'+esc(p.a||'（空欄）')+'</span><span>正しい答え</span><span class="ok">'+esc(p.c)+'</span></div>'+
     (r.lead?'<details><summary>問題文</summary>'+esc(r.lead)+'</details>':'')+'</div>'}).join(''):'<p class="empty">この日のまちがいはありません。</p>';
  }
@@ -105,7 +105,7 @@ td.n{text-align:right;white-space:nowrap}
   return '<tr><td>'+esc(w.ut)+'</td><td>'+(w.ut==='食塩水'?'':'S'+w.s+' ')+esc(w.sn)+'</td><td class="n">'+w.n+'</td><td class="n">'+w.c+'</td><td class="n ng">'+w.m+' / '+w.p+'</td><td>'+wd(dkey(w.last))+'</td></tr>'}).join(''):'<tr><td class="empty">まちがいの記録はまだありません。</td></tr>';
  /* CSV */
  document.getElementById('csv').onclick=function(){var rows=[['日付','時刻','単元','ステップ','ステップ名','レベル','小問','問題','子どもの答え','正しい答え','正誤','ヒント回数','ステップ結果']];
-  LOG.forEach(function(r){(r.parts||[]).forEach(function(p){rows.push([dkey(p.t),hm(p.t),r.ut,r.u==='shokuensui'?'':r.s,r.sn,r.lv,p.j,p.q,p.a,p.c,p.ok?'○':'×',p.h||0,r.end?(r.end.clear?'クリア':'まちがいあり'):'とちゅう'])})});
+  LOG.forEach(function(r){(r.parts||[]).forEach(function(p){rows.push([dkey(p.t),hm(p.t),r.ut,(r.u==='shokuensui'&&/：/.test(r.sn))?'':r.s,r.sn,r.lv,p.j,p.q,p.a,p.c,p.ok?'○':'×',p.h||0,r.end?(r.end.clear?'クリア':'まちがいあり'):'とちゅう'])})});
   var csv='\ufeff'+rows.map(function(r){return r.map(function(c){c=String(c==null?'':c);return /[",\n]/.test(c)?'"'+c.replace(/"/g,'""')+'"':c}).join(',')}).join('\n');
   var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='まいにちドリル記録_'+dkey(Date.now())+'.csv';document.body.appendChild(a);a.click();a.remove()};
  document.getElementById('clr').onclick=function(){if(confirm('学習記録をすべて消します。★やメニューは消えません。よろしいですか？')){try{localStorage.removeItem('mdrill-log')}catch(e){}location.reload()}};
