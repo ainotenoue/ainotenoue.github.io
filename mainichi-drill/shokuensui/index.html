@@ -58,6 +58,7 @@ button:disabled{opacity:.45;cursor:default}
 <div class="dots" id="dots"></div>
 <div id="stage"></div>
 </main>
+<script src="../engine.js"></script>
 <script>
 (function(){
 'use strict';
@@ -155,6 +156,7 @@ function check(){
  if(isNaN(v)){fb.className='fb ng';fb.innerHTML='数字を入れてね。分数は 3/4 のように入力できます。';return}
  document.getElementById('go').disabled=true;document.getElementById('ans').disabled=true;
  var p=plan[idx],ty=T[p.t];
+ try{var rec=DH.LOG.start({u:'shokuensui',ut:'食塩水',s:idx+1,sn:p.sec+'：'+ty.name,lv:ty.half?'半歩先':p.sec,lead:''});DH.LOG.part(rec,{j:1,q:cur.q,a:document.getElementById('ans').value.trim(),c:fmt(cur.ans)+cur.unit,ok:Math.abs(v-cur.ans)<1e-6,h:hintN});DH.LOG.end(rec,Math.abs(v-cur.ans)<1e-6)}catch(e){}
  if(Math.abs(v-cur.ans)<1e-6){
   if(tries===0)firstOk++;
   if(ty.salt){if(!store.stamps[p.t])newStamps[p.t]=1;store.stamps[p.t]=(store.stamps[p.t]||0)+1;save(store)}

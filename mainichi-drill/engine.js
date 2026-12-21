@@ -65,6 +65,17 @@ function graph(o){
  return S.svg(W,Hh,s,'グラフ');
 }
 
+/* ---------- 学習記録（保護者用ページで見る） ---------- */
+var LKEY='mdrill-log',LMAX=3000;
+function logLoad(){try{return JSON.parse(localStorage.getItem(LKEY))||[]}catch(e){return []}}
+function logPut(r){var a=logLoad(),k=-1;for(var i=a.length-1;i>=0;i--)if(a[i].id===r.id){k=i;break}if(k<0)a.push(r);else a[k]=r;if(a.length>LMAX)a=a.slice(a.length-LMAX);try{localStorage.setItem(LKEY,JSON.stringify(a))}catch(e){}}
+function plain(h){return String(h).replace(/(\d*)<span class="fr"><span>(\d+)<\/span><span>(\d+)<\/span><\/span>/g,function(_,w,n,d){return (w?w+'と':'')+n+'/'+d}).replace(/<[^>]*>/g,'').replace(/\s+/g,' ').trim()}
+var LOG={
+ start:function(m){return {id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),t:Date.now(),u:m.u,ut:m.ut,s:m.s,sn:m.sn,lv:m.lv,lead:m.lead||'',parts:[],end:null}},
+ part:function(r,p){p.t=Date.now();r.parts.push(p);logPut(r)},
+ end:function(r,clear){r.end={t:Date.now(),clear:!!clear};logPut(r)}
+};
+
 /* ---------- 保存 ---------- */
 function load(){try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return {}}}
 function save(d){try{localStorage.setItem(KEY,JSON.stringify(d))}catch(e){}}
@@ -98,7 +109,7 @@ function boot(U){
   window.scrollTo(0,0);
  }
  function prob(i){
-  var st=U.steps[i],P=st.gen(),lv=LV[st.lv],done=0,wrong=0;
+  var st=U.steps[i],P=st.gen(),lv=LV[st.lv],done=0,wrong=0,rec=LOG.start({u:U.id,ut:U.title,s:i+1,sn:st.name,lv:lv[0],lead:plain(P.lead)});
   root.innerHTML='<div class="nav"><a class="back" href="#">‹ ステップ一覧</a><span>ステップ'+(i+1)+' / '+U.steps.length+'</span></div>'+
    '<div class="ph"><span class="lv '+lv[1]+'">'+lv[0]+'</span><h2>ステップ'+(i+1)+'　'+esc(st.name)+'</h2></div>'+
    '<section class="exam"><p class="ld">'+esc(P.lead)+'</p>'+(P.fig?'<div class="fw">'+P.fig+'</div>':'')+(P.note?'<p class="nt">'+esc(P.note)+'</p>':'')+'</section>'+
@@ -114,6 +125,7 @@ function boot(U){
     inp.disabled=true;go.disabled=true;if(hb)hb.disabled=true;
     if(Math.abs(v-pt.ans)<1e-6){fb.className='fb ok';fb.innerHTML='<b class="big">せいかい！</b><details><summary>考え方を見る</summary>'+steps()+'</details>'}
     else{wrong++;fb.className='fb ng';fb.innerHTML='<b class="big">おしい！</b>　こたえは <b>'+esc((pt.pre||'')+(pt.ansText||fmt(pt.ans))+(pt.unit||''))+'</b>'+steps()}
+    LOG.part(rec,{j:j+1,q:pt.qh?plain(pt.qh):pt.q,a:inp.value.trim(),c:(pt.pre||'')+(pt.ansText||fmt(pt.ans))+(pt.unit||''),ok:Math.abs(v-pt.ans)<1e-6,h:hn});
     done++;
     if(j+1<P.parts.length){var nx=document.getElementById('pt'+(j+1));nx.classList.remove('lock');[].forEach.call(nx.querySelectorAll('input,button'),function(b){b.disabled=false});try{nx.querySelector('.ans').focus({preventScroll:true})}catch(e){}}
     else finish();
@@ -124,7 +136,7 @@ function boot(U){
   try{root.querySelector('.ans').focus({preventScroll:true})}catch(e){}
   window.scrollTo(0,0);
   function finish(){
-   var E=document.getElementById('end'),last=i+1>=U.steps.length;
+   var E=document.getElementById('end'),last=i+1>=U.steps.length;LOG.end(rec,!wrong);
    if(!wrong){store[U.id]['s'+(i+1)]=(store[U.id]['s'+(i+1)]||0)+1;save(store);
     E.innerHTML='<div class="res ok"><b>ステップ'+(i+1)+' クリア！ ★</b><p>'+(cleared(i)>1?'これで'+cleared(i)+'回目のクリア。この型は自分のものになってきたね。':'この型はもうだいじょうぶ。')+'</p><div class="btns">'+(last?'<a class="b1" href="#">ステップ一覧へ</a>':'<a class="b1" href="#s'+(i+2)+'">つぎのステップへ</a>')+'<button class="b2" id="again">数字をかえてもう1回</button></div></div>'}
    else E.innerHTML='<div class="res ng"><b>おしかった！</b><p>考え方を読んだら、数字をかえてもう1回。ぜんぶ正解でクリアだよ。</p><div class="btns"><button class="b1" id="again">数字をかえてもう1回</button><a class="b2" href="#">ステップ一覧へ</a></div></div>';
@@ -136,5 +148,5 @@ function boot(U){
  window.addEventListener('hashchange',route);route();
 }
 
-window.DH={ri:ri,pick:pick,gcd:gcd,lcm:lcm,fmt:fmt,search:search,S:S,fit:fit,graph:graph,unit:unit,boot:boot,KEY:KEY,migrate:function(){return migrate2(migrate(load()))}};
+window.DH={ri:ri,pick:pick,gcd:gcd,lcm:lcm,fmt:fmt,search:search,S:S,fit:fit,graph:graph,unit:unit,boot:boot,KEY:KEY,LOG:LOG,plain:plain,migrate:function(){return migrate2(migrate(load()))}};
 })();

@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>学習記録（保護者用）｜合格まいにちドリル</title>
+<meta name="robots" content="noindex">
+<style>
+:root{--ink:#222;--sub:#666;--line:#e4e4e8;--acc:#4b5bd6;--ng:#c8463b;--ok:#2d8a5f;--bg:#f6f7f9}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Yu Gothic",sans-serif;font-size:15px;line-height:1.6;-webkit-text-size-adjust:100%}
+main{max-width:1000px;margin:auto;padding:16px max(14px,env(safe-area-inset-right)) 60px max(14px,env(safe-area-inset-left))}
+a{color:var(--acc)}
+h1{font-size:22px;margin:8px 0 2px}
+h2{font-size:17px;margin:0 0 10px}
+.sub{color:var(--sub);font-size:13px;margin:0}
+.box{background:#fff;border:1px solid var(--line);border-radius:10px;padding:16px;margin:14px 0}
+.days{display:flex;gap:6px;flex-wrap:wrap}
+.days button{font:inherit;font-size:13px;border:1px solid var(--line);background:#fff;border-radius:6px;padding:5px 10px;cursor:pointer}
+.days button.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.days button small{opacity:.75;margin-left:4px}
+.kpi{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+.kpi div{border:1px solid var(--line);border-radius:8px;padding:10px;text-align:center}
+.kpi b{display:block;font-size:22px}
+.kpi span{font-size:12px;color:var(--sub)}
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:#fafafb;color:#555;font-weight:600;white-space:nowrap}
+td.n{text-align:right;white-space:nowrap}
+.ng{color:var(--ng);font-weight:700}.ok{color:var(--ok);font-weight:700}
+.tag{display:inline-block;font-size:11px;border-radius:4px;padding:0 6px;background:#eef0fb;color:#4b5bd6;margin-left:4px;white-space:nowrap}
+.mis{border:1px solid var(--line);border-left:4px solid var(--ng);border-radius:8px;padding:10px 12px;margin:10px 0}
+.mis .hd{font-size:13px;color:var(--sub)}
+.mis .q{margin:4px 0;font-weight:600}
+.mis .ans{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;font-size:14px}
+.mis details{font-size:13px;color:#444;margin-top:4px}
+.empty{color:var(--sub);text-align:center;padding:16px}
+.tools{display:flex;gap:8px;flex-wrap:wrap}
+.tools button{font:inherit;font-size:14px;border:1px solid var(--line);background:#fff;border-radius:6px;padding:7px 12px;cursor:pointer}
+.tools button.danger{color:var(--ng);border-color:#f0c9c5}
+.seq{display:flex;flex-wrap:wrap;gap:4px}
+.seq span{font-size:12px;border-radius:4px;padding:1px 6px;background:#f1f1f4}
+.seq span.c{background:#e3f4ea;color:#1f6d47}
+.seq span.x{background:#fbe5e2;color:#9b3127}
+@media(max-width:640px){.kpi{grid-template-columns:repeat(2,1fr)}}
+</style></head><body><main>
+<a href="../">‹ 合格まいにちドリルへ</a>
+<h1>学習記録（保護者用）</h1>
+<p class="sub">この端末で解いた記録です。小問ごとの答え・正誤・ヒント使用回数を自動で保存しています（最新3,000件まで）。</p>
+
+<section class="box"><h2>日付</h2><div class="days" id="days"></div></section>
+
+<section class="box" id="daybox">
+ <h2 id="dtitle"></h2>
+ <div class="kpi" id="kpi"></div>
+</section>
+
+<section class="box"><h2>単元ごとの取り組み</h2><div class="tw"><table id="units"></table></div></section>
+
+<section class="box"><h2>取り組んだ順番</h2><p class="sub">緑＝全問正解（クリア）、赤＝まちがいあり、灰＝とちゅうでやめた</p><div id="seq"></div></section>
+
+<section class="box"><h2>まちがえた問題</h2><div id="mis"></div></section>
+
+<section class="box"><h2>全期間：まちがいが多いステップ</h2><p class="sub">これまでのすべての記録から集計。メニュー決めの参考に。</p><div class="tw"><table id="weak"></table></div></section>
+
+<section class="box"><h2>データ</h2><div class="tools"><button id="csv">CSVをダウンロード</button><button class="danger" id="clr">記録をすべて消す</button></div></section>
+</main>
+<script>
+(function(){
+ var LOG=[];try{LOG=JSON.parse(localStorage.getItem('mdrill-log'))||[]}catch(e){}
+ function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+ function dkey(t){var d=new Date(t);return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
+ function hm(t){var d=new Date(t);return d.getHours()+':'+('0'+d.getMinutes()).slice(-2)}
+ function wd(k){var p=k.split('-'),d=new Date(+p[0],p[1]-1,+p[2]);return (d.getMonth()+1)+'/'+d.getDate()+'（'+'日月火水木金土'[d.getDay()]+'）'}
+ var byDay={};LOG.forEach(function(r){if(!r.parts||!r.parts.length)return;(byDay[dkey(r.t)]=byDay[dkey(r.t)]||[]).push(r)});
+ var keys=Object.keys(byDay).sort().reverse();
+ var dz=document.getElementById('days');
+ if(!keys.length){document.querySelector('main').insertAdjacentHTML('beforeend','');dz.innerHTML='<p class="empty">まだ記録がありません。ドリルを解くと、ここに表示されます。</p>';}
+ function wrongs(r){return r.parts.filter(function(p){return !p.ok}).length}
+ function status(r){return r.end?(r.end.clear?'c':'x'):(wrongs(r)?'x':'')}
+ function showDay(k){
+  [].forEach.call(dz.children,function(b){b.classList.toggle('on',b.dataset.k===k)});
+  var rs=byDay[k]||[],parts=[];rs.forEach(function(r){parts=parts.concat(r.parts)});
+  var okN=parts.filter(function(p){return p.ok}).length,clr=rs.filter(function(r){return r.end&&r.end.clear}).length;
+  var t0=Math.min.apply(0,rs.map(function(r){return r.t})),t1=Math.max.apply(0,rs.map(function(r){var l=r.parts[r.parts.length-1];return (r.end&&r.end.t)||l.t}));
+  document.getElementById('dtitle').textContent=wd(k)+'　'+hm(t0)+'〜'+hm(t1);
+  document.getElementById('kpi').innerHTML=[[rs.length,'問題（ステップ）'],[clr,'クリア'],[parts.length,'小問'],[parts.length?Math.round(okN/parts.length*100)+'%':'-','正答率'],[parts.length-okN,'まちがえた小問']].map(function(x){return '<div><b>'+x[0]+'</b><span>'+x[1]+'</span></div>'}).join('');
+  /* 単元ごと */
+  var U={};rs.forEach(function(r){var u=U[r.ut]=U[r.ut]||{n:0,c:0,w:0,p:0,steps:{}};u.n++;if(r.end&&r.end.clear)u.c++;u.w+=wrongs(r);u.p+=r.parts.length;var s=u.steps[r.s]=u.steps[r.s]||{n:0,c:0,name:r.sn};s.n++;if(r.end&&r.end.clear)s.c++});
+  document.getElementById('units').innerHTML='<tr><th>単元</th><th>挑戦</th><th>クリア</th><th>小問のまちがい</th><th>取り組んだステップ（クリア/挑戦）</th></tr>'+Object.keys(U).map(function(n){var u=U[n];
+   return '<tr><td>'+esc(n)+'</td><td class="n">'+u.n+'</td><td class="n">'+u.c+'</td><td class="n'+(u.w?' ng':'')+'">'+u.w+' / '+u.p+'</td><td>'+Object.keys(u.steps).sort(function(a,b){return a-b}).map(function(s){var x=u.steps[s];return '<span class="tag" title="'+esc(x.name)+'">'+(n==='食塩水'?esc(x.name.split('：')[1]||x.name):'S'+s)+' '+x.c+'/'+x.n+'</span>'}).join(' ')+'</td></tr>'}).join('');
+  /* 順番 */
+  document.getElementById('seq').innerHTML='<div class="seq">'+rs.map(function(r){var st=status(r);return '<span class="'+st+'" title="'+esc(r.sn)+'">'+hm(r.t)+' '+esc(r.ut)+(r.u==='shokuensui'?'':' S'+r.s)+'</span>'}).join('')+'</div>';
+  /* まちがい */
+  var ms=[];rs.forEach(function(r){r.parts.forEach(function(p){if(!p.ok)ms.push([r,p])})});
+  document.getElementById('mis').innerHTML=ms.length?ms.map(function(x){var r=x[0],p=x[1];
+   return '<div class="mis"><div class="hd">'+hm(p.t)+'　'+esc(r.ut)+(r.u==='shokuensui'?'':'　ステップ'+r.s)+'「'+esc(r.sn)+'」<span class="tag">'+esc(r.lv)+'</span>'+(p.h?'<span class="tag">ヒント'+p.h+'回</span>':'')+'</div>'+
+    '<div class="q">（'+p.j+'）'+esc(p.q)+'</div><div class="ans"><span>子どもの答え</span><span class="ng">'+esc(p.a||'（空欄）')+'</span><span>正しい答え</span><span class="ok">'+esc(p.c)+'</span></div>'+
+    (r.lead?'<details><summary>問題文</summary>'+esc(r.lead)+'</details>':'')+'</div>'}).join(''):'<p class="empty">この日のまちがいはありません。</p>';
+ }
+ keys.forEach(function(k){var b=document.createElement('button');b.dataset.k=k;var n=byDay[k].length;b.innerHTML=wd(k)+'<small>'+n+'問</small>';b.onclick=function(){showDay(k)};dz.appendChild(b)});
+ if(keys.length)showDay(keys[0]);else{['daybox'].forEach(function(id){document.getElementById(id).style.display='none'})}
+ /* 全期間の弱点 */
+ var W={};LOG.forEach(function(r){if(!r.parts||!r.parts.length)return;var k=r.ut+'|'+r.s;var w=W[k]=W[k]||{ut:r.ut,s:r.s,sn:r.sn,n:0,c:0,m:0,p:0,last:0};w.n++;if(r.end&&r.end.clear)w.c++;w.p+=r.parts.length;w.m+=wrongs(r);w.last=Math.max(w.last,r.t)});
+ var wl=Object.keys(W).map(function(k){return W[k]}).filter(function(w){return w.m>0}).sort(function(a,b){return b.m-a.m||b.last-a.last}).slice(0,20);
+ document.getElementById('weak').innerHTML=wl.length?'<tr><th>単元</th><th>ステップ</th><th>挑戦</th><th>クリア</th><th>小問のまちがい</th><th>最後に取り組んだ日</th></tr>'+wl.map(function(w){
+  return '<tr><td>'+esc(w.ut)+'</td><td>'+(w.ut==='食塩水'?'':'S'+w.s+' ')+esc(w.sn)+'</td><td class="n">'+w.n+'</td><td class="n">'+w.c+'</td><td class="n ng">'+w.m+' / '+w.p+'</td><td>'+wd(dkey(w.last))+'</td></tr>'}).join(''):'<tr><td class="empty">まちがいの記録はまだありません。</td></tr>';
+ /* CSV */
+ document.getElementById('csv').onclick=function(){var rows=[['日付','時刻','単元','ステップ','ステップ名','レベル','小問','問題','子どもの答え','正しい答え','正誤','ヒント回数','ステップ結果']];
+  LOG.forEach(function(r){(r.parts||[]).forEach(function(p){rows.push([dkey(p.t),hm(p.t),r.ut,r.u==='shokuensui'?'':r.s,r.sn,r.lv,p.j,p.q,p.a,p.c,p.ok?'○':'×',p.h||0,r.end?(r.end.clear?'クリア':'まちがいあり'):'とちゅう'])})});
+  var csv='\ufeff'+rows.map(function(r){return r.map(function(c){c=String(c==null?'':c);return /[",\n]/.test(c)?'"'+c.replace(/"/g,'""')+'"':c}).join(',')}).join('\n');
+  var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='まいにちドリル記録_'+dkey(Date.now())+'.csv';document.body.appendChild(a);a.click();a.remove()};
+ document.getElementById('clr').onclick=function(){if(confirm('学習記録をすべて消します。★やメニューは消えません。よろしいですか？')){try{localStorage.removeItem('mdrill-log')}catch(e){}location.reload()}};
+})();
+</script>
+</body></html>
