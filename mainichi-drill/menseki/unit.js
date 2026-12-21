@@ -92,5 +92,16 @@ var steps=[
     {q:'色のついた三角形BDFの面積は何cm²ですか。',ans:a*a/2,unit:'cm²',steps:[big+'−'+DH.fmt(t1+t2+t3)+'＝'+DH.fmt(a*a/2),'（じつは大きい正方形のちょうど半分。小さい正方形の大きさに関係なく、いつも同じになる）']}]}}}
 ];
 
-DH.boot({id:'menseki',icon:'🟦',title:'平面図形（面積）',lead:'長方形と直角三角形から、2つの正方形の問題まで7レベル。',steps:steps});
+/* ADD8：8レベルにそろえるために追加 */
+steps.splice(6,0,{name:'面積から長さを求める',lv:'y1',desc:'面積の公式を逆に使う。わかっている面積から、底辺や高さをもどす。',
+ gen:function(){return DH.search(function(){var h=DH.ri(4,12),b=DH.ri(8,20),a=DH.ri(3,b-2),S0=(a+b)*h/2;if(S0%1)return null;var ec=DH.ri(2,b-1),T=ec*h/2;if(T%1)return null;var S=DH.S;
+  var k=Math.min(260/b,170/h),x0=50,y0=20,B=[x0,y0+h*k],A=[x0,y0],D=[x0+a*k,y0],C=[x0+b*k,y0+h*k],E=[C[0]-ec*k,C[1]];
+  var s=S.poly([D,E,C],{fill:'#dbe9ff',w:0})+S.poly([A,B,C,D])+S.line(D,E,{w:1.6})+S.right(B,C,A,10)+
+   S.text([A[0]-10,A[1]-6],'A',{size:15,bold:true})+S.text([B[0]-10,B[1]+10],'B',{size:15,bold:true})+S.text([C[0]+10,C[1]+10],'C',{size:15,bold:true})+S.text([D[0]+10,D[1]-6],'D',{size:15,bold:true})+S.text([E[0],E[1]+16],'E',{size:15,bold:true})+
+   S.text([x0-8,y0+h*k/2],h+'cm',{size:13,a:'end'})+S.text([(B[0]+C[0])/2,B[1]+32],'BC＝'+b+'cm',{size:13});
+  return {lead:'下の図のような、角Bが直角の台形ABCDがあります。AB＝'+h+'cm、BC＝'+b+'cmで、台形ABCDの面積は'+S0+'cm²です。点EはBC上の点で、三角形DECの面積は'+T+'cm²です。次の問いに答えなさい。',fig:S.svg(x0+b*k+40,y0+h*k+46,s,'台形'),
+   parts:[{q:'ADの長さは何cmですか。',ans:a,unit:'cm',hints:['台形の面積＝（上底＋下底）×高さ÷2。','（AD＋'+b+'）×'+h+'÷2＝'+S0+' を、逆にもどそう。'],steps:['（AD＋'+b+'）＝'+S0+'×2÷'+h+'＝'+(a+b),'AD＝'+(a+b)+'−'+b+'＝'+a]},
+    {q:'ECの長さは何cmですか。',ans:ec,unit:'cm',hints:['三角形DECの高さは、台形の高さと同じ'+h+'cm。'],steps:['EC×'+h+'÷2＝'+T,'EC＝'+T+'×2÷'+h+'＝'+ec]},
+    {q:'BEの長さは何cmですか。',ans:b-ec,unit:'cm',steps:[b+'−'+ec+'＝'+(b-ec)]}]}})}});
+DH.boot({id:'menseki',icon:'🟦',title:'平面図形（面積）',lead:'長方形と直角三角形から、2つの正方形の問題まで8レベル。',steps:steps});
 })();

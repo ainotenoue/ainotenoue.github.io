@@ -73,5 +73,13 @@ var steps=[
     {q:'深さ'+h1+'cmから'+H+'cmまで水を入れるのに、何分かかりますか。',ans:t2,unit:'分',steps:['台より上は横'+W+'cm全体に水が入る',W+'×'+b+'×'+(H-h1)+'＝'+V2,V2+'÷'+q+'＝'+t2+'分']},
     {q:'深さが'+h1+'cmになるまでと、そのあとでは、1分間に上がる水の深さは何cmちがいますか。',ans:Math.abs(h1/t1-(H-h1)/t2),unit:'cm',steps:['はじめ：'+h1+'÷'+t1+'＝'+fmt(h1/t1)+'cm','あと：'+(H-h1)+'÷'+t2+'＝'+fmt((H-h1)/t2)+'cm','ちがい：'+fmt(Math.abs(h1/t1-(H-h1)/t2))+'cm']}]}})}}
 ];
-DH.boot({id:'suiso',icon:'🚰',title:'水そうとグラフ',lead:'容積のウォームアップから、段差のある水そうまで7レベル。',steps:steps});
+/* ADD8：8レベルにそろえるために追加 */
+steps.splice(6,0,{name:'2つの水そうで水をうつす',lv:'y1',desc:'水の合計は変わらない。深さを同じにするなら、合計の水÷底面積の合計。',
+ gen:function(){return search(function(){var SA=100*ri(2,9),SB=100*ri(2,9),hA=ri(12,40),hB=ri(1,hA-6);var V=SA*hA+SB*hB,H=V/(SA+SB);if(Math.abs(H*10-Math.round(H*10))>1e-9)return null;var mv=Math.round(SA*(hA-H)*1000)/1000;if(Math.abs(mv-Math.round(mv))>1e-9)return null;
+  var k=3.2,s='',x=20,hmax=46;[[SA,hA,'A'],[SB,hB,'B']].forEach(function(t){var w=Math.sqrt(t[0])*4.2,y0=20,Hh=hmax*k;s+='<rect x="'+x+'" y="'+(y0+Hh-t[1]*k)+'" width="'+w+'" height="'+(t[1]*k)+'" fill="'+WATER+'"/>'+S.pline([[x,y0],[x,y0+Hh],[x+w,y0+Hh],[x+w,y0]],{w:2.2})+S.text([x+w/2,y0+Hh+16],'水そう'+t[2]+'（底面積'+t[0]+'cm²）',{size:12})+S.text([x+w+6,y0+Hh-t[1]*k],t[1]+'cm',{size:12,a:'start'});x+=w+110});
+  return {lead:'底面積が'+SA+'cm²の水そうAには深さ'+hA+'cm、底面積が'+SB+'cm²の水そうBには深さ'+hB+'cmまで水が入っています。AからBへ水をうつして、2つの水そうの水の深さを同じにします。どちらの水そうも十分な深さがあります。次の問いに答えなさい。',fig:S.svg(x-60,hmax*k+46,s,'2つの水そう'),
+   parts:[{q:'2つの水そうの水の体積の合計は何cm³ですか。',ans:V,unit:'cm³',steps:[SA+'×'+hA+'＋'+SB+'×'+hB+'＝'+V]},
+    {q:'水の深さは何cmになりますか。',ans:H,unit:'cm',hints:['2つの水そうを横にくっつけた、底面積'+(SA+SB)+'cm²の1つの水そうと考えよう。'],steps:[V+'÷（'+SA+'＋'+SB+'）＝'+fmt(H)+'cm']},
+    {q:'AからBへうつした水は何cm³ですか。',ans:mv,unit:'cm³',steps:['Aの深さが'+hA+'cmから'+fmt(H)+'cmにへる',SA+'×（'+hA+'−'+fmt(H)+'）＝'+fmt(mv)]}]}})}});
+DH.boot({id:'suiso',icon:'🚰',title:'水そうとグラフ',lead:'容積のウォームアップから、段差のある水そうまで8レベル。',steps:steps});
 })();

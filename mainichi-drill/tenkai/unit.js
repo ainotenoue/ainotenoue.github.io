@@ -74,5 +74,35 @@ var steps=[
    parts:[{q:'さいごに、上の面の目はいくつですか。',ans:cur[0],hints:['「上・前・右」の目を表にして、1回転がすごとに書きかえていこう。'],steps:['上の目のうつりかわり：'+tops.join('→'),'さいごは'+cur[0]]},
     {q:'転がすたびに上になった目を、すべてたすといくつですか。（はじめの目はふくめません）',ans:sum,steps:[tops.join('＋')+'＝'+sum]}]}}}
 ];
-DH.boot({id:'tenkai',icon:'🎲',title:'展開図とさいころ',lead:'向かい合う面のウォームアップから、さいころ転がしまで6レベル。',steps:steps});
+/* ADD8：8レベルにそろえるために追加 */
+/* 展開図の頂点が組み立てたときにどこへ行くか */
+function fold3(cells){var idx={};cells.forEach(function(c,i){idx[c[0]+','+c[1]]=i});var st=[];st[0]={n:[0,0,-1],u:[1,0,0],v:[0,1,0],P:[0,0,0]};var q=[0];
+ var add=function(a,b){return [a[0]+b[0],a[1]+b[1],a[2]+b[2]]},subv=function(a,b){return [a[0]-b[0],a[1]-b[1],a[2]-b[2]]};
+ while(q.length){var i=q.shift(),c=cells[i],o=st[i];
+  [[1,0],[-1,0],[0,1],[0,-1]].forEach(function(d){var j=idx[(c[0]+d[0])+','+(c[1]+d[1])];if(j===undefined||st[j])return;var n,u=o.u,v=o.v,P;
+   if(d[0]===1){n=o.u;u=neg(o.n);P=add(o.P,o.u)}else if(d[0]===-1){n=neg(o.u);u=o.n;P=subv(o.P,u)}else if(d[1]===1){n=o.v;v=neg(o.n);P=add(o.P,o.v)}else{n=neg(o.v);v=o.n;P=subv(o.P,v)}
+   st[j]={n:n,u:u,v:v,P:P};q.push(j)})}
+ var pos={},bad=false;cells.forEach(function(c,i){var o=st[i];[[0,0],[1,0],[0,1],[1,1]].forEach(function(t){var p=add(add(o.P,[o.u[0]*t[0],o.u[1]*t[0],o.u[2]*t[0]]),[o.v[0]*t[1],o.v[1]*t[1],o.v[2]*t[1]]),k2=(c[0]+t[0])+','+(c[1]+t[1]),kp=p.join(',');if(pos[k2]&&pos[k2]!==kp)bad=true;pos[k2]=kp})});
+ return bad?null:pos}
+steps.splice(5,0,
+{name:'ならべたさいころの見えない面',lv:'y1',desc:'かくれる面を小さくすれば、見える面の和は大きくなる。向かい合う面は同時にかくせる。',
+ gen:function(){var n=ri(3,6),hm=[[]];for(var i=0;i<n;i++)hm[0].push(1);var B=SD.blocks(hm,{w:320,h:140});
+  return {lead:'向かい合う面の目の和が7のさいころを'+n+'こ、下の図のように机の上に横一列にぴったりならべます。机についている面と、となりのさいころとくっついている面は見えません。次の問いに答えなさい。',fig:S.svg(B.W,B.H,B.svg,'ならべたさいころ'),
+   parts:[{q:'両はしのさいころ1こについて、見えない面の目の和は、いちばん小さくていくつですか。',ans:3,hints:['見えないのは「下」と「となりとくっつく面」の2つ。この2つはとなり合う面だよ。'],steps:['となり合う面なら1と2をかくせる','1＋2＝3']},
+    {q:'まん中にあるさいころ1こについて、見えない面の目の和は、いちばん小さくていくつですか。',ans:8,hints:['左右の両方がくっつく。左右は向かい合う面だから、目の和はいつも7。'],steps:['左右：向かい合う面で7','下：のこりでいちばん小さい1','7＋1＝8']},
+    {q:'見えている面の目の和は、いちばん大きくていくつですか。',ans:2*18+(n-2)*13,hints:['さいころ1この目の和は21。21から見えない面をひく。'],steps:['両はし：21−3＝18が2こ','まん中：21−8＝13が'+(n-2)+'こ','18×2＋13×'+(n-2)+'＝'+(2*18+(n-2)*13)]}]}}},
+{name:'組み立てたときに重なる点',lv:'y1',desc:'90°に開いているところ（L字のかど）は、組み立てるととじて、となりの辺どうしが重なる。',
+ gen:function(){return search(function(){var net=pick(NETS),pos=fold3(net);if(!pos)return null;var keys=Object.keys(pos),grp={};keys.forEach(function(k){(grp[pos[k]]=grp[pos[k]]||[]).push(k)});
+  var multi=keys.filter(function(k){return grp[pos[k]].length>1});if(multi.length<4)return null;
+  var A=pick(multi),Bp=pick(multi.filter(function(k){return pos[k]!==pos[A]}));var mateA=pick(grp[pos[A]].filter(function(k){return k!==A})),mateB=pick(grp[pos[Bp]].filter(function(k){return k!==Bp}));
+  var used=[pos[A],pos[Bp]],others=keys.filter(function(k){return used.indexOf(pos[k])<0}),dis=[];others.forEach(function(k){if(dis.length<4&&!dis.some(function(d){return pos[d]===pos[k]}))dis.push(k)});if(dis.length<4)return null;
+  var pool=[mateA,mateB].concat(dis),nums=[1,2,3,4,5,6].sort(function(){return Math.random()-.5}),lab={};pool.forEach(function(k,i){lab[k]=nums[i]});
+  var u=62,x0=30,y0=30,mc=Math.max.apply(0,net.map(function(c){return c[0]})),mr=Math.max.apply(0,net.map(function(c){return c[1]})),s='';
+  net.forEach(function(c){s+='<rect x="'+(x0+c[0]*u)+'" y="'+(y0+c[1]*u)+'" width="'+u+'" height="'+u+'" fill="#fff" stroke="#222" stroke-width="2"/>'});
+  var put=function(k,t,col){var p=k.split(',').map(Number),X=x0+p[0]*u,Y=y0+p[1]*u;s+=S.dot([X,Y],4)+'<circle cx="'+X+'" cy="'+Y+'" r="11" fill="'+col+'" stroke="#222" stroke-width="1.2" transform="translate(12,-12)"/>'+S.text([X+12,Y-12],t,{size:13,bold:true})};
+  put(A,'ア','#ffe08a');put(Bp,'イ','#ffe08a');pool.forEach(function(k){put(k,String(lab[k]),'#fff')});
+  return {lead:'下の図の立方体の展開図を組み立てます。次の問いに答えなさい。',fig:S.svg(x0*2+(mc+1)*u+20,y0*2+(mr+1)*u,s,'立方体の展開図'),note:'答えは、図の数字（1〜6）で答えます。',
+   parts:[{q:'点アと重なる点はどれですか。数字で答えなさい。',ans:lab[mateA],hints:['展開図のL字にへこんだ所は、組み立てると辺どうしがくっつく。','その辺のはしの点どうしが重なるよ。'],steps:['組み立てると、アは'+lab[mateA]+'と重なる']},
+    {q:'点イと重なる点はどれですか。数字で答えなさい。',ans:lab[mateB],steps:['組み立てると、イは'+lab[mateB]+'と重なる']}]}})}});
+DH.boot({id:'tenkai',icon:'🎲',title:'展開図とさいころ',lead:'向かい合う面のウォームアップから、さいころ転がしまで8レベル。',steps:steps});
 })();

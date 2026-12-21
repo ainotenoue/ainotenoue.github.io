@@ -71,5 +71,34 @@ var steps=[
      steps:['弧の和：（'+(2*Rr)+'＋'+(2*r)+'）×3.14÷4＝'+DH.fmt((2*Rr+2*r)*3.14/4),'まっすぐな部分：'+(Rr-r)+'×2＝'+(2*(Rr-r)),DH.fmt((2*Rr+2*r)*3.14/4)+'＋'+(2*(Rr-r))+'＝'+DH.fmt(per)]}]}})}}
 ];
 
-DH.boot({id:'en',icon:'⭕',title:'円とおうぎ形',lead:'3.14の計算に強くなる5レベル。',steps:steps});
+/* ADD8：8レベルにそろえるために追加 */
+steps.push(
+{name:'葉っぱ形（正方形と2つのおうぎ形）',lv:'y1',desc:'葉っぱ形＝おうぎ形2つ−正方形。面積は「1辺×1辺×0.57」になる。',
+ gen:function(){var s0=DH.pick([4,6,8,10,12,20]),S=DH.S,k=200/s0,x0=60,y0=20,L=s0*k,A=[x0,y0],B=[x0,y0+L],C=[x0+L,y0+L],D=[x0+L,y0];
+  var sv='<path d="M'+A[0]+' '+A[1]+' A'+L+' '+L+' 0 0 1 '+C[0]+' '+C[1]+' A'+L+' '+L+' 0 0 1 '+A[0]+' '+A[1]+' Z" fill="#d9d9d9" stroke="#222" stroke-width="2"/>'+S.poly([A,B,C,D])+
+   S.text([A[0]-12,A[1]-8],'A',{size:15,bold:true})+S.text([B[0]-12,B[1]+10],'B',{size:15,bold:true})+S.text([C[0]+12,C[1]+10],'C',{size:15,bold:true})+S.text([D[0]+12,D[1]-8],'D',{size:15,bold:true})+S.text([(B[0]+C[0])/2,B[1]+18],s0+'cm',{size:13});
+  var q=s0*s0*3.14/4,ar=Math.round(s0*s0*57)/100,per=Math.round(s0*314)/100;
+  return {lead:'下の図は、1辺'+s0+'cmの正方形ABCDの中に、点Bと点Dをそれぞれ中心とする半径'+s0+'cmのおうぎ形をかいたものです。円周率は3.14とします。次の問いに答えなさい。',fig:S.svg(320,Math.round(y0+L+34),sv),
+   parts:[{q:'おうぎ形1つの面積は何cm²ですか。',ans:q,unit:'cm²',steps:[s0+'×'+s0+'×3.14÷4＝'+DH.fmt(q)]},
+    {q:'色のついた部分（葉っぱ形）の面積は何cm²ですか。',ans:ar,unit:'cm²',hints:['おうぎ形2つを重ねると、葉っぱ形の部分だけ2回数えている。そこから正方形をひく。'],steps:['おうぎ形2つ−正方形',DH.fmt(q)+'×2−'+(s0*s0)+'＝'+DH.fmt(ar)]},
+    {q:'色のついた部分のまわりの長さは何cmですか。',ans:per,unit:'cm',steps:['おうぎ形の弧2本分',s0+'×2×3.14÷4×2＝'+DH.fmt(per)]}]}}},
+{name:'3つの半円の図形',lv:'y1',desc:'山手学院2024年度の形。小さい半円の弧の和は、大きい半円の弧と同じ長さ。',
+ gen:function(){return DH.search(function(){var a=DH.ri(2,12)*2,b=DH.ri(2,12)*2;if(a===b||a+b>36)return null;var S=DH.S,k=300/(a+b),x0=30,y0=20+(a+b)*k/2,A=[x0,y0],C=[x0+a*k,y0],B=[x0+(a+b)*k,y0],R=(a+b)*k/2;
+  var sv='<path d="M'+A[0]+' '+A[1]+' A'+R+' '+R+' 0 0 1 '+B[0]+' '+B[1]+' A'+(b*k/2)+' '+(b*k/2)+' 0 0 0 '+C[0]+' '+C[1]+' A'+(a*k/2)+' '+(a*k/2)+' 0 0 0 '+A[0]+' '+A[1]+' Z" fill="#d9d9d9" stroke="#222" stroke-width="2"/>'+
+   S.line(A,B,{w:1.2,dash:'5 4',c:'#555'})+S.text([A[0]-10,A[1]+12],'A',{size:15,bold:true})+S.text([C[0],C[1]+14],'C',{size:15,bold:true})+S.text([B[0]+10,B[1]+12],'B',{size:15,bold:true})+
+   S.text([(A[0]+C[0])/2,y0+16],a+'cm',{size:13})+S.text([(C[0]+B[0])/2,y0+16],b+'cm',{size:13});
+  var per=Math.round((a+b)*314)/100,ar=Math.round(a*b*314/4)/100;
+  return {lead:'下の図は、ABを直径とする半円から、ACとCBをそれぞれ直径とする2つの半円を切り取った図形です。AC＝'+a+'cm、CB＝'+b+'cmです。円周率は3.14とします。次の問いに答えなさい。',fig:S.svg(360,Math.round(y0+34),sv),
+   parts:[{q:'色のついた部分のまわりの長さは何cmですか。',ans:per,unit:'cm',hints:['3つの弧の長さをたす。（'+(a+b)+'＋'+a+'＋'+b+'）×3.14÷2 のように3.14をまとめよう。'],steps:['（'+(a+b)+'＋'+a+'＋'+b+'）×3.14÷2','＝'+(a+b)+'×3.14＝'+DH.fmt(per)]},
+    {q:'色のついた部分の面積は何cm²ですか。',ans:ar,unit:'cm²',hints:['大きい半円−小さい半円2つ。半径は '+((a+b)/2)+'cm、'+(a/2)+'cm、'+(b/2)+'cm。'],steps:['（'+((a+b)/2)+'×'+((a+b)/2)+'−'+(a/2)+'×'+(a/2)+'−'+(b/2)+'×'+(b/2)+'）×3.14÷2','＝'+(((a+b)*(a+b)-a*a-b*b)/8)+'×3.14＝'+DH.fmt(ar)]}]}})}},
+{name:'正方形のまわりを円が転がる',lv:'y1',desc:'円の中心は、まっすぐな部分と、かどの4分の1円をつないで進む。かど4つで円1つ分。',
+ gen:function(){var s0=DH.pick([6,8,10,12,15,20]),r=DH.pick([1,2,3]),S=DH.S,k=Math.min(190/(s0+4*r),12),x0=40+2*r*k,y0=20+2*r*k,L=s0*k,R=r*k;
+  var sv='<rect x="'+(x0-2*R)+'" y="'+(y0-2*R)+'" width="'+(L+4*R)+'" height="'+(L+4*R)+'" rx="'+(2*R)+'" fill="#eef3ff" stroke="#888" stroke-width="1.2"/>'+'<rect x="'+x0+'" y="'+y0+'" width="'+L+'" height="'+L+'" fill="#fff" stroke="#222" stroke-width="2"/>'+
+   '<rect x="'+(x0-R)+'" y="'+(y0-R)+'" width="'+(L+2*R)+'" height="'+(L+2*R)+'" rx="'+R+'" fill="none" stroke="#c33" stroke-width="1.4" stroke-dasharray="5 4"/>'+S.circle([x0+L/2,y0-R],R,{w:1.6})+S.circle([x0+L+R,y0+L/2],R,{w:1.6})+
+   S.text([x0+L/2,y0+L-12],s0+'cm',{size:13})+S.text([x0+L/2,y0+L/2],'正方形',{size:13});
+  var path=Math.round((4*s0+2*r*3.14)*100)/100,area=Math.round((4*s0*2*r+4*r*r*3.14)*100)/100;
+  return {lead:'1辺'+s0+'cmの正方形のまわりを、半径'+r+'cmの円が、正方形からはなれないように転がって1周します。円周率は3.14とします。次の問いに答えなさい。',fig:S.svg(Math.round(x0*2+L),Math.round(y0*2+L),sv),note:'赤い点線は円の中心が通ったあと、うすい色の部分は円が通ったところです。',
+   parts:[{q:'円の中心が動いた長さは何cmですか。',ans:path,unit:'cm',hints:['まっすぐな部分は正方形の辺と同じ長さ。かどでは半径'+r+'cmの4分の1円をえがく。','かどの4分の1円を4つ合わせると、半径'+r+'cmの円1つ分。'],steps:['まっすぐ：'+s0+'×4＝'+(4*s0),'かど：'+r+'×2×3.14＝'+DH.fmt(2*r*3.14),(4*s0)+'＋'+DH.fmt(2*r*3.14)+'＝'+DH.fmt(path)]},
+    {q:'円が通ったところの面積は何cm²ですか。',ans:area,unit:'cm²',hints:['辺にそった長方形4つ（たて'+s0+'cm、横'+(2*r)+'cm）と、かどの4分の1円4つ（半径'+(2*r)+'cm）。'],steps:['長方形：'+s0+'×'+(2*r)+'×4＝'+(8*s0*r),'かど：'+(2*r)+'×'+(2*r)+'×3.14＝'+DH.fmt(4*r*r*3.14),(8*s0*r)+'＋'+DH.fmt(4*r*r*3.14)+'＝'+DH.fmt(area)]}]}}});
+DH.boot({id:'en',icon:'⭕',title:'円とおうぎ形',lead:'3.14の計算に強くなる8レベル。',steps:steps});
 })();

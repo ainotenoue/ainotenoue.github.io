@@ -89,6 +89,13 @@ function migrate2(d){if(d._m2)return d;
  ['menseki','hi'].forEach(function(u){var o=d[u];if(!o)return;var n={};for(var k in o){var m=k.match(/^s(\d+)$/);if(m)n['s'+(+m[1]+2)]=o[k];else n[k]=o[k]}d[u]=n});
  d._m2=1;save(d);return d}
 
+function migrate3(d){if(d._m3)return d;
+ /* 8レベルにそろえるため、とちゅうにレベルを足した単元の★をずらす（数字＝足したレベルの番号） */
+ var INS={hayasa:[6],menseki:[7],keisan:[7],suiso:[7],tokei:[6],mijika:[7],taiseki:[7],tenkai:[6,7],tsumiki:[6,7],ensui:[6,7]};
+ for(var u in INS){var o=d[u];if(!o)continue;var n={},map=[],k=1;for(var j=1;j<=8;j++)if(INS[u].indexOf(j)<0)map[k++]=j;
+  for(var key in o){var m=key.match(/^s(\d+)$/);if(m&&map[+m[1]])n['s'+map[+m[1]]]=o[key];else n[key]=o[key]}d[u]=n}
+ d._m3=1;save(d);return d}
+
 function parse(v){v=String(v).trim().replace(/[０-９]/g,function(c){return String.fromCharCode(c.charCodeAt(0)-65248)}).replace(/[．。]/g,'.').replace(/[／]/g,'/').replace(/[，,\s]/g,'').replace(/[a-zA-Zｍ％%度分㎝²cm]/g,'');
  if(!v)return NaN;var mx=v.match(/^(\d+)と(\d+)\/(\d+)$/);if(mx)return +mx[1]+(+mx[2])/(+mx[3]);if(v.indexOf('/')>=0){var a=v.split('/');return parseFloat(a[0])/parseFloat(a[1])}return parseFloat(v)}
 
@@ -96,7 +103,7 @@ var LV={w:['ウォームアップ','lw'],k:['鎌倉国際','lk'],y1:['山手 小
 
 /* ---------- 画面 ---------- */
 function boot(U){
- var store=migrate2(migrate(load()));store[U.id]=store[U.id]||{};
+ var store=migrate3(migrate2(migrate(load())));store[U.id]=store[U.id]||{};
  var root=document.getElementById('app');
  function cleared(i){return store[U.id]['s'+(i+1)]||0}
  function list(){
@@ -153,5 +160,5 @@ function boot(U){
  window.addEventListener('hashchange',route);route();
 }
 
-window.DH={ri:ri,pick:pick,gcd:gcd,lcm:lcm,fmt:fmt,search:search,S:S,fit:fit,graph:graph,unit:unit,boot:boot,KEY:KEY,LOG:LOG,plain:plain,migrate:function(){return migrate2(migrate(load()))}};
+window.DH={ri:ri,pick:pick,gcd:gcd,lcm:lcm,fmt:fmt,search:search,S:S,fit:fit,graph:graph,unit:unit,boot:boot,KEY:KEY,LOG:LOG,plain:plain,migrate:function(){return migrate3(migrate2(migrate(load())))}};
 })();

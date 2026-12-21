@@ -65,5 +65,15 @@ var steps=[
      steps:['アはBがP地点に着いて止まったとき','Bは'+L+'mを分速'+b+'mで進む',L+'÷'+b+'＝'+t2]}]}})}}
 ];
 
-DH.boot({id:'hayasa',icon:'🏃‍♀️',title:'速さとグラフ',lead:'鎌倉国際から、山手学院の大問まで7レベル。数字は毎回かわるよ。',steps:steps});
+/* ADD8：8レベルにそろえるために追加 */
+steps.splice(5,0,{name:'流水算（上りと下り）',lv:'y1',desc:'山手学院2020年度の形。下り＝静水＋流れ、上り＝静水−流れ。静水の速さは（上り＋下り）÷2。',
+ gen:function(){return DH.search(function(){var u=DH.ri(4,16),w=DH.ri(u+2,24);if((w-u)%2)return null;var L=DH.lcm(u,w);var D=L*DH.ri(1,3);if(D>72||D/u>12)return null;var v=(u+w)/2,c=(w-u)/2,S=DH.S;
+  var s='<rect x="20" y="40" width="320" height="56" fill="#d9ecff" stroke="none"/>'+S.line([20,40],[340,40],{w:2})+S.line([20,96],[340,96],{w:2})+S.dot([40,68],5)+S.dot([320,68],5)+S.text([40,24],'A町（上流）',{size:13})+S.text([320,24],'B町（下流）',{size:13})+
+   S.line([140,68],[220,68],{w:2,c:'#2a6fb0'})+'<path d="M220 68 l-9 -5 v10z" fill="#2a6fb0"/>'+S.text([180,84],'川の流れ',{size:12,c:'#2a6fb0'})+S.text([180,116],D+'km',{size:14});
+  return {lead:'川の上流にあるA町と、下流にあるB町は'+D+'kmはなれています。ある船でA町からB町へ下ると'+(D/w)+'時間、B町からA町へ上ると'+(D/u)+'時間かかります。船の静水での速さと川の流れの速さは、それぞれ一定とします。次の問いに答えなさい。',fig:S.svg(360,130,s,'川と2つの町'),
+   parts:[{q:'下りの速さは時速何kmですか。',ans:w,unit:'km',pre:'時速',steps:[D+'÷'+(D/w)+'＝'+w]},
+    {q:'上りの速さは時速何kmですか。',ans:u,unit:'km',pre:'時速',steps:[D+'÷'+(D/u)+'＝'+u]},
+    {q:'船の静水での速さは時速何kmですか。',ans:v,unit:'km',pre:'時速',hints:['下り＝静水＋流れ、上り＝静水−流れ。2つをたすと、静水の速さの2倍になるよ。'],steps:['（'+w+'＋'+u+'）÷2＝'+v]},
+    {q:'川の流れの速さは時速何kmですか。',ans:c,unit:'km',pre:'時速',hints:['下りと上りの差は、流れの速さの2倍。'],steps:['（'+w+'−'+u+'）÷2＝'+c]}]}})}});
+DH.boot({id:'hayasa',icon:'🏃‍♀️',title:'速さとグラフ',lead:'鎌倉国際から、山手学院の大問まで8レベル。数字は毎回かわるよ。',steps:steps});
 })();

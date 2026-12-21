@@ -73,5 +73,15 @@ var steps=[
     {q:'穴の内がわの面の面積は、全部で何cm²ですか。',ans:4*p*c,unit:'cm²',steps:['たて'+c+'cm、横'+p+'cmの長方形が4つ',p+'×'+c+'×4＝'+(4*p*c)]},
     {q:'のこった立体の表面積は何cm²ですか。',ans:SA,unit:'cm²',hints:['もとの直方体の表面積から、上と下の正方形の穴の分を引いて、穴の内がわの面をたそう。'],steps:['もとの表面積：'+(2*(a*b+b*c+c*a)),'上下の穴の分を引く：'+p+'×'+p+'×2＝'+(2*p*p),'穴の内がわをたす：'+(4*p*c),(2*(a*b+b*c+c*a))+'−'+(2*p*p)+'＋'+(4*p*c)+'＝'+SA]}]}})}}
 ];
-DH.boot({id:'taiseki',icon:'🧊',title:'体積と表面積',lead:'直方体のウォームアップから、くりぬいた立体まで7レベル。',steps:steps});
+/* ADD8：8レベルにそろえるために追加 */
+steps.splice(6,0,{name:'展開図から体積を求める',lv:'y1',desc:'展開図の全体の長さを、どの辺が何本ならんでいるかで分ける。',
+ gen:function(){return search(function(){var a=ri(3,12),b=ri(2,10),c=ri(3,12);if(a===b)return null;var X=2*a+2*b,Y=2*b+c;
+  var k=Math.min(320/X,220/Y),x0=50,y0=20,s='',R=function(x,y,w,h){s+='<rect x="'+(x0+x*k)+'" y="'+(y0+y*k)+'" width="'+w*k+'" height="'+h*k+'" fill="#fff" stroke="#222" stroke-width="2"/>'};
+  R(0,b,a,c);R(a,b,b,c);R(a+b,b,a,c);R(2*a+b,b,b,c);R(0,0,a,b);R(0,b+c,a,b);
+  s+=S.text([x0+a*k/2,y0-8],a+'cm',{size:13})+S.text([x0+X*k/2,y0+Y*k+16],'横の長さ全体 '+X+'cm',{size:13})+S.text([x0-8,y0+Y*k/2],Y+'cm',{size:13,a:'end'})+S.line([x0-4,y0],[x0-4,y0+Y*k],{w:1,c:'#888'});
+  return {lead:'下の図は、直方体の展開図です。次の問いに答えなさい。',fig:S.svg(x0+X*k+30,y0+Y*k+34,s,'直方体の展開図'),
+   parts:[{q:'直方体の、図の'+a+'cmではない底面の辺（おく行き）の長さは何cmですか。',ans:b,unit:'cm',hints:['横'+X+'cmには、'+a+'cmの辺が2本と、もう1つの辺が2本ならんでいる。'],steps:['（'+X+'−'+a+'×2）÷2＝'+b]},
+    {q:'直方体の高さは何cmですか。',ans:c,unit:'cm',hints:['たて'+Y+'cmには、'+b+'cmの辺2本と高さ1本がならんでいる。'],steps:[Y+'−'+b+'×2＝'+c]},
+    {q:'直方体の体積は何cm³ですか。',ans:a*b*c,unit:'cm³',steps:[a+'×'+b+'×'+c+'＝'+(a*b*c)]}]}})}});
+DH.boot({id:'taiseki',icon:'🧊',title:'体積と表面積',lead:'直方体のウォームアップから、くりぬいた立体まで8レベル。',steps:steps});
 })();

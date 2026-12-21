@@ -73,5 +73,12 @@ var steps=[
     {q:Y+'×'+u+'−'+Y+'×'+v,ans:Y*(u-v),hints:[Y+'でまとめると、かっこの中が小さくなるよ。'],steps:[Y+'×（'+u+'−'+v+'）','＝'+Y+'×'+(u-v)+'＝'+(Y*(u-v))]},
     {q:x+'×'+m+'＋'+(100-x)+'×'+m,ans:100*m,steps:['（'+x+'＋'+(100-x)+'）×'+m,'＝100×'+m+'＝'+(100*m)]}]}})}}
 ];
-DH.boot({id:'keisan',icon:'✏️',title:'計算',lead:'整数・小数のウォームアップから、計算のくふうまで7レベル。',steps:steps});
+/* ADD8：8レベルにそろえるために追加 */
+steps.splice(6,0,{name:'□を求める（かっこが2重）',lv:'y1',desc:'外がわのかっこから順にもどす。いちばん最後にした計算が、いちばん最初にもどす計算。',note:NOTE,
+ gen:function(){return search(function(){var X=F(ri(2,30),pick([2,3,4,5,6])),p=F(ri(1,9),pick([2,3,4,6]));var y=sub(X,p);if(y.n<=0)return null;var k=pick([2,3,4,5,6]),q=F(ri(1,9),pick([1,2,3,4,6])),m=pick([2,3,4,5]);var inner=add(mul(y,F(k)),q),d=dv(inner,F(m));if(d.d>24||d.n>200)return null;
+  var x=ri(11,60)/10,b=pick([0.5,0.25,1.5,2.5,0.4]),c=ri(1,Math.floor(x*b*10)-1)/10,inn=Math.round((x*b-c)*1000)/1000;if(inn<=0)return null;var e=ri(1,30)/10,a=Math.round((inn+e)*1000)/1000;
+  return {lead:'次の□にあてはまる数を求めなさい。',note:NOTE,
+   parts:[{qh:ex('｛（□ − '+fr(p)+'）× '+k+' ＋ '+fr(q)+'｝÷ '+m+' ＝ '+fr(d)),ans:val(X),ansText:at(X),hints:['いちばん外がわの「÷'+m+'」からもどそう。'],steps:['÷'+m+'をもどす：（□−'+ft(p)+'）×'+k+'＋'+ft(q)+'＝'+ft(d)+'×'+m+'＝'+ft(inner),'＋'+ft(q)+'をもどす：（□−'+ft(p)+'）×'+k+'＝'+ft(sub(inner,q)),'×'+k+'をもどす：□−'+ft(p)+'＝'+ft(y),'−'+ft(p)+'をもどす：□＝'+ft(X)]},
+    {qh:ex(fmt(a)+' −（□ × '+fmt(b)+' − '+fmt(c)+'）＝ '+fmt(e)),ans:x,hints:['かっこ全体を1つのかたまりと見る。'+fmt(a)+'からいくつひくと'+fmt(e)+'？'],steps:['かっこの中：'+fmt(a)+'−'+fmt(e)+'＝'+fmt(inn),'□×'+fmt(b)+'＝'+fmt(inn)+'＋'+fmt(c)+'＝'+fmt(Math.round(x*b*1000)/1000),'□＝'+fmt(Math.round(x*b*1000)/1000)+'÷'+fmt(b)+'＝'+fmt(x)]}]}})}});
+DH.boot({id:'keisan',icon:'✏️',title:'計算',lead:'整数・小数のウォームアップから、計算のくふうまで8レベル。',steps:steps});
 })();

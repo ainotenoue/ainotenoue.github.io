@@ -77,5 +77,13 @@ var steps=[
     {q:'花だんの面積は何m²ですか。',ans:A2,unit:'m²',hints:['上の段は、たての道が1本。下の段は2本。段ごとに道をよせよう。'],steps:['上の段：（'+L+'−'+fmt(d)+'）×'+fmt(ha)+'＝'+fmt(r2((L-d)*ha)),'下の段：（'+L+'−'+fmt(d)+'×2）×'+fmt(hb)+'＝'+fmt(r2((L-2*d)*hb)),'合計 '+fmt(A2)]},
     {q:'たて1本・横1本の十字の道（はば'+fmt(d)+'m）にした場合とくらべて、花だんは何m²せまいですか。',ans:r2(-diff),unit:'m²',steps:['十字の道：（'+L+'−'+fmt(d)+'）×（'+W+'−'+fmt(d)+'）＝'+fmt(A1),fmt(A1)+'−'+fmt(A2)+'＝'+fmt(r2(-diff))]}]}})}}
 ];
-DH.boot({id:'mijika',icon:'🌼',title:'身近な場面の面積',lead:'道をよせるウォームアップから、道の形を変える問題まで7レベル。',steps:steps});
+/* ADD8：8レベルにそろえるために追加 */
+steps.splice(6,0,{name:'円い花だんのまわりの道',lv:'y1',desc:'道の面積＝（道のまん中の線の長さ）×（道はば）。ドーナツ形でも使える。',
+ gen:function(){var r=ri(2,9),d=pick([1,2,1.5,0.5]),A=r2(((r+d)*(r+d)-r*r)*3.14),cl=r2((2*r+d)*3.14);
+  var k=110/(r+d),c=[140,140],s=S.circle(c,(r+d)*k,{fill:'#f1e2c8'})+HATCH+S.circle(c,r*k,{fill:'url(#ht)'})+S.circle(c,(r+d/2)*k,{w:1.4,c:'#c33'}).replace('/>',' stroke-dasharray="5 4"/>')+S.dot(c,3)+S.line(c,[c[0]+r*k,c[1]],{w:1.4})+S.text([c[0]+r*k/2,c[1]-10],r+'m',{size:13})+S.text([c[0]+(r+d)*k+6,c[1]-(r+d)*k*0.5],'道',{size:13,a:'start'});
+  return {lead:'半径'+r+'mの円い花だんのまわりに、はば'+fmt(d)+'mの道を作りました。円周率は3.14とします。次の問いに答えなさい。',fig:S.svg(280,280,s,'円い花だんと道'),note:'赤い点線は、道のまん中を通る線です。',
+   parts:[{q:'道の面積は何m²ですか。',ans:A,unit:'m²',hints:['外の円（半径'+fmt(r+d)+'m）から花だんの円をひく。3.14はまとめよう。'],steps:['（'+fmt(r+d)+'×'+fmt(r+d)+'−'+r+'×'+r+'）×3.14','＝'+fmt(r2((r+d)*(r+d)-r*r))+'×3.14＝'+fmt(A)]},
+    {q:'道のまん中を通る線（赤い点線）の長さは何mですか。',ans:cl,unit:'m',steps:['半径は '+r+'＋'+fmt(d)+'÷2＝'+fmt(r+d/2)+'m',fmt(r+d/2)+'×2×3.14＝'+fmt(cl)]},
+    {q:'（まん中の線の長さ）×（道はば）を計算すると何m²ですか。',ans:r2(cl*d),unit:'m²',hints:['1つ目の答えと見くらべてみよう。'],steps:[fmt(cl)+'×'+fmt(d)+'＝'+fmt(r2(cl*d)),'道の面積と同じになる！']}]}}});
+DH.boot({id:'mijika',icon:'🌼',title:'身近な場面の面積',lead:'道をよせるウォームアップから、道の形を変える問題まで8レベル。',steps:steps});
 })();
