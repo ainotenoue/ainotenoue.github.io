@@ -35,6 +35,11 @@ a.card.pic img{display:block;width:100%;height:100%;object-fit:cover}\na.card.pi
 .note{text-align:center;font-size:12px;color:var(--ink2);margin:0}
 @media (prefers-reduced-motion:reduce){a.card{transition:none}}
 .card.empty{visibility:hidden}
+a.card.tall{grid-row:span 2;flex-direction:column;justify-content:center;text-align:center;gap:10px}
+a.card.tall .ic{font-size:64px}
+a.card.tall .nm{font-size:24px}
+a.card.tall .go{display:none}
+@media (max-width:520px){a.card.tall{grid-row:auto;flex-direction:row;text-align:left}a.card.tall .ic{font-size:44px}a.card.tall .nm{font-size:20px}a.card.tall .go{display:block}}
 .bk{align-self:center;display:inline-flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);background:#fff;border-radius:999px;padding:8px 20px;font-weight:800;font-size:15px;box-shadow:0 6px 16px rgba(200,140,100,.16)}
 .bk small{font-weight:700;color:var(--ink2);font-size:13px}
 .bk.due{background:#fff1f1;box-shadow:0 0 0 2.5px var(--accent),0 6px 16px rgba(208,101,109,.2)}
@@ -59,15 +64,15 @@ const BASE='https://ainotenoue.github.io/';
 const SUBJECTS=['国語','算数','社会'];
 /* ひろばに並ぶ順（左→右、上→下）。{empty:true} は空きのマス */
 const GAMES=[
- {subject:'国語',repo:'goku-dojo',name:'Wild Word World',desc:'国語の語句問題を理解する学習ゲーム',icon:'📖',a:'#ffe9cf',b:'#ffd9a8',img:'img/wild-word-world.webp'},
- {subject:'国語',repo:'kanji-candy',name:'KANJI CANDY',desc:'中学受験の漢字を手書きで練習する書き取りゲーム',icon:'🍭',a:'#e8eeee',b:'#e8eeee',img:'img/kanji-candy-logo.png'},
- {subject:'算数',repo:'noudo-lab/mathmash',name:'NUMBER BEATER',desc:'公式・数値・単位をテンポよく攻略する算数クイズ',icon:'🔢',a:'#ffd5c9',b:'#ffd5c9',img:'img/number-beater.png'},
+ {subject:'算数',repo:'mainichi-drill',tall:true,name:'合格まいにちドリル',desc:'小さなステップで、鎌倉国際・山手学院の本番レベルへ',icon:'✏️',a:'#fde8f0',b:'#e6f3ee'},
+ {subject:'算数',repo:'goukaku-map',name:'わたしの合格マップ',desc:'12/20スタート！この地図のとおりに進めば だいじょうぶ',icon:'🌷',a:'#fde8f0',b:'#f1ebfb'},
+ {subject:'算数',repo:'trend',name:'Question Trend Analysis',desc:'志望校の過去問分析と合格ロードマップをまとめた部屋',icon:'📊',a:'#e9eefb',b:'#e6f3ee'},
  {subject:'算数',repo:'noudo-lab',name:'Miss Maths',desc:'算数の濃度問題を「のびちぢみ」で理解する学習ゲーム',icon:'🧪',a:'#fdeef9',b:'#fdeef9',img:'img/miss-maths.webp'},
+ {subject:'算数',repo:'noudo-lab/mathmash',name:'NUMBER BEATER',desc:'公式・数値・単位をテンポよく攻略する算数クイズ',icon:'🔢',a:'#ffd5c9',b:'#ffd5c9',img:'img/number-beater.png'},
  {subject:'算数',repo:'zukei',name:'図形の部屋',desc:'立体を回して・切って・ひらいて、さわって理解する',icon:'📐',a:'#fff1e4',b:'#dff3ef'},
  {subject:'算数',repo:'solid-lab',name:'SOLID LAB',desc:'平面を回して立体をつくる実験室',icon:'🧊',a:'#e1f2ee',b:'#b9e1da'},
- {subject:'算数',repo:'trend',name:'Question Trend Analysis',desc:'志望校の過去問分析と合格ロードマップをまとめた部屋',icon:'📊',a:'#e9eefb',b:'#e6f3ee'},
- {subject:'算数',repo:'goukaku-map',name:'わたしの合格マップ',desc:'12/20スタート！この地図のとおりに進めば だいじょうぶ',icon:'🌷',a:'#fde8f0',b:'#f1ebfb'},
- {subject:'算数',repo:'mainichi-drill',name:'合格まいにちドリル',desc:'小さなステップで、鎌倉国際・山手学院の本番レベルへ',icon:'✏️',a:'#fde8f0',b:'#e6f3ee'},
+ {subject:'国語',repo:'goku-dojo',name:'Wild Word World',desc:'国語の語句問題を理解する学習ゲーム',icon:'📖',a:'#ffe9cf',b:'#ffd9a8',img:'img/wild-word-world.webp'},
+ {subject:'国語',repo:'kanji-candy',name:'KANJI CANDY',desc:'中学受験の漢字を手書きで練習する書き取りゲーム',icon:'🍭',a:'#e8eeee',b:'#e8eeee',img:'img/kanji-candy-logo.png'},
  {subject:'社会',repo:'geo-explorer',name:'Geo Explorer',desc:'日本地理の特色を理解する学習ゲーム',icon:'🗾',a:'#93c697',b:'#93c697',img:'img/geo-explorer.webp'},
  {subject:'社会',repo:'boeki-hunter',name:'TRADE HUNTER',desc:'地理。日本の貿易の特徴を覚える学習ゲーム',icon:'🚢',a:'#eaebec',b:'#eaebec',img:'img/trade-hunter.webp'}
 ];
@@ -77,7 +82,7 @@ document.getElementById('list').innerHTML=[0].map(()=>{
  const g=GAMES;
  return '<section class="stage"><div class="grid">'+g.map(x=>x.empty?'<div class="card empty" aria-hidden="true"></div>':x.img?
   '<a class="card pic" href="'+BASE+esc(x.repo)+'/" style="background:'+x.a+'"><img src="'+esc(x.img)+'" alt="'+esc(x.name)+'：'+esc(x.desc)+'" width="900" height="539"></a>':
-  '<a class="card" href="'+BASE+esc(x.repo)+'/" style="background:linear-gradient(145deg,'+x.a+','+x.b+')">'+
+  '<a class="card'+(x.tall?' tall':'')+'" href="'+BASE+esc(x.repo)+'/" style="background:linear-gradient(145deg,'+x.a+','+x.b+')">'+
   '<span class="ic" aria-hidden="true">'+x.icon+'</span><span class="tx"><span class="nm">'+esc(x.name)+'</span><div class="ds">'+esc(x.desc)+'</div></span><span class="go" aria-hidden="true">›</span></a>').join('')+'</div></section>';
 }).join('');
 /* バックアップの案内：まだ、または7日以上たっていたら目立たせる */
