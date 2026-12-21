@@ -109,12 +109,12 @@ function boot(U){
   window.scrollTo(0,0);
  }
  function prob(i){
-  var st=U.steps[i],P=st.gen(),lv=LV[st.lv],done=0,wrong=0,rec=LOG.start({u:U.id,ut:U.title,s:i+1,sn:st.name,lv:lv[0],lead:plain(P.lead)});
+  var st=U.steps[i],P=st.gen(),frac=/分数/.test(P.note||''),lv=LV[st.lv],done=0,wrong=0,rec=LOG.start({u:U.id,ut:U.title,s:i+1,sn:st.name,lv:lv[0],lead:plain(P.lead)});
   root.innerHTML='<div class="nav"><a class="back" href="#">‹ ステップ一覧</a><span>ステップ'+(i+1)+' / '+U.steps.length+'</span></div>'+
    '<div class="ph"><span class="lv '+lv[1]+'">'+lv[0]+'</span><h2>ステップ'+(i+1)+'　'+esc(st.name)+'</h2></div>'+
    '<section class="exam"><p class="ld">'+esc(P.lead)+'</p>'+(P.fig?'<div class="fw">'+P.fig+'</div>':'')+(P.note?'<p class="nt">'+esc(P.note)+'</p>':'')+'</section>'+
    '<div id="parts">'+P.parts.map(function(pt,j){return '<div class="part'+(j?' lock':'')+'" id="pt'+j+'"><p class="pq"><b>（'+(j+1)+'）</b>'+(pt.qh||esc(pt.q))+'</p>'+
-    '<div class="row">'+(pt.pre?'<span class="u">'+esc(pt.pre)+'</span>':'')+'<input class="ans" inputmode="decimal" autocomplete="off" aria-label="（'+(j+1)+'）のこたえ"'+(j?' disabled':'')+'><span class="u">'+esc(pt.unit||'')+'</span><button class="go"'+(j?' disabled':'')+'>こたえる</button></div>'+
+    '<div class="row">'+(pt.pre?'<span class="u">'+esc(pt.pre)+'</span>':'')+'<input class="ans" inputmode="decimal" autocomplete="off" aria-label="（'+(j+1)+'）のこたえ"'+(j?' disabled':'')+'>'+(frac?'<span class="kb"><button type="button" class="kbt" data-ch="/"'+(j?' disabled':'')+' aria-label="分数の線">／</button><button type="button" class="kbt" data-ch="と"'+(j?' disabled':'')+' aria-label="帯分数の「と」">と</button></span>':'')+'<span class="u">'+esc(pt.unit||'')+'</span><button class="go"'+(j?' disabled':'')+'>こたえる</button></div>'+
     (pt.hints?'<div class="hs"><button class="hb"'+(j?' disabled':'')+'>ヒント（1/'+pt.hints.length+'）</button></div>':'')+'<div class="fb"></div></div>'}).join('')+'</div><div id="end"></div>';
   P.parts.forEach(function(pt,j){
    var el=document.getElementById('pt'+j),inp=el.querySelector('.ans'),go=el.querySelector('.go'),fb=el.querySelector('.fb'),hb=el.querySelector('.hb'),hn=0;
@@ -122,7 +122,7 @@ function boot(U){
    function check(){
     var v=parse(inp.value);
     if(isNaN(v)){fb.className='fb ng';fb.innerHTML='数字を入れてね。分数は 3/4、帯分数は 1と3/4 のように入力できます。';return}
-    inp.disabled=true;go.disabled=true;if(hb)hb.disabled=true;
+    inp.disabled=true;go.disabled=true;if(hb)hb.disabled=true;[].forEach.call(el.querySelectorAll('.kbt'),function(b){b.disabled=true});
     if(Math.abs(v-pt.ans)<1e-6){fb.className='fb ok';fb.innerHTML='<b class="big">せいかい！</b><details><summary>考え方を見る</summary>'+steps()+'</details>'}
     else{wrong++;fb.className='fb ng';fb.innerHTML='<b class="big">おしい！</b>　こたえは <b>'+esc((pt.pre||'')+(pt.ansText||fmt(pt.ans))+(pt.unit||''))+'</b>'+steps()}
     LOG.part(rec,{j:j+1,q:pt.qh?plain(pt.qh):pt.q,a:inp.value.trim(),c:(pt.pre||'')+(pt.ansText||fmt(pt.ans))+(pt.unit||''),ok:Math.abs(v-pt.ans)<1e-6,h:hn});
@@ -131,6 +131,11 @@ function boot(U){
     else finish();
    }
    go.onclick=check;inp.addEventListener('keydown',function(e){if(e.key==='Enter')check()});
+   /* ／・と ボタン：入力らんからフォーカスを外さずに文字を入れる（iPadの数字キーボードに／がないため） */
+   [].forEach.call(el.querySelectorAll('.kbt'),function(b){
+    b.addEventListener('pointerdown',function(e){e.preventDefault()});b.addEventListener('mousedown',function(e){e.preventDefault()});
+    b.addEventListener('click',function(e){e.preventDefault();if(inp.disabled)return;var s0=inp.selectionStart==null?inp.value.length:inp.selectionStart,s1=inp.selectionEnd==null?s0:inp.selectionEnd;
+     inp.value=inp.value.slice(0,s0)+b.dataset.ch+inp.value.slice(s1);try{inp.focus({preventScroll:true});inp.setSelectionRange(s0+1,s0+1)}catch(x){}})});
    if(hb)hb.onclick=function(){var d=document.createElement('div');d.className='hint';d.textContent='ヒント'+(hn+1)+'：'+pt.hints[hn];el.querySelector('.hs').insertBefore(d,hb);hn++;if(hn>=pt.hints.length)hb.remove();else hb.textContent='ヒント（'+(hn+1)+'/'+pt.hints.length+'）'};
   });
   try{root.querySelector('.ans').focus({preventScroll:true})}catch(e){}

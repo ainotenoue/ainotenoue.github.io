@@ -41,6 +41,9 @@ input.ans:focus{outline:none;border-color:var(--lav)}
 button,.b1,.b2{font-family:inherit;font-weight:900;font-size:17px;border:none;border-radius:14px;padding:10px 20px;cursor:pointer;text-decoration:none;display:inline-block}
 button.go,.b1{background:var(--lav);color:#fff}
 .b2{background:var(--lavL);color:var(--lav)}
+.kb{display:inline-flex;gap:6px}
+button.kbt{background:#fff;color:var(--lav);border:2px solid #ddd2ee;font-size:20px;padding:6px 0;width:46px;border-radius:12px}
+button.kbt:active{background:var(--lavL)}
 button.hb{background:#fff0dd;color:#a65d20;font-size:14px;padding:6px 14px}
 button:disabled{opacity:.4;cursor:default}
 .hs{margin-top:8px}
