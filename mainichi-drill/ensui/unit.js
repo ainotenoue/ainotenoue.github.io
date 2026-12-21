@@ -4,7 +4,7 @@ function pi(c){return Math.round(c*314)/100}            /* c×3.14 */
 function ok(c){return Number.isInteger(c)}
 /* 円すいの見取図（半径・高さ・母線のラベルつき） */
 function coneFig(r,h,o){o=o||{};var C=SD.cone(r,h,{w:260,h:220}),cx=C.cx,b=C.bot,s=C.svg;
- s+=S.dot([cx,b],{r:2.5})+S.line([cx,b],[cx+C.rx,b],{w:1.4})+S.text([cx+C.rx/2,b+C.ry+16],r+'cm',{size:14});
+ s+=S.dot([cx,b],2.5)+S.line([cx,b],[cx+C.rx,b],{w:1.4})+S.text([cx+C.rx/2,b+C.ry+16],r+'cm',{size:14});
  if(o.h)s+=S.line([cx,C.apex],[cx,b],{w:1.2,dash:'5 4',c:'#555'})+S.text([cx+6,(C.apex+b)/2+12],h+'cm',{size:14,a:'start'});
  if(o.l)s+=S.text([cx-C.rx/2-16,(C.apex+b)/2],o.l+'cm',{size:14,a:'end'});
  return S.svg(C.W,C.H,s,'円すい')}
@@ -25,7 +25,7 @@ var steps=[
  gen:function(){return search(function(){var l=ri(4,15),r=ri(1,l-1);var a=360*r/l;if(!ok(a)||a<60||a>300)return null;
   var R=95,cx=20+R,cy=20+R,t0=-90-a/2,t1=-90+a/2,P=function(t){return [cx+R*Math.cos(t*Math.PI/180),cy+R*Math.sin(t*Math.PI/180)]},A=P(t0),B=P(t1),big=a>180?1:0,rr=R*r/l;
   var s='<path d="M'+cx+' '+cy+' L'+A[0]+' '+A[1]+' A'+R+' '+R+' 0 '+big+' 1 '+B[0]+' '+B[1]+' Z" fill="#fff6e0" stroke="#222" stroke-width="2"/>'+
-   S.circle([cx,cy-R-rr],rr,{fill:'#e8f4ff'})+S.text([cx,cy-R-rr],'底面',{size:12})+S.text([(cx+B[0])/2+10,(cy+B[1])/2+12],l+'cm',{size:14})+S.dot([cx,cy],{r:2.5})+S.text([cx,cy-18],'?°',{size:14,bold:true});
+   S.circle([cx,cy-R-rr],rr,{fill:'#e8f4ff'})+S.text([cx,cy-R-rr],'底面',{size:12})+S.text([(cx+B[0])/2+10,(cy+B[1])/2+12],l+'cm',{size:14})+S.dot([cx,cy],2.5)+S.text([cx,cy-18],'?°',{size:14,bold:true});
   var top=cy-R-2*rr-10,sv=S.svg(2*R+40,Math.max(cy+R*Math.max(0,-Math.cos(a/2*Math.PI/180)),cy+30)+16-Math.min(0,top),'<g transform="translate(0,'+(-Math.min(0,top))+')">'+s+'</g>','円すいの展開図');
   return {lead:'母線の長さが'+l+'cm、底面の半径が'+r+'cmの円すいの展開図をかきます。次の問いに答えなさい。ただし、円周率は3.14とします。',fig:sv,
    parts:[{q:'側面のおうぎ形の弧の長さは何cmですか。',ans:pi(2*r),unit:'cm',hints:['組み立てると、弧は底面の円のまわりにぴったり重なるよ。'],steps:['底面の円周と同じ',r+'×2×3.14＝'+pi(2*r)]},
