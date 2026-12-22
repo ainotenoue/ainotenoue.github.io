@@ -41,11 +41,20 @@ td.n{text-align:right;white-space:nowrap}
 .seq span.c{background:#e3f4ea;color:#1f6d47}
 .seq span.x{background:#fbe5e2;color:#9b3127}
 @media(max-width:640px){.kpi{grid-template-columns:repeat(2,1fr)}}
+.mx{border-collapse:separate;border-spacing:3px;width:auto;font-size:13px}
+.mx th,.mx td{border:0;padding:0;vertical-align:middle;background:none}
+.mx th.g{background:none;color:var(--ink);font-size:13px;padding:10px 4px 2px;text-align:left}
+.mx td.u{padding:0 10px 0 4px;white-space:nowrap;font-weight:600}
+.mx th.l{background:none;text-align:center;color:var(--sub);font-weight:600;font-size:12px}
+.mx td.c{width:38px;height:30px;text-align:center;border-radius:6px;background:#f1f2f5;color:transparent;font-weight:700}
+.mx td.c.t{background:#ffd9a8;color:#7a4300}.mx td.c.k{background:#8fd3ae;color:#0d4a2b}
+.lg{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--sub);margin:6px 0 4px}.lg i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:4px}
 </style></head><body><main>
 <a href="../">‹ 合格まいにちドリルへ</a>
 <h1>学習記録（保護者用）</h1>
 <p class="sub">この端末で解いた記録です。小問ごとの答え・正誤・ヒント使用回数を自動で保存しています（最新3,000件まで）。</p>
 
+<section class="box"><h2>レベルごとの取り組み（全期間）</h2><div class="lg"><span><i style="background:#8fd3ae"></i>クリアしたことがある</span><span><i style="background:#ffd9a8"></i>取り組んだがまだクリアなし</span><span><i style="background:#f1f2f5"></i>まだ</span></div><p class="sub">数字は取り組んだ回数です。</p><div class="tw"><table class="mx" id="mx"></table></div></section>
 <section class="box"><h2>日付</h2><div class="days" id="days"></div></section>
 
 <section class="box" id="daybox">
@@ -66,6 +75,17 @@ td.n{text-align:right;white-space:nowrap}
 <script>
 (function(){
  var LOG=[];try{LOG=JSON.parse(localStorage.getItem('mdrill-log'))||[]}catch(e){}
+
+ /* レベルごとの取り組み表 */
+ (function(){var G=[['✏️ 計算と数',[['keisan','計算'],['ichigyo','一行題'],['yakusu','約数と倍数'],['kimari','きまり'],['baai','場合の数']]],
+  ['🧪 割合と文章題',[['wariai','割合と売買'],['shokuensui','食塩水'],['shigoto','仕事算'],['tokushu','特殊算']]],
+  ['🏃 速さとグラフ',[['hayasa','速さとグラフ'],['tokei','時計算'],['suiso','水そうとグラフ']]],
+  ['📐 平面図形',[['kakudo','角度'],['menseki','面積'],['en','円とおうぎ形'],['hi','比'],['mijika','身近な場面の面積']]],
+  ['🧊 立体',[['taiseki','体積と表面積'],['tenkai','展開図とさいころ'],['tsumiki','積み木'],['ensui','円すい・回転体']]]],N=8,C={};
+  LOG.forEach(function(r){if(!r.parts||!r.parts.length||!r.s)return;if(r.u==='shokuensui'&&/：/.test(r.sn))return;var k=r.u+'|'+r.s;C[k]=C[k]||{n:0,c:0};C[k].n++;if(r.end&&r.end.clear)C[k].c++});
+  var h='<tr><th></th>';for(var i=1;i<=N;i++)h+='<th class="l">'+i+'</th>';h+='</tr>';
+  G.forEach(function(g){h+='<tr><th class="g" colspan="'+(N+1)+'">'+g[0]+'</th></tr>';g[1].forEach(function(u){h+='<tr><td class="u">'+u[1]+'</td>';for(var i=1;i<=N;i++){var x=C[u[0]+'|'+i];h+='<td class="c'+(x?(x.c?' k':' t'):'')+'" title="'+(x?'取り組み'+x.n+'回・クリア'+x.c+'回':'まだ')+'">'+(x?x.n:'')+'</td>'}h+='</tr>'})});
+  document.getElementById('mx').innerHTML=h})();
  function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
  function dkey(t){var d=new Date(t);return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
  function hm(t){var d=new Date(t);return d.getHours()+':'+('0'+d.getMinutes()).slice(-2)}
