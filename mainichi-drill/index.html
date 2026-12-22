@@ -58,32 +58,44 @@ a.unit:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
  <div class="mh"><h2>📌 きょうのメニュー</h2><button class="edit" id="editBtn" type="button">✏️ メニューをえらぶ</button></div>
  <p class="mdate" id="mdate"></p>
  <div class="slots" id="slots"></div>
- <p class="mhint" id="mhint">部屋を<b>長おし</b>して、ここへドラッグしてね（タップでも入ります）。入れたパーツは ✕ で外せます。<br>「まもる」「のばす」の間でドラッグすると、部屋の場所も入れかえられます。</p>
+ <p class="mhint" id="mhint">部屋を<b>長おし</b>して、ここへドラッグしてね（タップでも入ります）。入れたパーツは ✕ で外せます。</p>
 </section>
 
-<div class="grp">💎 まもる <span class="gc" data-gc="mamoru"></span></div>
-<div class="units" data-g="mamoru">
+<div class="grp">✏️ 計算と数 <span class="gc">5つ</span></div>
+<div class="units" data-g="kazu">
+ <a class="unit" href="keisan/" data-id="keisan"><span class="ic">✏️</span><span style="flex:1"><b>計算</b><span class="bar"><div data-u="keisan" data-n="8"></div></span><span class="pc" data-p="keisan" data-n="8"></span></span></a>
+ <a class="unit" href="ichigyo/" data-id="ichigyo"><span class="ic">📏</span><span style="flex:1"><b>一行題（単位・比例・平均）</b><span class="bar"><div data-u="ichigyo" data-n="8"></div></span><span class="pc" data-p="ichigyo" data-n="8"></span></span></a>
+ <a class="unit" href="yakusu/" data-id="yakusu"><span class="ic">🔢</span><span style="flex:1"><b>約数と倍数</b><span class="bar"><div data-u="yakusu" data-n="8"></div></span><span class="pc" data-p="yakusu" data-n="8"></span></span></a>
+ <a class="unit" href="kimari/" data-id="kimari"><span class="ic">🔷</span><span style="flex:1"><b>きまり（規則性）</b><span class="bar"><div data-u="kimari" data-n="8"></div></span><span class="pc" data-p="kimari" data-n="8"></span></span></a>
+ <a class="unit" href="baai/" data-id="baai"><span class="ic">🎲</span><span style="flex:1"><b>場合の数</b><span class="bar"><div data-u="baai" data-n="8"></div></span><span class="pc" data-p="baai" data-n="8"></span></span></a>
+</div>
+
+<div class="grp">🧪 割合と文章題 <span class="gc">4つ</span></div>
+<div class="units" data-g="wariai">
+ <a class="unit" href="wariai/" data-id="wariai"><span class="ic">🏷️</span><span style="flex:1"><b>割合と売買</b><span class="bar"><div data-u="wariai" data-n="8"></div></span><span class="pc" data-p="wariai" data-n="8"></span></span></a>
+ <a class="unit" href="shokuensui/" data-id="shokuensui"><span class="ic">🧪</span><span style="flex:1"><b>食塩水</b><span class="bar"><div data-u="shokuensui" data-n="8"></div></span><span class="pc" data-p="shokuensui" data-n="8"></span></span></a>
+ <a class="unit" href="shigoto/" data-id="shigoto"><span class="ic">🤝</span><span style="flex:1"><b>仕事算</b><span class="bar"><div data-u="shigoto" data-n="8"></div></span><span class="pc" data-p="shigoto" data-n="8"></span></span></a>
+ <a class="unit" href="tokushu/" data-id="tokushu"><span class="ic">🐢</span><span style="flex:1"><b>特殊算</b><span class="bar"><div data-u="tokushu" data-n="8"></div></span><span class="pc" data-p="tokushu" data-n="8"></span></span></a>
+</div>
+
+<div class="grp">🏃 速さとグラフ <span class="gc">3つ</span></div>
+<div class="units" data-g="hayasa">
  <a class="unit" href="hayasa/" data-id="hayasa"><span class="ic">🏃‍♀️</span><span style="flex:1"><b>速さとグラフ</b><span class="bar"><div data-u="hayasa" data-n="8"></div></span><span class="pc" data-p="hayasa" data-n="8"></span></span></a>
+ <a class="unit" href="tokei/" data-id="tokei"><span class="ic">🕰️</span><span style="flex:1"><b>時計算</b><span class="bar"><div data-u="tokei" data-n="8"></div></span><span class="pc" data-p="tokei" data-n="8"></span></span></a>
+ <a class="unit" href="suiso/" data-id="suiso"><span class="ic">🚰</span><span style="flex:1"><b>水そうとグラフ</b><span class="bar"><div data-u="suiso" data-n="8"></div></span><span class="pc" data-p="suiso" data-n="8"></span></span></a>
+</div>
+
+<div class="grp">📐 平面図形 <span class="gc">5つ</span></div>
+<div class="units" data-g="heimen">
  <a class="unit" href="kakudo/" data-id="kakudo"><span class="ic">📐</span><span style="flex:1"><b>平面図形（角度）</b><span class="bar"><div data-u="kakudo" data-n="8"></div></span><span class="pc" data-p="kakudo" data-n="8"></span></span></a>
  <a class="unit" href="menseki/" data-id="menseki"><span class="ic">🟦</span><span style="flex:1"><b>平面図形（面積）</b><span class="bar"><div data-u="menseki" data-n="8"></div></span><span class="pc" data-p="menseki" data-n="8"></span></span></a>
  <a class="unit" href="en/" data-id="en"><span class="ic">⭕</span><span style="flex:1"><b>円とおうぎ形</b><span class="bar"><div data-u="en" data-n="8"></div></span><span class="pc" data-p="en" data-n="8"></span></span></a>
  <a class="unit" href="hi/" data-id="hi"><span class="ic">🔺</span><span style="flex:1"><b>平面図形（比）</b><span class="bar"><div data-u="hi" data-n="8"></div></span><span class="pc" data-p="hi" data-n="8"></span></span></a>
- <a class="unit" href="shokuensui/" data-id="shokuensui"><span class="ic">🧪</span><span style="flex:1"><b>食塩水</b><span class="bar"><div data-u="shokuensui" data-n="8"></div></span><span class="pc" data-p="shokuensui" data-n="8"></span></span></a>
- <a class="unit" href="keisan/" data-id="keisan"><span class="ic">✏️</span><span style="flex:1"><b>計算</b><span class="bar"><div data-u="keisan" data-n="8"></div></span><span class="pc" data-p="keisan" data-n="8"></span></span></a>
- <a class="unit" href="ichigyo/" data-id="ichigyo"><span class="ic">📏</span><span style="flex:1"><b>一行題（単位・比例・平均）</b><span class="bar"><div data-u="ichigyo" data-n="8"></div></span><span class="pc" data-p="ichigyo" data-n="8"></span></span></a>
- <a class="unit" href="baai/" data-id="baai"><span class="ic">🎲</span><span style="flex:1"><b>場合の数</b><span class="bar"><div data-u="baai" data-n="8"></div></span><span class="pc" data-p="baai" data-n="8"></span></span></a>
+ <a class="unit" href="mijika/" data-id="mijika"><span class="ic">🌼</span><span style="flex:1"><b>身近な場面の面積</b><span class="bar"><div data-u="mijika" data-n="8"></div></span><span class="pc" data-p="mijika" data-n="8"></span></span></a>
 </div>
 
-<div class="grp">🌱 のばす <span class="gc" data-gc="nobasu"></span></div>
-<div class="units" data-g="nobasu">
- <a class="unit" href="shigoto/" data-id="shigoto"><span class="ic">🤝</span><span style="flex:1"><b>仕事算</b><span class="bar"><div data-u="shigoto" data-n="8"></div></span><span class="pc" data-p="shigoto" data-n="8"></span></span></a>
- <a class="unit" href="tokushu/" data-id="tokushu"><span class="ic">🐢</span><span style="flex:1"><b>特殊算</b><span class="bar"><div data-u="tokushu" data-n="8"></div></span><span class="pc" data-p="tokushu" data-n="8"></span></span></a>
- <a class="unit" href="yakusu/" data-id="yakusu"><span class="ic">🔢</span><span style="flex:1"><b>約数と倍数</b><span class="bar"><div data-u="yakusu" data-n="8"></div></span><span class="pc" data-p="yakusu" data-n="8"></span></span></a>
- <a class="unit" href="suiso/" data-id="suiso"><span class="ic">🚰</span><span style="flex:1"><b>水そうとグラフ</b><span class="bar"><div data-u="suiso" data-n="8"></div></span><span class="pc" data-p="suiso" data-n="8"></span></span></a>
- <a class="unit" href="kimari/" data-id="kimari"><span class="ic">🔷</span><span style="flex:1"><b>きまり（規則性）</b><span class="bar"><div data-u="kimari" data-n="8"></div></span><span class="pc" data-p="kimari" data-n="8"></span></span></a>
- <a class="unit" href="wariai/" data-id="wariai"><span class="ic">🏷️</span><span style="flex:1"><b>割合と売買</b><span class="bar"><div data-u="wariai" data-n="8"></div></span><span class="pc" data-p="wariai" data-n="8"></span></span></a>
- <a class="unit" href="tokei/" data-id="tokei"><span class="ic">🕰️</span><span style="flex:1"><b>時計算</b><span class="bar"><div data-u="tokei" data-n="8"></div></span><span class="pc" data-p="tokei" data-n="8"></span></span></a>
- <a class="unit" href="mijika/" data-id="mijika"><span class="ic">🌼</span><span style="flex:1"><b>身近な場面の面積</b><span class="bar"><div data-u="mijika" data-n="8"></div></span><span class="pc" data-p="mijika" data-n="8"></span></span></a>
+<div class="grp">🧊 立体 <span class="gc">4つ</span></div>
+<div class="units" data-g="rittai">
  <a class="unit" href="taiseki/" data-id="taiseki"><span class="ic">🧊</span><span style="flex:1"><b>体積と表面積</b><span class="bar"><div data-u="taiseki" data-n="8"></div></span><span class="pc" data-p="taiseki" data-n="8"></span></span></a>
  <a class="unit" href="tenkai/" data-id="tenkai"><span class="ic">🎲</span><span style="flex:1"><b>展開図とさいころ</b><span class="bar"><div data-u="tenkai" data-n="8"></div></span><span class="pc" data-p="tenkai" data-n="8"></span></span></a>
  <a class="unit" href="tsumiki/" data-id="tsumiki"><span class="ic">🧱</span><span style="flex:1"><b>積み木</b><span class="bar"><div data-u="tsumiki" data-n="8"></div></span><span class="pc" data-p="tsumiki" data-n="8"></span></span></a>
@@ -108,10 +120,7 @@ a.unit:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
  try{var m=JSON.parse(localStorage.getItem(KEY));if(m&&m.items)menu=m}catch(e){}
  var root=document.getElementById('menu'),slots=document.getElementById('slots'),editing=false,GKEY='mdrill-groups';
  function gbox(g){return document.querySelector('.units[data-g="'+g+'"]')}
- function saveGroups(){var o={};['mamoru','nobasu'].forEach(function(g){o[g]=[].map.call(gbox(g).querySelectorAll('.unit[data-id]'),function(c){return c.dataset.id})});try{localStorage.setItem(GKEY,JSON.stringify(o))}catch(e){}counts()}
- function counts(){['mamoru','nobasu'].forEach(function(g){document.querySelector('[data-gc="'+g+'"]').textContent=gbox(g).querySelectorAll('.unit[data-id]').length+'つ'})}
- (function(){var o=null;try{o=JSON.parse(localStorage.getItem(GKEY))}catch(e){}
-  if(o)['mamoru','nobasu'].forEach(function(g){(o[g]||[]).forEach(function(id){var c=document.querySelector('.units .unit[data-id="'+id+'"]');if(c)gbox(g).appendChild(c)})});counts()})();
+ /* 単元のグループは分野別に固定（以前の並べかえ記録は使わない） */
  function card(id){return document.querySelector('.units a.unit[data-id="'+id+'"]')}
  function save(){var d=new Date();menu.date=(d.getMonth()+1)+'/'+d.getDate();try{localStorage.setItem(KEY,JSON.stringify(menu))}catch(e){}}
  menu.items=menu.items.filter(function(id){return id&&card(id)}).slice(0,MAX);
@@ -138,10 +147,10 @@ a.unit:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
  function cardAt(x,y){var el=document.elementFromPoint(x,y);return el&&el.closest?el.closest('.units .unit[data-id]'):null}
  function slotAt(x,y){var el=document.elementFromPoint(x,y);while(el&&el!==document.body){if(el.dataset&&el.dataset.slot!==undefined)return el;el=el.parentNode}return null}
  function startDrag(){drag=true;ghost=st.el.cloneNode(true);ghost.classList.add('ghost');document.body.appendChild(ghost);st.el.classList.add('lifted');move(st.x,st.y);try{navigator.vibrate&&navigator.vibrate(15)}catch(e){}}
- function move(x,y){if(!ghost)return;ghost.style.left=x+'px';ghost.style.top=y+'px';clearMarks();var sl=slotAt(x,y);if(sl&&!st.soon){sl.classList.add('over');return}if(st.from===null){var g=groupAt(x,y);if(g){g.classList.add('over');var c=cardAt(x,y);if(c&&c!==st.el)c.classList.add('drop-mark')}}}
+ function move(x,y){if(!ghost)return;ghost.style.left=x+'px';ghost.style.top=y+'px';clearMarks();var sl=slotAt(x,y);if(sl&&!st.soon){sl.classList.add('over');return}}
  function clearMarks(){[].forEach.call(document.querySelectorAll('.over,.drop-mark'),function(e){e.classList.remove('over','drop-mark')})}
  function end(x,y){clearTimeout(timer);if(drag){var sl=slotAt(x,y),g=groupAt(x,y);if(sl&&!st.soon)place(st.id,+sl.dataset.slot,st.from);else if(st.from!==undefined&&st.from!==null){menu.items[st.from]=null;save();render()}
-  else if(g){var c=cardAt(x,y);if(c&&c!==st.el)g.insertBefore(st.el,c);else if(!c)g.appendChild(st.el);saveGroups();render()}suppress=true;setTimeout(function(){suppress=false},350)}
+  suppress=true;setTimeout(function(){suppress=false},350)}
   if(ghost)ghost.remove();ghost=null;if(st&&st.el)st.el.classList.remove('lifted');clearMarks();drag=false;st=null}
  document.addEventListener('pointerdown',function(e){
   if(!editing)return;var a=e.target.closest&&(e.target.closest('.units .unit[data-id]')||e.target.closest('.slot a.unit'));if(!a||e.target.closest('.rm'))return;
