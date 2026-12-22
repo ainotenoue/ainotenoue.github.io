@@ -16,7 +16,7 @@ button.edit{font-family:inherit;font-weight:900;font-size:14px;border:none;borde
 button.edit small{font-size:11px;font-weight:700;margin-left:2px}
 .editing button.edit{background:var(--lav);color:#fff}
 .mdate{margin:4px 0 10px;font-size:13px;font-weight:700;color:var(--sub);min-height:1em}
-.slots{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.slots{margin-top:14px;display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .slot{position:relative;min-height:84px;border-radius:20px;border:2.5px dashed #e6d7ef;display:flex;align-items:center;justify-content:center;color:#c9b8d8;font-weight:900;font-size:15px;background:#ffffff80;transition:background .15s,border-color .15s}
 .slot.over{border-color:var(--sun);background:#fff4dc}
 .menu:not(.editing) .slot:empty{display:none}
@@ -69,7 +69,6 @@ a.unit:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
 
 <section class="menu" id="menu" aria-label="今日のメニュー">
  <div class="mh"><h2>📌 今日のメニュー</h2><button class="edit" id="editBtn" type="button">✏️ メニューを選ぶ</button></div>
- <p class="mdate" id="mdate"></p>
  <div class="slots" id="slots"></div>
  <p class="mhint" id="mhint">長押しでドラッグ、またはタップで追加。✕で外す。</p>
 </section>
@@ -156,7 +155,7 @@ a.unit:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
    else sl.textContent=editing?'＋ ここに入れる':'';
    slots.appendChild(sl)});
   if(!any&&!editing){var m=document.createElement('p');m.className='empty-msg';m.textContent='まだメニューがありません。「メニューを選ぶ」で、今日やる部屋を決めよう。';slots.innerHTML='';slots.appendChild(m)}
-  document.getElementById('mdate').textContent=any&&menu.date?menu.date+' に選んだメニュー　上から順番にやってみよう':'';
+
  }
  function setEdit(on){if(!on){var f=menu.items.filter(Boolean);while(f.length<MAX)f.push(null);if(f.join()!==menu.items.join()){menu.items=f;save()}}editing=on;root.classList.toggle('editing',on);document.body.classList.toggle('editing',on);
   document.getElementById('editBtn').innerHTML=on?'✓ できあがり':'✏️ メニューを選ぶ';render()}
