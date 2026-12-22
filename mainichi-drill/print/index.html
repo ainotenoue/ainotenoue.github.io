@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>プリントをつくる｜合格まいにちドリル</title>
+<style>
+:root{--ink:#222;--sub:#666;--line:#e4e4e8;--acc:#4b5bd6;--bg:#f6f7f9}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Yu Gothic",sans-serif;font-size:15px;line-height:1.6;-webkit-text-size-adjust:100%}
+main{max-width:1000px;margin:auto;padding:16px max(14px,env(safe-area-inset-right)) 60px max(14px,env(safe-area-inset-left))}
+a{color:var(--acc)}h1{font-size:22px;margin:8px 0 2px}h2{font-size:17px;margin:0 0 10px}h3{font-size:16px;margin:0 0 10px}
+.sub{color:var(--sub);font-size:13px;margin:4px 0}
+.box{background:#fff;border:1px solid var(--line);border-radius:10px;padding:16px;margin:14px 0}
+.modes{display:flex;gap:8px;flex-wrap:wrap}.modes label{border:1.5px solid var(--line);border-radius:8px;padding:8px 14px;cursor:pointer;font-weight:700}.modes input{margin-right:6px}
+.modes label:has(input:checked){border-color:var(--acc);background:#eef0fb}
+.opts{display:flex;gap:18px;flex-wrap:wrap;align-items:center;margin:12px 0 4px}
+select,input[type=text]{font:inherit;padding:5px 8px;border:1px solid #ccc;border-radius:6px}
+button{font:inherit;cursor:pointer}
+.main{background:var(--acc);color:#fff;border:0;border-radius:8px;padding:10px 22px;font-weight:700;font-size:16px}
+.sec{background:#fff;border:1px solid #ccc;border-radius:8px;padding:8px 16px}
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch}
+#grid{border-collapse:separate;border-spacing:3px;font-size:13px}#grid th,#grid td{padding:0;text-align:center}
+#grid th.g{text-align:left;padding:10px 2px 2px;font-size:13px}#grid td.u{text-align:left;padding-right:8px;white-space:nowrap;font-weight:600}
+#grid th{color:var(--sub);font-weight:600}
+.row{white-space:nowrap;font-size:11px;border:1px solid #ccc;background:#fff;border-radius:5px;padding:2px 6px;margin-right:4px}
+.ck{display:block;width:34px;height:30px;border-radius:6px;background:#f1f2f5;position:relative;cursor:pointer}
+.ck.t{background:#ffe3bf}.ck.k{background:#cdeedc}
+.ck input{position:absolute;opacity:0;inset:0}.ck span{display:flex;height:100%;align-items:center;justify-content:center;font-weight:700;color:#999;border-radius:6px;border:2px solid transparent}
+.ck input:checked+span{border-color:var(--acc);background:var(--acc);color:#fff}
+.lg{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--sub);margin:4px 0}.lg i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:4px}
+.pg{margin:12px 0}.pg img{width:100%;border:1px solid #ccc;background:#fff;display:block}.pg figcaption{font-size:12px;color:var(--sub);text-align:center}
+.btns{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}
+#dl[hidden]{display:none}#dl{display:inline-block;background:#2d8a5f;color:#fff;border-radius:8px;padding:10px 18px;font-weight:700;text-decoration:none}
+.hi{display:block;width:100%;text-align:left;background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin:6px 0}
+.done{margin-left:8px;font-size:12px;background:#cdeedc;color:#1d6b45;border-radius:4px;padding:0 6px}
+.ri{border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin:8px 0}.rh{font-size:14px;margin-bottom:4px}
+.rp{display:grid;grid-template-columns:1fr auto auto;gap:4px 12px;align-items:center;padding:4px 0;border-top:1px dashed #eee}
+.rq{font-size:13px;color:#444}.rc{font-size:13px;font-weight:700;white-space:nowrap}
+.ox button{width:40px;height:34px;border:1.5px solid #ccc;background:#fff;border-radius:6px;font-weight:900;font-size:16px;margin-left:4px}
+.ox .o.on{background:#2d8a5f;border-color:#2d8a5f;color:#fff}.ox .x.on{background:#c8463b;border-color:#c8463b;color:#fff}
+.empty{color:var(--sub)}
+@media(max-width:600px){.rp{grid-template-columns:1fr}}
+@page{size:364mm 257mm;margin:0}
+@media print{body{background:#fff}main>*:not(#out){display:none!important}#out{display:block!important;margin:0;padding:0;border:0}#out>*:not(#pages){display:none!important}
+ .pg{margin:0;page-break-after:always;break-after:page}.pg img{width:364mm;height:257mm;border:0}.pg figcaption{display:none}}
+</style></head><body><main>
+<p><a href="../">‹ 合格まいにちドリル</a>　<a href="../kiroku/">📊 学習記録</a></p>
+<h1>🖨️ プリントをつくる（保護者用）</h1>
+<p class="sub">B4横のPDFを作ります。コンビニのネットプリントなどで「B4」を選んで印刷してください。答えと解き方のページが最後につきます。</p>
+
+<section class="box"><h2>1. 問題のえらび方</h2>
+ <div class="modes"><label><input type="radio" name="mode" value="free" checked>単元・レベルを選ぶ</label><label><input type="radio" name="mode" value="kamakura">鎌倉国際ver</label><label><input type="radio" name="mode" value="yamate">山手学院ver</label></div>
+ <p class="sub" id="schoolinfo"></p>
+ <div class="opts"><label><input type="checkbox" id="weak"> 苦手優先（取り組んだがまだクリアしていないレベルを多めに）</label></div>
+ <div id="freebox">
+  <div class="opts"><label>問題の数 <select id="nq"><option>4</option><option selected>6</option><option>8</option></select> 問（大問）</label><span class="sub">えらんだレベル：<b id="selN">0</b>こ</span><button type="button" class="sec" id="clrsel">選択をすべて外す</button></div>
+  <div class="lg"><span><i style="background:#cdeedc"></i>クリアしたことがある</span><span><i style="background:#ffe3bf"></i>取り組んだがまだクリアなし</span><span><i style="background:#f1f2f5"></i>まだ</span></div>
+  <div class="tw"><table id="grid"></table></div>
+ </div>
+ <div class="btns"><button type="button" class="main" id="go">プリントを作る</button></div>
+</section>
+
+<section class="box" id="out" hidden><h2>2. できあがり</h2><p class="sub" id="outinfo"></p>
+ <div class="btns"><button type="button" class="main" id="pdfbtn">PDFを作る</button><a id="dl" hidden></a><button type="button" class="sec" id="printbtn">印刷する（パソコン向け）</button></div>
+ <p class="sub" id="pdfmsg"></p>
+ <div id="pages"></div>
+</section>
+
+<section class="box"><h2>3. 紙の結果を記録する</h2>
+ <p class="sub">この端末で作ったプリントです。採点したら、○×を入れて記録します。学習記録・★・メダルに反映されます。</p>
+ <div id="hist"></div><div id="rec" class="box" hidden></div>
+ <div class="opts"><label>No.を入れて作り直す <input type="text" id="againno" inputmode="numeric" size="8" placeholder="123456"></label><button type="button" class="sec" id="againbtn">表示</button></div>
+</section>
+</main>
+<script src="../engine.js"></script><script src="../solid.js"></script>
+<script>window.__REG={};DH.boot=function(U){window.__REG[U.id]=U};</script>
+<script src="../keisan/unit.js"></script><script src="../ichigyo/unit.js"></script><script src="../yakusu/unit.js"></script><script src="../kimari/unit.js"></script><script src="../baai/unit.js"></script><script src="../wariai/unit.js"></script><script src="../shokuensui/unit.js"></script><script src="../shigoto/unit.js"></script><script src="../tokushu/unit.js"></script><script src="../hayasa/unit.js"></script><script src="../tokei/unit.js"></script><script src="../suiso/unit.js"></script><script src="../kakudo/unit.js"></script><script src="../menseki/unit.js"></script><script src="../en/unit.js"></script><script src="../hi/unit.js"></script><script src="../mijika/unit.js"></script><script src="../taiseki/unit.js"></script><script src="../tenkai/unit.js"></script><script src="../tsumiki/unit.js"></script><script src="../ensui/unit.js"></script>
+<script src="print.js"></script>
+</body></html>

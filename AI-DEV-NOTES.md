@@ -15,6 +15,7 @@
 | `index.html` | ひろば（トップ）。各部屋へのカード |
 | `mainichi-drill/` | **合格まいにちドリル**（中心のアプリ。以下で詳しく） |
 | `mainichi-drill/kiroku/` | 学習記録（保護者用） |
+| `mainichi-drill/print/` | プリント（B4横PDF）作成と、紙の結果の記録（保護者用） |
 | `kamakura-kokusai/part2/` | 鎌倉国際文理 問題分析と単元解説 |
 | `yamate-gakuin/` | 山手学院 出題傾向分析 |
 | `juken-roadmap/` | 2校合同分析と学習ロードマップ |
@@ -84,6 +85,7 @@ DH.boot({id:'単元ID',icon:'絵文字',title:'表示名',lead:'単元の説明'
   | `mdrill-log` | 学習記録（1回ごとの解答。最大3000件） |
   | `mdrill-menu` | きょうのメニュー |
   | `mdrill-medal-seen` | NEW演出を出したメダル |
+  | `mdrill-prints` | 作ったプリントの履歴（No.、問題と答えの要約、紙の結果）。最大60件 |
   | `drill-salt-v1`, `mdrill-groups` | 旧版のもの。今は使っていないが消さない |
 - メダルの条件：レベル6クリア＝銅、7＝銀、8＝金（いちばん上だけ表示）。区分の全単元が金で「🏆 コンプリート」。
 
@@ -91,7 +93,14 @@ DH.boot({id:'単元ID',icon:'絵文字',title:'表示名',lead:'単元の説明'
 1. `mainichi-drill/<ID>/unit.js` と `index.html`（hayasaのコピー、`<title>` を変える）
 2. `mainichi-drill/index.html` の該当区分に単元カードを足す（他のカードと同じ形。`data-id`・`data-u`・`data-p`・`data-m` に単元ID、`data-n="8"`）
 3. `mainichi-drill/kiroku/index.html` の取り組み表の区分リスト（`var G=[…]`）
-4. `CHANGELOG.md` に追記
+4. `mainichi-drill/print/index.html` の unit.js 読みこみと、`print/print.js` の `GROUPS`（学校別に出すなら `SCHOOL` も）
+5. `CHANGELOG.md` に追記
+
+## 5.5 プリント（print/）の仕組み
+- 各単元の `gen()` を、プリントの **No.** から作った乱数で動かす（`Math.random` を一時的に差しかえる）。同じNo.なら同じ問題になる。**`gen()` の中の乱数の使い方を変えると、過去のNo.の問題も変わる**ので注意。
+- 1ページ＝B4横（364×257mm）を1枚のSVGに組み、画像（JPEG）にしてPDFへ詰める（外部ライブラリなし）。大問はページ・列をまたがない。
+- 画面の入力方法の説明（「／ボタン」など）は、紙では自動で消す。
+- 紙の結果は、学習記録に `src:'paper'`、`pno:プリントのNo.` を付けて保存し、全問○の大問は★を1つ足す。とり消しもできる。
 
 ## 6. 確かめ方（変更したら必ず）
 - 各レベルの `gen()` を何千回も呼び、答えが NaN にならない・正の数・小数がわり切れる、を確認する。
