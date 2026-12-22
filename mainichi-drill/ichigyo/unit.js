@@ -21,7 +21,7 @@ var steps=[
   return {lead:'時刻と時間について、次の問いに答えなさい。',
    parts:[{q:h+'時'+m+'分の'+b+'分前は、何時何分ですか。「時」を答えなさい。',ans:H,unit:'時',hints:[m+'分から'+b+'分はひけないので、1時間＝60分をくり下げる。'],steps:[h+'時'+m+'分＝'+(h-1)+'時'+(m+60)+'分',(m+60)+'−'+b+'＝'+(m+60-b)+'（分）','→ '+H+'時'+M+'分']},
     {q:'（つづき）そのときの「分」を答えなさい。',ans:M,unit:'分',steps:[H+'時'+M+'分']},
-    {q:a+'分は、何時間何分ですか。「分」を答えなさい（'+th+'時間□分）。',ans:tm,unit:'分',steps:[a+'÷60＝'+th+'あまり'+tm,'→ '+th+'時間'+tm+'分']},
+    {q:a+'分は、何時間何分ですか。「分」を答えなさい（'+th+'時間□分）。',ans:tm,unit:'分',steps:[a+'÷60＝'+th+'余り'+tm,'→ '+th+'時間'+tm+'分']},
     {q:x+'時間'+y+'分は何分ですか。',ans:x*60+y,unit:'分',steps:['60×'+x+'＋'+y+'＝'+(x*60+y)]}]}})}},
 
 /* 3 */{name:'速さの単位',lv:'k',desc:'鎌倉国際R8の形。時速→分速は÷60、分速→秒速は÷60。kmとmもかえる。',
@@ -35,11 +35,11 @@ var steps=[
  gen:function(){var T=pick(['hishi','tax','tri','tape']),k,ctx,xn,yn,xu,yu;
   if(T==='hishi'){var d=pick([4,6,8,10,12,14]);k=d/2;ctx='一方の対角線の長さが'+d+'cmのひし形があります。もう一方の対角線の長さを x cm、面積を y cm² とします。';xu='cm';yu='cm²'}
   if(T==='tax'){k=1.1;ctx='消費税が10%のとき、税ぬきの代金 x 円の品物を買うと、税こみの代金は y 円になります。';xu='円';yu='円'}
-  if(T==='tri'){k=3;ctx='正三角形の1辺の長さを x cm、まわりの長さを y cm とします。';xu='cm';yu='cm'}
-  if(T==='tape'){var g=pick([12,15,18,24,35]);k=g;ctx='1mあたり'+g+'gのはり金があります。はり金の長さを x m、重さを y g とします。';xu='m';yu='g'}
+  if(T==='tri'){k=3;ctx='正三角形の1辺の長さを x cm、周りの長さを y cm とします。';xu='cm';yu='cm'}
+  if(T==='tape'){var g=pick([12,15,18,24,35]);k=g;ctx='1mあたり'+g+'gの針金があります。針金の長さを x m、重さを y g とします。';xu='m';yu='g'}
   var x1=T==='tax'?pick([200,350,800,1200]):ri(3,15),y1=r4(k*x1),y2=T==='tax'?pick([330,550,880,1320]):r4(k*ri(16,30)),x2=r4(y2/k);
   return {lead:ctx+'次の問いに答えなさい。',
-   parts:[{q:'y を x の式で表すと「y＝□×x」になります。□にあてはまる数を答えなさい。',ans:k,hints:['x が1のときの y を考える。'+(T==='hishi'?'ひし形の面積＝対角線×対角線÷2。':'')],steps:[T==='hishi'?'y＝'+(2*k)+'×x÷2 → y＝'+fmt(k)+'×x':T==='tax'?'10%の税を加える → 1＋0.1＝1.1':T==='tri'?'まわり＝1辺×3':'重さ＝'+k+'×長さ','□＝'+fmt(k)]},
+   parts:[{q:'y を x の式で表すと「y＝□×x」になります。□に当てはまる数を答えなさい。',ans:k,hints:['x が1のときの y を考える。'+(T==='hishi'?'ひし形の面積＝対角線×対角線÷2。':'')],steps:[T==='hishi'?'y＝'+(2*k)+'×x÷2 → y＝'+fmt(k)+'×x':T==='tax'?'10%の税を加える → 1＋0.1＝1.1':T==='tri'?'周り＝1辺×3':'重さ＝'+k+'×長さ','□＝'+fmt(k)]},
     {q:'x が'+x1+'のとき、y はいくつですか。',ans:y1,unit:yu,steps:[fmt(k)+'×'+x1+'＝'+fmt(y1)]},
     {q:'y が'+fmt(y2)+'のとき、x はいくつですか。',ans:x2,unit:xu,steps:['□×x＝y だから x＝y÷□',fmt(y2)+'÷'+fmt(k)+'＝'+fmt(x2)]}]}}},
 
@@ -48,8 +48,8 @@ var steps=[
   var labels=a.map(function(_,i){return (i+1)+'回目'});
   return {lead:'平均について、次の問いに答えなさい。',fig:table([''].concat(labels),[['点数'].concat(a.map(String))]),note:'表は、Aさんの算数のテストの点数です。',
    parts:[{q:'表のテストの点数の平均は何点ですか。',ans:av,unit:'点',steps:['合計：'+a.join('＋')+'＝'+t,t+'÷'+n+'＝'+av]},
-    {q:'りんご'+m+'この重さの平均は'+av2+'gです。りんご'+m+'この重さの合計は何gですか。',ans:m*av2,unit:'g',steps:['合計＝平均×個数',av2+'×'+m+'＝'+(m*av2)]},
-    {q:'さらに'+x+'gのりんごを1こ加えると、'+(m+1)+'この重さの平均は何gになりますか。',ans:(m*av2+x)/(m+1),unit:'g',steps:['合計：'+(m*av2)+'＋'+x+'＝'+(m*av2+x),(m*av2+x)+'÷'+(m+1)+'＝'+fmt(r4((m*av2+x)/(m+1)))]}]}})}},
+    {q:'りんご'+m+'個の重さの平均は'+av2+'gです。りんご'+m+'個の重さの合計は何gですか。',ans:m*av2,unit:'g',steps:['合計＝平均×個数',av2+'×'+m+'＝'+(m*av2)]},
+    {q:'さらに'+x+'gのりんごを1個加えると、'+(m+1)+'個の重さの平均は何gになりますか。',ans:(m*av2+x)/(m+1),unit:'g',steps:['合計：'+(m*av2)+'＋'+x+'＝'+(m*av2+x),(m*av2+x)+'÷'+(m+1)+'＝'+fmt(r4((m*av2+x)/(m+1)))]}]}})}},
 
 /* 6 */{name:'2つのグループの平均',lv:'k',desc:'鎌倉国際R7・R8の形。平均どうしはたさない。合計にもどしてから考える。',
  gen:function(){return search(function(){var b=ri(10,20),g=ri(10,20),ab=ri(55,80),ag=ri(55,85),N=b+g,T=b*ab+g*ag;if(T%N||ab===ag)return null;var av=T/N;
@@ -69,11 +69,11 @@ var steps=[
 
 /* 8 */{name:'反比例（y＝決まった数÷x）',lv:'y1',desc:'xが2倍、3倍…になるとyは2分の1、3分の1…。x×yがいつも同じ数。',
  gen:function(){return search(function(){var T=pick(['rect','speed','share']),K=pick([24,36,48,60,72,120]),ds=[];for(var d=1;d<=K;d++)if(K%d===0)ds.push(d);if(ds.length<6)return null;var xs=shuffle(ds.filter(function(v){return v>1&&v<K})).slice(0,3).sort(function(a,b){return a-b});
-  var ctx=T==='rect'?'面積が'+K+'cm²の長方形の、たての長さを x cm、横の長さを y cm とします。':T==='speed'?K+'kmの道のりを進むときの、時速を x km、かかる時間を y 時間 とします。':K+'まいの色紙を、x 人で同じ数ずつ分けると、1人分は y まいになります。';
+  var ctx=T==='rect'?'面積が'+K+'cm²の長方形の、縦の長さを x cm、横の長さを y cm とします。':T==='speed'?K+'kmの道のりを進むときの、時速を x km、かかる時間を y 時間 とします。':K+'枚の色紙を、x 人で同じ数ずつ分けると、1人分は y まいになります。';
   var x3=xs[2],y3=K/x3,x4=pick(ds.filter(function(v){return v>1&&v<K&&xs.indexOf(v)<0}));if(!x4)return null;
   return {lead:ctx+'次の問いに答えなさい。',fig:table(['x',String(xs[0]),String(xs[1]),'ア'],[['y',String(K/xs[0]),String(K/xs[1]),String(y3)]]),
-   parts:[{q:'x と y の関係を「x×y＝□」と表すとき、□にあてはまる数を答えなさい。',ans:K,steps:[xs[0]+'×'+(K/xs[0])+'＝'+K]},
-    {q:'表のアにあてはまる数を答えなさい。',ans:x3,steps:['x＝□÷y',K+'÷'+y3+'＝'+x3]},
+   parts:[{q:'x と y の関係を「x×y＝□」と表すとき、□に当てはまる数を答えなさい。',ans:K,steps:[xs[0]+'×'+(K/xs[0])+'＝'+K]},
+    {q:'表のアに当てはまる数を答えなさい。',ans:x3,steps:['x＝□÷y',K+'÷'+y3+'＝'+x3]},
     {q:'x が'+x4+'のとき、y はいくつですか。',ans:K/x4,hints:['y＝'+K+'÷x'],steps:[K+'÷'+x4+'＝'+(K/x4)]}]}})}}
 ];
 DH.boot({id:'ichigyo',icon:'📏',title:'単位・比例・平均',lead:'鎌倉国際の大問2で毎年出る小問。単位のかん算から反比例まで8レベル。',steps:steps});

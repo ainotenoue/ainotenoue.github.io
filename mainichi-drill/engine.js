@@ -85,7 +85,7 @@ function migrate(d){var z=d.zukei;if(!z||d._m1)return d;
  for(var k in map)if(z[k]){var t=map[k];d[t[0]]=d[t[0]]||{};d[t[0]][t[1]]=(d[t[0]][t[1]]||0)+z[k]}
  d._m1=1;save(d);return d}
 function migrate2(d){if(d._m2)return d;
- /* 面積・比の前に下位レベルを2つ足したので、★を2つうしろへずらす */
+ /* 面積・比の前に下位レベルを2つ足したので、★を2つ後ろへずらす */
  ['menseki','hi'].forEach(function(u){var o=d[u];if(!o)return;var n={};for(var k in o){var m=k.match(/^s(\d+)$/);if(m)n['s'+(+m[1]+2)]=o[k];else n[k]=o[k]}d[u]=n});
  d._m2=1;save(d);return d}
 

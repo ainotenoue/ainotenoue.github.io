@@ -12,7 +12,7 @@ var steps=[
   var f=fit([Am,Bm,Cm,Dm],380,230,30),A=f(Am),B=f(Bm),C=f(Cm),D=f(Dm),G=[(A[0]+B[0]+C[0])/3,(A[1]+B[1]+C[1])/3];
   var s=S.poly([A,B,C])+S.line(C,D)+lab(A,G,'A')+lab(B,G,'B')+S.text([C[0],C[1]+16],'C',{size:16,bold:true})+
    S.arc(A,B,C,20,a+'°')+S.arc(B,C,A,22,b+'°')+S.arc(C,A,B,18,'x',{bold:true})+S.arc(C,D,A,26,'y',{bold:true});
-  return {lead:'下の図の三角形ABCで、辺BCをCのほうへのばしました。次の問いに答えなさい。',fig:S.svg(380,230,s),
+  return {lead:'下の図の三角形ABCで、辺BCをCのほうへ延ばしました。次の問いに答えなさい。',fig:S.svg(380,230,s),
    parts:[{q:'角xの大きさは何度ですか。',ans:c,unit:'度',steps:['三角形の3つの角の和は180°','180−'+a+'−'+b+'＝'+c]},
     {q:'角yの大きさは何度ですか。',ans:a+b,unit:'度',steps:['一直線は180° → 180−'+c+'＝'+(a+b),'（外角＝となりにない2つの角の和：'+a+'＋'+b+'＝'+(a+b)+'）']}]}})}},
 
@@ -22,11 +22,11 @@ var steps=[
   var f=fit([Am,Bm,Cm,Dm],380,240,30),A=f(Am),B=f(Bm),C=f(Cm),D=f(Dm),G=[(A[0]+B[0]+C[0])/3,(A[1]+B[1]+C[1])/3];
   var s=S.poly([A,B,C])+S.line(C,D)+S.tick(A,B)+S.tick(A,C)+lab(A,G,'A')+lab(B,G,'B')+S.text([C[0],C[1]+16],'C',{size:16,bold:true})+
    S.arc(A,B,C,20,a+'°')+S.arc(B,C,A,22,'x',{bold:true})+S.arc(C,D,A,24,'y',{bold:true});
-  return {lead:'下の図の三角形ABCは、ABとACの長さが等しい二等辺三角形です。辺BCをCのほうへのばしました。次の問いに答えなさい。',fig:S.svg(380,240,s),
+  return {lead:'下の図の三角形ABCは、ABとACの長さが等しい二等辺三角形です。辺BCをCのほうへ延ばしました。次の問いに答えなさい。',fig:S.svg(380,240,s),
    parts:[{q:'角xの大きさは何度ですか。',ans:bb,unit:'度',steps:['二等辺三角形なので、角Bと角Cは等しい','（180−'+a+'）÷2＝'+bb]},
     {q:'角yの大きさは何度ですか。',ans:180-bb,unit:'度',steps:['角Cも'+bb+'°','一直線は180° → 180−'+bb+'＝'+(180-bb)]}]}}},
 
-/* N 平行線 */{name:'平行線と角（くの字）',lv:'k',desc:'平行線に交わる直線の錯角は等しい。補助線をひくと、くの字の角が見える。',
+/* N 平行線 */{name:'平行線と角（くの字）',lv:'k',desc:'平行線に交わる直線の錯角は等しい。補助線を引くと、くの字の角が見える。',
  gen:function(){return search(function(){var a=ri(25,62),b=ri(25,62);var h=150,top=40,P=[110,top],t=0.45*h/Math.sin(a*R),Q=[P[0]+t*Math.cos(a*R),top+0.45*h],s2=0.55*h/Math.sin(b*R),Rr=[Q[0]-s2*Math.cos(b*R),top+h];
   if(Rr[0]<40||Q[0]>330)return null;var W=400,ly=top,my=top+h;
   var s=S.line([20,ly],[W-30,ly])+S.line([20,my],[W-30,my])+S.text([W-16,ly],'ℓ',{size:16,bold:true})+S.text([W-16,my],'m',{size:16,bold:true})+
@@ -34,8 +34,8 @@ var steps=[
    S.line(P,Q,{w:2.2})+S.line(Q,Rr,{w:2.2})+S.text([P[0],P[1]-12],'P',{size:14,bold:true})+S.text([Q[0]+12,Q[1]+12],'Q',{size:14,bold:true})+S.text([Rr[0],Rr[1]+14],'R',{size:14,bold:true})+
    S.arc(P,[W,ly],Q,24,a+'°',{lr:14})+S.arc(Rr,[W,my],Q,26,b+'°',{lr:14})+S.arc(Q,P,[0,Q[1]],26,'ア',{bold:true,lr:12})+S.arc(Q,P,Rr,58,'x',{bold:true,lr:12});
   return {lead:'下の図で、直線ℓとmは平行です。点線nは、点Qを通りℓ、mに平行にひいた直線です。次の問いに答えなさい。',fig:S.svg(W,top+h+30,s),
-   parts:[{q:'角アの大きさは何度ですか。',ans:a,unit:'度',hints:['平行線ℓとnに、直線PQが交わっている。錯角をさがす。'],steps:['ℓとnは平行','錯角は等しいので、ア＝'+a+'°']},
-    {q:'角xの大きさは何度ですか。',ans:a+b,unit:'度',hints:['xは、アと「nとQRがつくる角」に分かれる。','nとmも平行。Rのところの'+b+'°と錯角になる角はどこか。'],steps:['nとmも平行なので、nとQRがつくる角は'+b+'°（錯角）','x＝ア＋'+b+'＝'+a+'＋'+b+'＝'+(a+b)]}]}})}},
+   parts:[{q:'角アの大きさは何度ですか。',ans:a,unit:'度',hints:['平行線ℓとnに、直線PQが交わっている。錯角を探す。'],steps:['ℓとnは平行','錯角は等しいので、ア＝'+a+'°']},
+    {q:'角xの大きさは何度ですか。',ans:a+b,unit:'度',hints:['xは、アと「nとQRが作る角」に分かれる。','nとmも平行。Rのところの'+b+'°と錯角になる角はどこか。'],steps:['nとmも平行なので、nとQRが作る角は'+b+'°（錯角）','x＝ア＋'+b+'＝'+a+'＋'+b+'＝'+(a+b)]}]}})}},
 
 /* 3 正多角形 */{name:'正多角形の角',lv:'k',desc:'正n角形は三角形に分けると、角の和が180×(n−2)。',
  gen:function(){var n=pick([5,6,8,9,10,12]),names={5:'正五角形',6:'正六角形',8:'正八角形',9:'正九角形',10:'正十角形',12:'正十二角形'};
@@ -43,7 +43,7 @@ var steps=[
   var f=fit(pts,300,260,24),P=pts.map(f),k=Math.floor(n/2),sum=180*(n-2),one=sum/n;
   var s=S.poly(P,{fill:'#fafafa'})+S.arc(P[k],P[k-1],P[k+1],20,'x',{bold:true});
   return {lead:'下の図は'+names[n]+'です。次の問いに答えなさい。',fig:S.svg(300,260,s),
-   parts:[{q:names[n]+'の角の大きさの和は何度ですか。',ans:sum,unit:'度',hints:['1つの頂点から対角線をひくと、三角形がいくつできるか。'],steps:['1つの頂点から対角線をひくと、三角形が'+(n-2)+'こできる','180×'+(n-2)+'＝'+sum]},
+   parts:[{q:names[n]+'の角の大きさの和は何度ですか。',ans:sum,unit:'度',hints:['1つの頂点から対角線を引くと、三角形がいくつできるか。'],steps:['1つの頂点から対角線を引くと、三角形が'+(n-2)+'個できる','180×'+(n-2)+'＝'+sum]},
     {q:'角xの大きさは何度ですか。',ans:one,unit:'度',steps:['正多角形は角がみんな同じ大きさ',sum+'÷'+n+'＝'+fmt(one)]},
     {q:names[n]+'の1つの外角は何度ですか。',ans:360/n,unit:'度',steps:['外角の和はいつも360°','360÷'+n+'＝'+fmt(360/n),'（180−'+fmt(one)+'＝'+fmt(180-one)+' でも求められる）']}]}}},
 
@@ -81,11 +81,11 @@ var steps=[
    S.text([E[0],E[1]+(out?16:-16)],'E',{size:16,bold:true})+S.arc(E,A,D,out?30:18,'x',{bold:true,lr:out?14:12});
   if(!out)return {lead:'下の図のように、正方形ABCDの内側に、辺BCを1辺とする正三角形EBCをかきました。次の問いに答えなさい。',fig:S.svg(320,250,s),
    parts:[{q:'角ABEの大きさは何度ですか。',ans:30,unit:'度',steps:['角ABCは90°、角EBCは60°','90−60＝30']},
-    {q:'角BAEの大きさは何度ですか。',ans:75,unit:'度',hints:['ABとBEの長さをくらべてみる。どちらも正方形の1辺と同じ長さ。'],steps:['AB＝BC＝BE なので、三角形ABEは二等辺三角形','（180−30）÷2＝75']},
+    {q:'角BAEの大きさは何度ですか。',ans:75,unit:'度',hints:['ABとBEの長さを比べてみる。どちらも正方形の1辺と同じ長さ。'],steps:['AB＝BC＝BE なので、三角形ABEは二等辺三角形','（180−30）÷2＝75']},
     {q:'角xの大きさは何度ですか。',ans:150,unit:'度',hints:['角EADは 90−75。三角形AEDも二等辺三角形だよ（AE＝DE）。'],steps:['角EAD＝90−75＝15°、同じように角EDA＝15°','三角形AEDで 180−15−15＝150']}]};
   return {lead:'下の図のように、正方形ABCDの外側に、辺BCを1辺とする正三角形EBCをかきました。次の問いに答えなさい。',fig:S.svg(320,320,s),
    parts:[{q:'角ABEの大きさは何度ですか。',ans:150,unit:'度',steps:['角ABCは90°、角CBEは60°','90＋60＝150']},
-    {q:'角AEBの大きさは何度ですか。',ans:15,unit:'度',hints:['ABとBEの長さをくらべてみる。'],steps:['AB＝BC＝BE なので、三角形ABEは二等辺三角形','（180−150）÷2＝15']},
+    {q:'角AEBの大きさは何度ですか。',ans:15,unit:'度',hints:['ABとBEの長さを比べてみる。'],steps:['AB＝BC＝BE なので、三角形ABEは二等辺三角形','（180−150）÷2＝15']},
     {q:'角xの大きさは何度ですか。',ans:30,unit:'度',hints:['同じように角DECも15°。角BECは正三角形の角。'],steps:['角BEC＝60°、角AEB＝角DEC＝15°','60−15−15＝30']}]}}},
 
 /* 5 折り返し */{name:'テープの折り返し',lv:'y1',desc:'折り返した角は、もとの角と同じ大きさ。平行線の錯角も使う。',
@@ -104,7 +104,7 @@ var steps=[
    parts:[{q:'角アの大きさは何度ですか。',ans:a,unit:'度',hints:['折り返す前の角と、折り返したあとの角は同じ大きさ。','Pのところの一直線（180°）は、'+y+'°と、アと、折り返す前のもう1つのアでできている。'],
      steps:['折り返した角は、もとの角と同じ大きさ（アが2つ）','Pのところの一直線は180°','（180−'+y+'）÷2＝'+a]},
     {q:'角イの大きさは何度ですか。',ans:180-y,unit:'度',hints:['テープの上と下のへりは平行。直線PSが2本の平行線と交わっている。','Sのところで、イのとなりの角は'+y+'°と同じ大きさ（錯角）。'],
-     steps:['テープの上と下のへりは平行','錯角は等しいので、Sで直線PSと下のへりがつくる角のうち、Qがわの角は'+y+'°','一直線は180° → 180−'+y+'＝'+(180-y)]}]}}}
+     steps:['テープの上と下のへりは平行','錯角は等しいので、Sで直線PSと下のへりが作る角のうち、Qがわの角は'+y+'°','一直線は180° → 180−'+y+'＝'+(180-y)]}]}}}
 ];
 
 DH.boot({id:'kakudo',icon:'📐',title:'平面図形（角度）',lead:'三角形の角から、ブーメラン型・星形・折り返しまで8レベル。',steps:steps});

@@ -19,8 +19,8 @@ var steps=[
 /* 1 */{name:'水そうの容積とリットル',lv:'w',desc:'水そうのウォームアップ。1L＝1000cm³。',
  gen:function(){return search(function(){var a=10*ri(3,8),b=10*ri(2,5),c=10*ri(2,5),V=a*b*c,Lt=V/1000,q=pick([2,3,4,5,6,8,10,12]);if(Lt%q)return null;
   return {lead:'下の図のような、内のりが横'+a+'cm、おく行き'+b+'cm、深さ'+c+'cmの直方体の水そうがあります。次の問いに答えなさい。',fig:tank(a,b,c,0),
-   parts:[{q:'この水そうの容積は何cm³ですか。',ans:V,unit:'cm³',steps:[a+'×'+b+'×'+c+'＝'+V]},
-    {q:'この水そうの容積は何Lですか。',ans:Lt,unit:'L',steps:['1L＝1000cm³',V+'÷1000＝'+Lt+'L']},
+   parts:[{q:'個の水そうの容積は何cm³ですか。',ans:V,unit:'cm³',steps:[a+'×'+b+'×'+c+'＝'+V]},
+    {q:'個の水そうの容積は何Lですか。',ans:Lt,unit:'L',steps:['1L＝1000cm³',V+'÷1000＝'+Lt+'L']},
     {q:'からの水そうに毎分'+q+'Lずつ水を入れると、何分でいっぱいになりますか。',ans:Lt/q,unit:'分',steps:[Lt+'÷'+q+'＝'+(Lt/q)+'分']}]}})}},
 
 /* 2 */{name:'水の深さの変わり方',lv:'w',desc:'1分で上がる高さ＝1分に入る水の量÷底面積。',
@@ -40,26 +40,26 @@ var steps=[
 
 /* 4 */{name:'おもりを入れる',lv:'k',desc:'山手学院2021年度の形。おもりの分だけ、水が使える底面積がせまくなる。',
  gen:function(){return search(function(){var a=10*ri(2,5),b=10*ri(2,4),c=10*ri(3,5),h=ri(6,c-12),p=5*ri(1,a/5-2),q=5*ri(1,b/5-1),A=a*b,Ap=p*q;if(p>=a||q>=b)return null;var V=A*h,nh=V/(A-Ap);if(Math.abs(nh*10-Math.round(nh*10))>1e-9||nh>=c-2)return null;var bh=Math.ceil(nh)+ri(3,8);if(bh>=c)return null;
-  return {lead:'内のりが横'+a+'cm、おく行き'+b+'cm、深さ'+c+'cmの直方体の水そうに、深さ'+h+'cmまで水が入っています。この水そうに、底面がたて'+q+'cm、横'+p+'cmで高さ'+bh+'cmの直方体のおもりを、底にぴったりつくようにまっすぐ入れました。おもりの上の面は水面より上に出ています。次の問いに答えなさい。',fig:tank(a,b,c,nh,{blk:[p,q,bh]}),note:'（図は、おもりを入れたあとのようすです）',
+  return {lead:'内のりが横'+a+'cm、おく行き'+b+'cm、深さ'+c+'cmの直方体の水そうに、深さ'+h+'cmまで水が入っています。この水そうに、底面が縦'+q+'cm、横'+p+'cmで高さ'+bh+'cmの直方体のおもりを、底にぴったりつくようにまっすぐ入れました。おもりの上の面は水面より上に出ています。次の問いに答えなさい。',fig:tank(a,b,c,nh,{blk:[p,q,bh]}),note:'（図は、おもりを入れたあとのようすです）',
    parts:[{q:'水そうに入っている水の体積は何cm³ですか。',ans:V,unit:'cm³',steps:[a+'×'+b+'×'+h+'＝'+V]},
     {q:'おもりを入れたあと、水が入っている部分の底面積は何cm²ですか。',ans:A-Ap,unit:'cm²',steps:['水そうの底面積'+A+'から、おもりの底面積'+Ap+'を引く',A+'−'+Ap+'＝'+(A-Ap)]},
-    {q:'おもりを入れたあとの水の深さは何cmですか。',ans:nh,unit:'cm',hints:['水の体積は変わらない。せまくなった底面積でわる。'],steps:['水の体積は'+V+'cm³のまま',V+'÷'+(A-Ap)+'＝'+fmt(nh)+'cm']}]}})}},
+    {q:'おもりを入れたあとの水の深さは何cmですか。',ans:nh,unit:'cm',hints:['水の体積は変わらない。せまくなった底面積で割る。'],steps:['水の体積は'+V+'cm³のまま',V+'÷'+(A-Ap)+'＝'+fmt(nh)+'cm']}]}})}},
 
 /* 5 */{name:'2本の水道（グラフが折れる）',lv:'y1',desc:'山手学院2024年度の形。グラフが折れたところで、入れ方が変わった。',
  gen:function(){return search(function(){var a=10*ri(2,5),b=10*ri(2,4),A=a*b,va=100*ri(3,12),vb=100*ri(2,10),t1=ri(4,12);var d1=va*t1/A;if(Math.abs(d1*10-Math.round(d1*10))>1e-9)return null;var t2=ri(3,10),H=d1+(va+vb)*t2/A;if(Math.abs(H*10-Math.round(H*10))>1e-9||H>60)return null;var T=t1+t2;
-  return {lead:'底面積が'+A+'cm²の直方体の水そうに、はじめはA管だけで水を入れ、とちゅうからA管とB管の両方で水を入れて、いっぱいにしました。A管とB管からは、それぞれ一定の割合で水が出ます。下のグラフは、水を入れ始めてからの時間と水の深さの関係を表したものです。次の問いに答えなさい。',
+  return {lead:'底面積が'+A+'cm²の直方体の水そうに、初めはA管だけで水を入れ、とちゅうからA管とB管の両方で水を入れて、いっぱいにしました。A管とB管からは、それぞれ一定の割合で水が出ます。下のグラフは、水を入れ始めてからの時間と水の深さの関係を表したものです。次の問いに答えなさい。',
    fig:graph({tmax:T*1.15,dmax:H*1.18,xlab:'(分)',ylab:'(cm)',yname:'水の深さ',lines:[{pts:[[0,0],[t1,d1],[T,H]]}],xt:[{v:t1,lab:t1,y:d1},{v:T,lab:T,y:H}],yt:[{v:d1,lab:fmt(d1),x:t1},{v:H,lab:fmt(H),x:T}]}),
-   parts:[{q:'A管からは、毎分何cm³の水が出ますか。',ans:va,unit:'cm³',steps:['はじめの'+t1+'分はA管だけ',''+t1+'分で'+fmt(d1)+'cm上がった → 水の量 '+A+'×'+fmt(d1)+'＝'+(A*d1),(A*d1)+'÷'+t1+'＝'+va]},
+   parts:[{q:'A管からは、毎分何cm³の水が出ますか。',ans:va,unit:'cm³',steps:['初めの'+t1+'分はA管だけ',''+t1+'分で'+fmt(d1)+'cm上がった → 水の量 '+A+'×'+fmt(d1)+'＝'+(A*d1),(A*d1)+'÷'+t1+'＝'+va]},
     {q:'A管とB管の両方で入れたとき、毎分何cm³の水が入りますか。',ans:va+vb,unit:'cm³',steps:[t1+'分から'+T+'分までの'+t2+'分で、'+fmt(d1)+'cmから'+fmt(H)+'cmまで '+fmt(H-d1)+'cm上がった',A+'×'+fmt(H-d1)+'÷'+t2+'＝'+(va+vb)]},
     {q:'B管からは、毎分何cm³の水が出ますか。',ans:vb,unit:'cm³',steps:[(va+vb)+'−'+va+'＝'+vb]}]}})}},
 
-/* 6 */{name:'水を入れながらぬく',lv:'y1',desc:'山手学院2026年度の形。へる量＝ぬく量−入れる量。',
+/* 6 */{name:'水を入れながらぬく',lv:'y1',desc:'山手学院2026年度の形。減る量＝ぬく量−入れる量。',
  gen:function(){return search(function(){var a=10*ri(2,5),b=10*ri(2,4),A=a*b,vin=100*ri(3,10),vout=vin+100*ri(2,10),t1=ri(5,15),d1=vin*t1/A;if(Math.abs(d1*10-Math.round(d1*10))>1e-9||d1>50)return null;var dec=vout-vin,t2=A*d1/dec;if(t2%1)return null;var T=t1+t2;
   return {lead:'底面積が'+A+'cm²の直方体の水そうに、給水管で一定の割合で水を入れました。とちゅうから、給水管で水を入れたまま、排水管も開けて一定の割合で水をぬいたところ、水そうはやがて空になりました。下のグラフは、水を入れ始めてからの時間と水の深さの関係を表したものです。次の問いに答えなさい。',
    fig:graph({tmax:T*1.15,dmax:d1*1.25,xlab:'(分)',ylab:'(cm)',yname:'水の深さ',lines:[{pts:[[0,0],[t1,d1],[T,0]]}],xt:[{v:t1,lab:t1,y:d1},{v:T,lab:T}],yt:[{v:d1,lab:fmt(d1),x:t1}]}),
    parts:[{q:'給水管からは、毎分何cm³の水が入りますか。',ans:vin,unit:'cm³',steps:[A+'×'+fmt(d1)+'÷'+t1+'＝'+vin]},
     {q:'排水管を開けてから、水そうの水は毎分何cm³ずつへりましたか。',ans:dec,unit:'cm³',steps:['空になるまで '+T+'−'+t1+'＝'+t2+'分',A+'×'+fmt(d1)+'÷'+t2+'＝'+dec]},
-    {q:'排水管からは、毎分何cm³の水が出ますか。',ans:vout,unit:'cm³',hints:['給水管からは水が入り続けている。へった量は「出る量−入る量」。'],steps:['へる量＝出る量−入る量','出る量＝'+dec+'＋'+vin+'＝'+vout]}]}})}},
+    {q:'排水管からは、毎分何cm³の水が出ますか。',ans:vout,unit:'cm³',hints:['給水管からは水が入り続けている。減った量は「出る量−入る量」。'],steps:['減る量＝出る量−入る量','出る量＝'+dec+'＋'+vin+'＝'+vout]}]}})}},
 
 /* 7 */{name:'段差のある水そう',lv:'y2',desc:'底面積がかわるところで、グラフのかたむきもかわる。',
  gen:function(){return search(function(){var W=10*ri(4,8),b=10*ri(2,4),w1=10*ri(2,W/10-2),h1=5*ri(2,5),H=h1+5*ri(2,6),q=100*ri(4,15);
@@ -71,15 +71,15 @@ var steps=[
   return {lead:'正面から見ると下の図のような水そうがあります。おく行きはどこも'+b+'cmで、底の右がわに直方体の台がついています。この水そうに毎分'+q+'cm³ずつ水を入れて、深さ'+H+'cmでいっぱいにしました。次の問いに答えなさい。',fig:S.svg(Math.round(x0+W*k+70),Math.round(yb+26),s,'水そうを正面から見た図'),
    parts:[{q:'水の深さが'+h1+'cm（台の高さ）になるのは、入れ始めてから何分後ですか。',ans:t1,unit:'分後',hints:['台の高さまでは、水が入るのは台のない部分（横'+w1+'cm）だけ。'],steps:['台の高さまでの水の量：'+w1+'×'+b+'×'+h1+'＝'+V1,V1+'÷'+q+'＝'+t1+'分後']},
     {q:'深さ'+h1+'cmから'+H+'cmまで水を入れるのに、何分かかりますか。',ans:t2,unit:'分',steps:['台より上は横'+W+'cm全体に水が入る',W+'×'+b+'×'+(H-h1)+'＝'+V2,V2+'÷'+q+'＝'+t2+'分']},
-    {q:'深さが'+h1+'cmになるまでと、そのあとでは、1分間に上がる水の深さは何cmちがいますか。',ans:Math.abs(h1/t1-(H-h1)/t2),unit:'cm',steps:['はじめ：'+h1+'÷'+t1+'＝'+fmt(h1/t1)+'cm','あと：'+(H-h1)+'÷'+t2+'＝'+fmt((H-h1)/t2)+'cm','ちがい：'+fmt(Math.abs(h1/t1-(H-h1)/t2))+'cm']}]}})}}
+    {q:'深さが'+h1+'cmになるまでと、そのあとでは、1分間に上がる水の深さは何cmちがいますか。',ans:Math.abs(h1/t1-(H-h1)/t2),unit:'cm',steps:['初め：'+h1+'÷'+t1+'＝'+fmt(h1/t1)+'cm','あと：'+(H-h1)+'÷'+t2+'＝'+fmt((H-h1)/t2)+'cm','ちがい：'+fmt(Math.abs(h1/t1-(H-h1)/t2))+'cm']}]}})}}
 ];
 /* ADD8：8レベルにそろえるために追加 */
-steps.splice(6,0,{name:'2つの水そうで水をうつす',lv:'y1',desc:'水の合計は変わらない。深さを同じにするなら、合計の水÷底面積の合計。',
+steps.splice(6,0,{name:'2つの水そうで水を移す',lv:'y1',desc:'水の合計は変わらない。深さを同じにするなら、合計の水÷底面積の合計。',
  gen:function(){return search(function(){var SA=100*ri(2,9),SB=100*ri(2,9),hA=ri(12,40),hB=ri(1,hA-6);var V=SA*hA+SB*hB,H=V/(SA+SB);if(Math.abs(H*10-Math.round(H*10))>1e-9)return null;var mv=Math.round(SA*(hA-H)*1000)/1000;if(Math.abs(mv-Math.round(mv))>1e-9)return null;
   var k=3.2,s='',x=20,hmax=46;[[SA,hA,'A'],[SB,hB,'B']].forEach(function(t){var w=Math.sqrt(t[0])*4.2,y0=20,Hh=hmax*k;s+='<rect x="'+x+'" y="'+(y0+Hh-t[1]*k)+'" width="'+w+'" height="'+(t[1]*k)+'" fill="'+WATER+'"/>'+S.pline([[x,y0],[x,y0+Hh],[x+w,y0+Hh],[x+w,y0]],{w:2.2})+S.text([x+w/2,y0+Hh+16],'水そう'+t[2]+'（底面積'+t[0]+'cm²）',{size:12})+S.text([x+w+6,y0+Hh-t[1]*k],t[1]+'cm',{size:12,a:'start'});x+=w+110});
-  return {lead:'底面積が'+SA+'cm²の水そうAには深さ'+hA+'cm、底面積が'+SB+'cm²の水そうBには深さ'+hB+'cmまで水が入っています。AからBへ水をうつして、2つの水そうの水の深さを同じにします。どちらの水そうも十分な深さがあります。次の問いに答えなさい。',fig:S.svg(x-60,hmax*k+46,s,'2つの水そう'),
+  return {lead:'底面積が'+SA+'cm²の水そうAには深さ'+hA+'cm、底面積が'+SB+'cm²の水そうBには深さ'+hB+'cmまで水が入っています。AからBへ水を移して、2つの水そうの水の深さを同じにします。どちらの水そうも十分な深さがあります。次の問いに答えなさい。',fig:S.svg(x-60,hmax*k+46,s,'2つの水そう'),
    parts:[{q:'2つの水そうの水の体積の合計は何cm³ですか。',ans:V,unit:'cm³',steps:[SA+'×'+hA+'＋'+SB+'×'+hB+'＝'+V]},
     {q:'水の深さは何cmになりますか。',ans:H,unit:'cm',hints:['2つの水そうを横にくっつけた、底面積'+(SA+SB)+'cm²の1つの水そうと考える。'],steps:[V+'÷（'+SA+'＋'+SB+'）＝'+fmt(H)+'cm']},
-    {q:'AからBへうつした水は何cm³ですか。',ans:mv,unit:'cm³',steps:['Aの深さが'+hA+'cmから'+fmt(H)+'cmにへる',SA+'×（'+hA+'−'+fmt(H)+'）＝'+fmt(mv)]}]}})}});
+    {q:'AからBへ移した水は何cm³ですか。',ans:mv,unit:'cm³',steps:['Aの深さが'+hA+'cmから'+fmt(H)+'cmに減る',SA+'×（'+hA+'−'+fmt(H)+'）＝'+fmt(mv)]}]}})}});
 DH.boot({id:'suiso',icon:'🚰',title:'水そうとグラフ',lead:'容積のウォームアップから、段差のある水そうまで8レベル。',steps:steps});
 })();
