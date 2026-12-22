@@ -56,7 +56,7 @@ td.n{text-align:right;white-space:nowrap}
 <h1>学習記録（保護者用）</h1>
 <p class="sub">この端末で解いた記録です。小問ごとの答え・正誤・ヒント使用回数を自動で保存しています（最新3,000件まで）。</p>
 
-<section class="box"><h2>レベルごとの取り組み（全期間）</h2><div class="lg"><span><i style="background:#8fd3ae"></i>クリアしたことがある</span><span><i style="background:#ffd9a8"></i>取り組んだがまだクリアなし</span><span><i style="background:#f1f2f5"></i>まだ</span><span><i style="background:linear-gradient(135deg,#f3c29a,#b86e3c)"></i><i style="background:linear-gradient(135deg,#fff,#a8b0bd)"></i><i style="background:linear-gradient(135deg,#fff3a0,#d9a514)"></i>レベル6・7・8のクリア＝銅・銀・金メダル</span></div><p class="sub">数字は取り組んだ回数です（プリントで解いた分もふくむ）。</p><div class="tw"><table class="mx" id="mx"></table></div></section>
+<section class="box"><h2>レベルごとの取り組み（全期間）</h2><div class="lg"><span><i style="background:#8fd3ae"></i>クリアしたことがある</span><span><i style="background:#ffd9a8"></i>取り組んだがまだクリアなし</span><span><i style="background:#f1f2f5"></i>まだ</span></div><p class="sub">数字は取り組んだ回数です（プリントで解いた分もふくむ）。</p><p class="sub" id="pts"></p><div class="tw"><table class="mx" id="mx"></table></div></section>
 <section class="box"><h2>日付</h2><div class="days" id="days"></div></section>
 
 <section class="box" id="daybox">
@@ -85,9 +85,12 @@ td.n{text-align:right;white-space:nowrap}
   ['📐 平面図形',[['kakudo','角度'],['menseki','面積'],['en','円とおうぎ形'],['hi','比'],['mijika','身近な場面の面積']]],
   ['🧊 立体',[['taiseki','体積と表面積'],['tenkai','展開図とさいころ'],['tsumiki','積み木'],['ensui','円すい・回転体']]]],N=8,C={};
   LOG.forEach(function(r){if(!r.parts||!r.parts.length||!r.s)return;if(r.u==='shokuensui'&&/：/.test(r.sn))return;var k=r.u+'|'+r.s;C[k]=C[k]||{n:0,c:0};C[k].n++;if(r.end&&r.end.clear)C[k].c++});
-  var h='<tr><th></th>';for(var i=1;i<=N;i++)h+='<th class="l'+(i>=6?' m'+i:'')+'">'+i+'</th>';h+='</tr>';
-  G.forEach(function(g){h+='<tr><th class="g" colspan="'+(N+1)+'">'+g[0]+'</th></tr>';g[1].forEach(function(u){h+='<tr><td class="u">'+u[1]+'</td>';for(var i=1;i<=N;i++){var x=C[u[0]+'|'+i];h+='<td class="c'+(x?(x.c?' k'+(i>=6?' m'+i:''):' t'):'')+'" title="'+(x?'取り組み'+x.n+'回・クリア'+x.c+'回':'まだ')+'">'+(x?x.n:'')+'</td>'}h+='</tr>'})});
-  document.getElementById('mx').innerHTML=h})();
+  var h='<tr><th></th>';for(var i=1;i<=N;i++)h+='<th class="l">'+i+'</th>';h+='</tr>';
+  G.forEach(function(g){h+='<tr><th class="g" colspan="'+(N+1)+'">'+g[0]+'</th></tr>';g[1].forEach(function(u){h+='<tr><td class="u">'+u[1]+'</td>';for(var i=1;i<=N;i++){var x=C[u[0]+'|'+i];h+='<td class="c'+(x?(x.c?' k':' t'):'')+'" title="'+(x?'取り組み'+x.n+'回・クリア'+x.c+'回':'まだ')+'">'+(x?x.n:'')+'</td>'}h+='</tr>'})});
+  document.getElementById('mx').innerHTML=h;
+  /* 得点（レベル6＝1点、7＝2点、8＝3点）・GOLD（10点で1枚）・ハンコ（全8レベルクリア） */
+  var st={};try{st=JSON.parse(localStorage.getItem('mdrill-v1'))||{}}catch(e){}var pt=0,hk=0;G.forEach(function(g){g[1].forEach(function(u){var x=st[u[0]]||{},all=true;for(var k=1;k<=8;k++)if(!x['s'+k])all=false;if(all)hk++;pt+=(x.s6?1:0)+(x.s7?2:0)+(x.s8?3:0)})});
+  document.getElementById('pts').textContent='得点 '+pt+'点（レベル6・7・8のクリアで1・2・3点）　GOLD '+Math.floor(pt/10)+'枚（10点で1枚）　ハンコ '+hk+'単元（全8レベルクリア）'})();
  function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
  function dkey(t){var d=new Date(t);return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
  function hm(t){var d=new Date(t);return d.getHours()+':'+('0'+d.getMinutes()).slice(-2)}

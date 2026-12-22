@@ -32,7 +32,7 @@
 | `mainichi-drill/index.html` | ドリルのトップ。5区分の単元カード、きょうのメニュー、メダル |
 | `mainichi-drill/engine.js` | 共通の仕組み（`window.DH`）。画面表示、採点、★、記録 |
 | `mainichi-drill/solid.js` | 立体の見取図を描く道具（`DH.SOLID`）。立体の単元だけ読む |
-| `mainichi-drill/medal.js` | メダルの絵（`MEDAL.svg(t)`、t＝`b`銅・`s`銀・`g`金） |
+| `mainichi-drill/badge.js` | GOLDコインと猫のハンコの絵（`BADGE.coin()`、`BADGE.stamp()`） |
 | `mainichi-drill/<単元ID>/unit.js` | 単元の問題。1単元＝1フォルダ |
 | `mainichi-drill/<単元ID>/index.html` | 単元のページ。`hayasa/index.html` をコピーして `<title>` だけ変えたもの |
 
@@ -87,10 +87,11 @@ DH.boot({id:'単元ID',icon:'絵文字',title:'表示名',lead:'単元の説明'
   | `mdrill-v1` | ★（`{単元ID:{s1:クリア回数,…}}`。`_m1`〜`_m3`は移行済みの目印） |
   | `mdrill-log` | 学習記録（1回ごとの解答。最大3000件） |
   | `mdrill-menu` | きょうのメニュー |
-  | `mdrill-medal-seen` | NEW演出を出したメダル |
+  | `mdrill-badge-seen` | 演出を出したハンコとGOLD枚数（`mdrill-medal-seen` は旧版） |
   | `mdrill-prints` | 作ったプリントの履歴（No.、問題と答えの要約、紙の結果）。最大60件 |
   | `drill-salt-v1`, `mdrill-groups` | 旧版のもの。今は使っていないが消さない |
-- メダルの条件：レベル6クリア＝銅、7＝銀、8＝金（いちばん上だけ表示）。区分の全単元が金で「🏆 コンプリート」。
+- 得点：単元ごとに、レベル6クリア＝1点、7＝2点、8＝3点（最大6点）。全単元の合計10点で GOLD コイン1枚。トップには「GOLD×枚数」だけを出す。
+- 全8レベルをクリアした単元のカードにだけ、赤い猫のハンコを押す。単元カードに点数・枚数・銅銀金は出さない（子どもの希望）。区分の全単元がハンコで「🏆 コンプリート」。
 
 ## 5. 単元を足す・名前を変えるときに直す場所
 1. `mainichi-drill/<ID>/unit.js` と `index.html`（hayasaのコピー、`<title>` を変える）
