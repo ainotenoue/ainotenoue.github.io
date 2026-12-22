@@ -22,7 +22,7 @@ var steps=[
   return {lead:'次の計算をしなさい。',
    parts:[{q:a+'×'+b,ans:a*b,steps:[a+'×'+b+'＝'+(a*b)]},
     {q:c+'÷'+d,ans:q,steps:[c+'÷'+d+'＝'+q]},
-    {q:p+'＋'+x+'×'+y+'−'+s,ans:p+x*y-s,hints:['かけ算を先に計算しよう。'],steps:['かけ算が先：'+x+'×'+y+'＝'+(x*y),p+'＋'+(x*y)+'−'+s+'＝'+(p+x*y-s)]}]}}},
+    {q:p+'＋'+x+'×'+y+'−'+s,ans:p+x*y-s,hints:['かけ算を先に計算する。'],steps:['かけ算が先：'+x+'×'+y+'＝'+(x*y),p+'＋'+(x*y)+'−'+s+'＝'+(p+x*y-s)]}]}}},
 
 /* 2 */{name:'小数の計算',lv:'w',desc:'小数点の位置に気をつけて。わり算は、わる数を整数にしてから。',
  gen:function(){var a=ri(11,49),b=ri(11,29),u=ri(2,19),v=ri(2,9),x=ri(101,999),y=ri(11,x-11);
@@ -38,14 +38,14 @@ var steps=[
   var M1=F(w1*e+p,e),M2=F(w2*g+q,g),S2=sub(M1,M2);if(val(S2)<=0)return null;var L2=lcm(e,g);
   return {lead:'次の計算をしなさい。',note:NOTE,
    parts:[{qh:ex(fr(A)+' ＋ '+fr(C)),ans:val(S1),ansText:at(S1),steps:['分母を'+L+'にそろえる：'+(a*L/b)+'/'+L+'＋'+(c*L/d)+'/'+L,'＝'+(a*L/b+c*L/d)+'/'+L+'＝'+ft(S1)]},
-    {qh:ex(fr(M1)+' − '+fr(M2)),ans:val(S2),ansText:at(S2),hints:['分数の部分がひけないときは、整数から1かりてこよう。'],steps:['仮分数にすると '+M1.n+'/'+e+' − '+M2.n+'/'+g,'分母を'+L2+'にそろえる：'+(M1.n*L2/e)+'/'+L2+'−'+(M2.n*L2/g)+'/'+L2,'＝'+ft(S2)]}]}})}},
+    {qh:ex(fr(M1)+' − '+fr(M2)),ans:val(S2),ansText:at(S2),hints:['分数の部分がひけないときは、整数から1かりてくる。'],steps:['仮分数にすると '+M1.n+'/'+e+' − '+M2.n+'/'+g,'分母を'+L2+'にそろえる：'+(M1.n*L2/e)+'/'+L2+'−'+(M2.n*L2/g)+'/'+L2,'＝'+ft(S2)]}]}})}},
 
 /* 4 */{name:'かっこのある計算',lv:'k',desc:'（　）の中 → { } の中 → かけ算・わり算 → たし算・ひき算。',
  gen:function(){return search(function(){var p=ri(5,30),q=ri(5,30),r=ri(2,9),s=pick([2,3,4,5,6,8]);var m=(p+q)*r,X=m+s*ri(2,12);if((X-m)%s)return null;var A1=(X-m)/s;
   var a=ri(3,12),d=ri(2,9),c=d*ri(2,9),b=c/d+ri(2,15),e=ri(5,60),A2=a*(b-c/d)+e;
   return {lead:'次の計算をしなさい。',
    parts:[{q:'｛'+X+'−（'+p+'＋'+q+'）×'+r+'｝÷'+s,ans:A1,steps:['（　）の中：'+p+'＋'+q+'＝'+(p+q),'｛　｝の中：'+X+'−'+(p+q)+'×'+r+'＝'+X+'−'+m+'＝'+(X-m),(X-m)+'÷'+s+'＝'+A1]},
-    {q:a+'×（'+b+'−'+c+'÷'+d+'）＋'+e,ans:A2,hints:['（　）の中でも、わり算が先だよ。'],steps:['（　）の中のわり算：'+c+'÷'+d+'＝'+(c/d),'（　）の中：'+b+'−'+(c/d)+'＝'+(b-c/d),a+'×'+(b-c/d)+'＋'+e+'＝'+A2]}]}})}},
+    {q:a+'×（'+b+'−'+c+'÷'+d+'）＋'+e,ans:A2,hints:['（　）の中でも、わり算が先。'],steps:['（　）の中のわり算：'+c+'÷'+d+'＝'+(c/d),'（　）の中：'+b+'−'+(c/d)+'＝'+(b-c/d),a+'×'+(b-c/d)+'＋'+e+'＝'+A2]}]}})}},
 
 /* 5 */{name:'小数と分数のまじった計算',lv:'y1',desc:'小数を分数になおすと、約分できて計算が楽になる。',note:NOTE,
  gen:function(){return search(function(){var D1=pick(DEC),D2=pick(DEC),D3=pick(DEC);var q1=ri(2,9),p1=ri(1,2*q1);var f1=F(p1,q1);if(f1.d===1)return null;
@@ -55,7 +55,7 @@ var steps=[
   if(R1.d>24||R2.d>24||R3.d>24||R2.n>200)return null;
   return {lead:'次の計算をしなさい。',note:NOTE,
    parts:[{qh:ex(fmt(D1[0])+' × '+fr(f1)),ans:val(R1),ansText:at(R1),steps:[fmt(D1[0])+'＝'+ft(dd1),ft(dd1)+'×'+ft(f1)+'＝'+ft(R1)]},
-    {qh:ex(fr(f2)+' ÷ '+fmt(D2[0])),ans:val(R2),ansText:at(R2),hints:['わり算は、わる数の分子と分母を入れかえてかけ算にしよう。'],steps:[fmt(D2[0])+'＝'+ft(dd2),ft(f2)+'÷'+ft(dd2)+'＝'+ft(f2)+'×'+dd2.d+'/'+dd2.n,'＝'+ft(R2)]},
+    {qh:ex(fr(f2)+' ÷ '+fmt(D2[0])),ans:val(R2),ansText:at(R2),hints:['わり算は、わる数の分子と分母を入れかえてかけ算にする。'],steps:[fmt(D2[0])+'＝'+ft(dd2),ft(f2)+'÷'+ft(dd2)+'＝'+ft(f2)+'×'+dd2.d+'/'+dd2.n,'＝'+ft(R2)]},
     {qh:ex('（'+fr(f3)+' − '+fmt(D3[0])+'）× '+fr(f4)),ans:val(R3),ansText:at(R3),steps:[fmt(D3[0])+'＝'+ft(dd3),'（　）の中：'+ft(f3)+'−'+ft(dd3)+'＝'+ft(sub(f3,dd3)),ft(sub(f3,dd3))+'×'+ft(f4)+'＝'+ft(R3)]}]}})}},
 
 /* 6 */{name:'□を求める計算（分数・小数）',lv:'y1',desc:'山手学院の大問1(2)の形。最後にした計算から逆にもどす。',note:NOTE,
@@ -69,8 +69,8 @@ var steps=[
  gen:function(){return search(function(){var t=pick([10,20,30,40,50,100]),a=ri(5,40),c=ri(2,20),b=t-a+c;if(b<=1)return null;
   var Y=2027,u=ri(3,9),v=u-ri(1,3),x=ri(11,89),m=pick([12,25,36,48,125]);
   return {lead:'くふうして、次の計算をしなさい。',
-   parts:[{q:'3.14×'+a+'＋3.14×'+b+'−3.14×'+c,ans:3.14*t,hints:['3.14がどれにもかかっているね。まとめてみよう。'],steps:['3.14×（'+a+'＋'+b+'−'+c+'）','＝3.14×'+t+'＝'+fmt(3.14*t)]},
-    {q:Y+'×'+u+'−'+Y+'×'+v,ans:Y*(u-v),hints:[Y+'でまとめると、かっこの中が小さくなるよ。'],steps:[Y+'×（'+u+'−'+v+'）','＝'+Y+'×'+(u-v)+'＝'+(Y*(u-v))]},
+   parts:[{q:'3.14×'+a+'＋3.14×'+b+'−3.14×'+c,ans:3.14*t,hints:['3.14がどれにもかかっている。まとめてみる。'],steps:['3.14×（'+a+'＋'+b+'−'+c+'）','＝3.14×'+t+'＝'+fmt(3.14*t)]},
+    {q:Y+'×'+u+'−'+Y+'×'+v,ans:Y*(u-v),hints:[Y+'でまとめると、かっこの中が小さくなる。'],steps:[Y+'×（'+u+'−'+v+'）','＝'+Y+'×'+(u-v)+'＝'+(Y*(u-v))]},
     {q:x+'×'+m+'＋'+(100-x)+'×'+m,ans:100*m,steps:['（'+x+'＋'+(100-x)+'）×'+m,'＝100×'+m+'＝'+(100*m)]}]}})}}
 ];
 /* ADD8：8レベルにそろえるために追加 */
@@ -78,7 +78,7 @@ steps.splice(6,0,{name:'□を求める（かっこが2重）',lv:'y1',desc:'外
  gen:function(){return search(function(){var X=F(ri(2,30),pick([2,3,4,5,6])),p=F(ri(1,9),pick([2,3,4,6]));var y=sub(X,p);if(y.n<=0)return null;var k=pick([2,3,4,5,6]),q=F(ri(1,9),pick([1,2,3,4,6])),m=pick([2,3,4,5]);var inner=add(mul(y,F(k)),q),d=dv(inner,F(m));if(d.d>24||d.n>200)return null;
   var x=ri(11,60)/10,b=pick([0.5,0.25,1.5,2.5,0.4]),c=ri(1,Math.floor(x*b*10)-1)/10,inn=Math.round((x*b-c)*1000)/1000;if(inn<=0)return null;var e=ri(1,30)/10,a=Math.round((inn+e)*1000)/1000;
   return {lead:'次の□にあてはまる数を求めなさい。',note:NOTE,
-   parts:[{qh:ex('｛（□ − '+fr(p)+'）× '+k+' ＋ '+fr(q)+'｝÷ '+m+' ＝ '+fr(d)),ans:val(X),ansText:at(X),hints:['いちばん外がわの「÷'+m+'」からもどそう。'],steps:['÷'+m+'をもどす：（□−'+ft(p)+'）×'+k+'＋'+ft(q)+'＝'+ft(d)+'×'+m+'＝'+ft(inner),'＋'+ft(q)+'をもどす：（□−'+ft(p)+'）×'+k+'＝'+ft(sub(inner,q)),'×'+k+'をもどす：□−'+ft(p)+'＝'+ft(y),'−'+ft(p)+'をもどす：□＝'+ft(X)]},
+   parts:[{qh:ex('｛（□ − '+fr(p)+'）× '+k+' ＋ '+fr(q)+'｝÷ '+m+' ＝ '+fr(d)),ans:val(X),ansText:at(X),hints:['いちばん外がわの「÷'+m+'」からもどす。'],steps:['÷'+m+'をもどす：（□−'+ft(p)+'）×'+k+'＋'+ft(q)+'＝'+ft(d)+'×'+m+'＝'+ft(inner),'＋'+ft(q)+'をもどす：（□−'+ft(p)+'）×'+k+'＝'+ft(sub(inner,q)),'×'+k+'をもどす：□−'+ft(p)+'＝'+ft(y),'−'+ft(p)+'をもどす：□＝'+ft(X)]},
     {qh:ex(fmt(a)+' −（□ × '+fmt(b)+' − '+fmt(c)+'）＝ '+fmt(e)),ans:x,hints:['かっこ全体を1つのかたまりと見る。'+fmt(a)+'からいくつひくと'+fmt(e)+'？'],steps:['かっこの中：'+fmt(a)+'−'+fmt(e)+'＝'+fmt(inn),'□×'+fmt(b)+'＝'+fmt(inn)+'＋'+fmt(c)+'＝'+fmt(Math.round(x*b*1000)/1000),'□＝'+fmt(Math.round(x*b*1000)/1000)+'÷'+fmt(b)+'＝'+fmt(x)]}]}})}});
 DH.boot({id:'keisan',icon:'✏️',title:'計算',lead:'整数・小数のウォームアップから、計算のくふうまで8レベル。',steps:steps});
 })();

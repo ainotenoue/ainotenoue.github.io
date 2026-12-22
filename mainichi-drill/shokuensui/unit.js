@@ -31,20 +31,20 @@ var steps=[
 /* 2 */{name:'水を加える・蒸発させる',lv:'w',desc:'水を加えても、蒸発させても、食塩の量は変わらない。',
  gen:function(){return search(function(){var A=pick(WS),p=ri(4,20);if(A*p%100)return null;var s=A*p/100,q=ri(2,p-1),F=s*100/q;if(!I(F)||F-A>500)return null;var u=ri(p+1,30),G=s*100/u;if(!I(G)||G<s*2)return null;
   return {lead:p+'%の食塩水が'+A+'gあります。次の問いに答えなさい。',fig:flow([{b:'食塩水 '+A+'g',p:p+'%'},{a:'水を加える'},{b:'?g',p:q+'%'}]),
-   parts:[{q:'水を何g加えると、'+q+'%の食塩水になりますか。',ans:F-A,unit:'g',hints:['水を加えても、食塩の量は変わらないよ。'],steps:['食塩：'+A+'×'+pc(p)+'＝'+s+'g（変わらない）',q+'%の食塩水の重さ：'+s+'÷'+pc(q)+'＝'+F+'g','加える水：'+F+'−'+A+'＝'+(F-A)+'g']},
+   parts:[{q:'水を何g加えると、'+q+'%の食塩水になりますか。',ans:F-A,unit:'g',hints:['水を加えても、食塩の量は変わらない。'],steps:['食塩：'+A+'×'+pc(p)+'＝'+s+'g（変わらない）',q+'%の食塩水の重さ：'+s+'÷'+pc(q)+'＝'+F+'g','加える水：'+F+'−'+A+'＝'+(F-A)+'g']},
     {q:'（はじめの'+p+'%の食塩水'+A+'gから）水を何g蒸発させると、'+u+'%の食塩水になりますか。',ans:A-G,unit:'g',steps:['食塩'+s+'gは変わらない',u+'%の食塩水の重さ：'+s+'÷'+pc(u)+'＝'+G+'g','蒸発させる水：'+A+'−'+G+'＝'+(A-G)+'g']}]}})}},
 
 /* 3 */{name:'食塩を加える',lv:'k',desc:'食塩を加えると、食塩も食塩水も両方ふえる。',
  gen:function(){return search(function(){var A=pick(WS),p=ri(2,15);if(A*p%100)return null;var s0=A*p/100,s=ri(5,60),F=A+s,q=(s0+s)*100/F;if(!I(q))return null;
   return {lead:p+'%の食塩水'+A+'gに、食塩を'+s+'g加えてよくかきまぜました。次の問いに答えなさい。',fig:flow([{b:'食塩水 '+A+'g',p:p+'%'},{a:'食塩'+s+'g'},{b:'?g',p:'?%',c:'#cfe6ff'}]),
    parts:[{q:'できた食塩水にふくまれる食塩は何gですか。',ans:s0+s,unit:'g',steps:['はじめの食塩：'+A+'×'+pc(p)+'＝'+s0+'g',s0+'＋'+s+'＝'+(s0+s)+'g']},
-    {q:'できた食塩水の濃度は何%ですか。',ans:q,unit:'%',hints:['食塩を加えると、食塩水の重さも'+s+'gふえるよ。'],steps:['食塩水：'+A+'＋'+s+'＝'+F+'g',(s0+s)+'÷'+F+'＝'+pc(q)+' → '+q+'%']}]}})}},
+    {q:'できた食塩水の濃度は何%ですか。',ans:q,unit:'%',hints:['食塩を加えると、食塩水の重さも'+s+'gふえる。'],steps:['食塩水：'+A+'＋'+s+'＝'+F+'g',(s0+s)+'÷'+F+'＝'+pc(q)+' → '+q+'%']}]}})}},
 
 /* 4 */{name:'2つの食塩水を混ぜる',lv:'k',desc:'混ぜたら、食塩どうし・食塩水どうしをたす。濃度はたさない。',
  gen:function(){return search(function(){var A=pick(WS),p=ri(2,16),B=pick(WS),r=ri(2,16);if(p===r||A*p%100||B*r%100)return null;var a=A*p/100,b=B*r/100,T=A+B,q=(a+b)*100/T;if(!I(q))return null;
   return {lead:p+'%の食塩水'+A+'gと、'+r+'%の食塩水'+B+'gを混ぜます。次の問いに答えなさい。',fig:flow([{b:'食塩水 '+A+'g',p:p+'%',c:'#ffe2c2'},{a:'＋'},{b:'食塩水 '+B+'g',p:r+'%'}]),
    parts:[{q:'混ぜた食塩水にふくまれる食塩は何gですか。',ans:a+b,unit:'g',steps:[A+'×'+pc(p)+'＝'+a+'g',B+'×'+pc(r)+'＝'+b+'g','合計 '+(a+b)+'g']},
-    {q:'混ぜた食塩水の濃度は何%ですか。',ans:q,unit:'%',hints:[p+'%と'+r+'%をたしたり、平均したりしてはだめ。食塩÷食塩水で求めよう。'],steps:['食塩水：'+A+'＋'+B+'＝'+T+'g',(a+b)+'÷'+T+'＝'+pc(q)+' → '+q+'%']}]}})}},
+    {q:'混ぜた食塩水の濃度は何%ですか。',ans:q,unit:'%',hints:[p+'%と'+r+'%をたしたり、平均したりしてはだめ。食塩÷食塩水で求める。'],steps:['食塩水：'+A+'＋'+B+'＝'+T+'g',(a+b)+'÷'+T+'＝'+pc(q)+' → '+q+'%']}]}})}},
 
 /* 5 */{name:'何g混ぜればよいか',lv:'k',desc:'鎌倉国際R8の形。面積図で、はみ出た部分と足りない部分の面積が等しい。',
  gen:function(){return search(function(){var A=pick(WS),p=ri(2,18),r=ri(2,18),q=ri(Math.min(p,r)+1,Math.max(p,r)-1);if(Math.abs(p-r)<3||A*p%100)return null;var B=A*(p-q)/(q-r);if(!I(B)||B<50||B>900)return null;

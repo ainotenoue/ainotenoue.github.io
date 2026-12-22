@@ -13,7 +13,7 @@ var steps=[
   var arc=r*3.14,per=2*r+arc,ar=r*r*3.14/2;
   return {lead:'下の図は、ABを直径とする半円です。AB＝'+(2*r)+'cmです。円周率は3.14とします。次の問いに答えなさい。',fig:S.svg(380,210,s),
    parts:[{q:'曲線部分の長さは何cmですか。',ans:arc,unit:'cm',steps:['円周＝直径×3.14。半円はその半分',(2*r)+'×3.14÷2＝'+DH.fmt(arc)]},
-    {q:'半円のまわりの長さは何cmですか。',ans:per,unit:'cm',hints:['まわりは「曲線部分」と「直径AB」でできているよ。'],steps:[DH.fmt(arc)+'＋'+(2*r)+'＝'+DH.fmt(per)]},
+    {q:'半円のまわりの長さは何cmですか。',ans:per,unit:'cm',hints:['まわりは「曲線部分」と「直径AB」でできている。'],steps:[DH.fmt(arc)+'＋'+(2*r)+'＝'+DH.fmt(per)]},
     {q:'半円の面積は何cm²ですか。',ans:ar,unit:'cm²',steps:['半径は'+r+'cm',r+'×'+r+'×3.14÷2＝'+DH.fmt(ar)]}]}}},
 
 /* E おうぎ形 */{name:'おうぎ形',lv:'k',desc:'中心角で、円の何分のいくつかを考える。',
@@ -26,7 +26,7 @@ var steps=[
   return {lead:'下の図は、半径'+r+'cm、中心角'+th+'°のおうぎ形です。円周率は3.14とします。次の問いに答えなさい。',fig:'<svg class="fig" viewBox="'+Math.floor(minx-50)+' '+Math.floor(Math.min(miny,O[1]-rr)-20)+' '+Math.ceil(maxx-minx+100)+' '+Math.ceil(O[1]-Math.min(miny,O[1]-rr)+50)+'" role="img" aria-label="問題の図" style="max-width:380px">'+s+'</svg>',
    parts:[{q:'このおうぎ形の面積は何cm²ですか。',ans:area,unit:'cm²',steps:['中心角'+th+'°は、円の '+th+'/360＝'+fr,r+'×'+r+'×3.14×'+fr+'＝'+DH.fmt(area)]},
     {q:'曲線部分（弧）の長さは何cmですか。',ans:arc,unit:'cm',steps:[(2*r)+'×3.14×'+fr+'＝'+DH.fmt(arc)]},
-    {q:'このおうぎ形のまわりの長さは何cmですか。',ans:arc+2*r,unit:'cm',hints:['まわりは、弧と半径2本でできているよ。'],steps:[DH.fmt(arc)+'＋'+r+'×2＝'+DH.fmt(arc+2*r)]}]}})}},
+    {q:'このおうぎ形のまわりの長さは何cmですか。',ans:arc+2*r,unit:'cm',hints:['まわりは、弧と半径2本でできている。'],steps:[DH.fmt(arc)+'＋'+r+'×2＝'+DH.fmt(arc+2*r)]}]}})}},
 
 /* 7 円・おうぎ形 */{name:'円とおうぎ形の面積',lv:'k',desc:'大きい図形から、いらない部分を引く。3.14は最後にまとめてかける。',
  gen:function(){if(Math.random()<1/3){var r0=pick([4,6,8,10,12]),R=95,c=[160,115],P=function(k){var t=(-90+45*k)*Math.PI/180;return [c[0]+R*Math.cos(t),c[1]+R*Math.sin(t)]};
@@ -62,7 +62,7 @@ var steps=[
    S.text([(ox+x2)/2,oy-12],L+'cm',{size:13})+S.text([x2+rr+22,oy+rr],(2*r)+'cm',{size:13});
   var cv=2*r*3.14,per=cv+2*L,ar=2*r*L+r*r*3.14;
   return {lead:'下の図は、たて'+(2*r)+'cm、横'+L+'cmの長方形の両はしに、半円をつけた図形です。円周率は3.14とします。次の問いに答えなさい。',fig:S.svg(Math.round(x2+rr+60),Math.round(oy+2*rr+24),s),
-   parts:[{q:'両はしの曲線部分の長さの和は何cmですか。',ans:cv,unit:'cm',hints:['両はしの半円を合わせると、直径'+(2*r)+'cmの円が1つできるよ。'],steps:['2つの半円で直径'+(2*r)+'cmの円1つ分',(2*r)+'×3.14＝'+DH.fmt(cv)]},
+   parts:[{q:'両はしの曲線部分の長さの和は何cmですか。',ans:cv,unit:'cm',hints:['両はしの半円を合わせると、直径'+(2*r)+'cmの円が1つできる。'],steps:['2つの半円で直径'+(2*r)+'cmの円1つ分',(2*r)+'×3.14＝'+DH.fmt(cv)]},
     {q:'この図形のまわりの長さは何cmですか。',ans:per,unit:'cm',steps:['まっすぐな部分は'+L+'cmが2本',DH.fmt(cv)+'＋'+L+'×2＝'+DH.fmt(per)]},
     {q:'この図形の面積は何cm²ですか。',ans:ar,unit:'cm²',steps:['長方形：'+(2*r)+'×'+L+'＝'+(2*r*L),'円1つ分：'+r+'×'+r+'×3.14＝'+DH.fmt(r*r*3.14),(2*r*L)+'＋'+DH.fmt(r*r*3.14)+'＝'+DH.fmt(ar)]}]}}},
 
@@ -73,9 +73,9 @@ var steps=[
    S.line(O,[O[0]+r1,O[1]],{w:2})+S.line(O,[O[0],O[1]-r1],{w:2})+S.right(O,[O[0]+10,O[1]],[O[0],O[1]-10],10)+S.dot(O)+S.text([O[0]-12,O[1]+12],'O',{size:14,bold:true})+
    S.text([O[0]+r1/2,O[1]+16],r+'cm',{size:13})+S.text([O[0]+(r1+R1)/2,O[1]+16],(Rr-r)+'cm',{size:13});
   return {lead:'下の図は、点Oを中心とする半径'+Rr+'cmと半径'+r+'cmの2つの四分円（中心角90°のおうぎ形）を重ねたものです。円周率は3.14とします。次の問いに答えなさい。',fig:S.svg(320,290,s),
-   parts:[{q:'色のついた部分の面積は何cm²ですか。',ans:band,unit:'cm²',hints:['（大きい四分円）−（小さい四分円）。3.14を2回かけずに、まとめてみよう。',Rr+'×'+Rr+'×3.14÷4 − '+r+'×'+r+'×3.14÷4 ＝（'+(Rr*Rr)+'−'+(r*r)+'）×3.14÷4'],
+   parts:[{q:'色のついた部分の面積は何cm²ですか。',ans:band,unit:'cm²',hints:['（大きい四分円）−（小さい四分円）。3.14を2回かけずに、まとめてみる。',Rr+'×'+Rr+'×3.14÷4 − '+r+'×'+r+'×3.14÷4 ＝（'+(Rr*Rr)+'−'+(r*r)+'）×3.14÷4'],
      steps:['（'+Rr+'×'+Rr+'−'+r+'×'+r+'）×3.14÷4','＝'+(Rr*Rr-r*r)+'×3.14÷4＝'+DH.fmt(band)]},
-    {q:'色のついた部分のまわりの長さは何cmですか。',ans:per,unit:'cm',hints:['まわりは「大きい弧」「小さい弧」「まっすぐな線"'+(Rr-r)+'cm"が2本」。','2つの弧も、3.14をまとめて（'+(2*Rr)+'＋'+(2*r)+'）×3.14÷4 で計算できるよ。'],
+    {q:'色のついた部分のまわりの長さは何cmですか。',ans:per,unit:'cm',hints:['まわりは「大きい弧」「小さい弧」「まっすぐな線"'+(Rr-r)+'cm"が2本」。','2つの弧も、3.14をまとめて（'+(2*Rr)+'＋'+(2*r)+'）×3.14÷4 で計算できる。'],
      steps:['弧の和：（'+(2*Rr)+'＋'+(2*r)+'）×3.14÷4＝'+DH.fmt((2*Rr+2*r)*3.14/4),'まっすぐな部分：'+(Rr-r)+'×2＝'+(2*(Rr-r)),DH.fmt((2*Rr+2*r)*3.14/4)+'＋'+(2*(Rr-r))+'＝'+DH.fmt(per)]}]}})}}
 ];
 
@@ -97,7 +97,7 @@ steps.push(
    S.text([(A[0]+C[0])/2,y0+16],a+'cm',{size:13})+S.text([(C[0]+B[0])/2,y0+16],b+'cm',{size:13});
   var per=Math.round((a+b)*314)/100,ar=Math.round(a*b*314/4)/100;
   return {lead:'下の図は、ABを直径とする半円から、ACとCBをそれぞれ直径とする2つの半円を切り取った図形です。AC＝'+a+'cm、CB＝'+b+'cmです。円周率は3.14とします。次の問いに答えなさい。',fig:S.svg(360,Math.round(y0+34),sv),
-   parts:[{q:'色のついた部分のまわりの長さは何cmですか。',ans:per,unit:'cm',hints:['3つの弧の長さをたす。（'+(a+b)+'＋'+a+'＋'+b+'）×3.14÷2 のように3.14をまとめよう。'],steps:['（'+(a+b)+'＋'+a+'＋'+b+'）×3.14÷2','＝'+(a+b)+'×3.14＝'+DH.fmt(per)]},
+   parts:[{q:'色のついた部分のまわりの長さは何cmですか。',ans:per,unit:'cm',hints:['3つの弧の長さをたす。（'+(a+b)+'＋'+a+'＋'+b+'）×3.14÷2 のように3.14をまとめる。'],steps:['（'+(a+b)+'＋'+a+'＋'+b+'）×3.14÷2','＝'+(a+b)+'×3.14＝'+DH.fmt(per)]},
     {q:'色のついた部分の面積は何cm²ですか。',ans:ar,unit:'cm²',hints:['大きい半円−小さい半円2つ。半径は '+((a+b)/2)+'cm、'+(a/2)+'cm、'+(b/2)+'cm。'],steps:['（'+((a+b)/2)+'×'+((a+b)/2)+'−'+(a/2)+'×'+(a/2)+'−'+(b/2)+'×'+(b/2)+'）×3.14÷2','＝'+(((a+b)*(a+b)-a*a-b*b)/8)+'×3.14＝'+DH.fmt(ar)]}]}})}},
 {name:'正方形のまわりを円が転がる',lv:'y1',desc:'円の中心は、まっすぐな部分と、かどの4分の1円をつないで進む。かど4つで円1つ分。',
  gen:function(){var s0=DH.pick([6,8,10,12,15,20]),r=DH.pick([1,2,3]),S=DH.S,k=Math.min(190/(s0+4*r),12),x0=40+2*r*k,y0=20+2*r*k,L=s0*k,R=r*k;
