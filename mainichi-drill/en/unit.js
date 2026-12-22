@@ -29,7 +29,15 @@ var steps=[
     {q:'このおうぎ形のまわりの長さは何cmですか。',ans:arc+2*r,unit:'cm',hints:['まわりは、弧と半径2本でできているよ。'],steps:[DH.fmt(arc)+'＋'+r+'×2＝'+DH.fmt(arc+2*r)]}]}})}},
 
 /* 7 円・おうぎ形 */{name:'円とおうぎ形の面積',lv:'k',desc:'大きい図形から、いらない部分を引く。3.14は最後にまとめてかける。',
- gen:function(){if(Math.random()<.5){var s0=pick([4,6,8,10,12]);
+ gen:function(){if(Math.random()<1/3){var r0=pick([4,6,8,10,12]),R=95,c=[160,115],P=function(k){var t=(-90+45*k)*Math.PI/180;return [c[0]+R*Math.cos(t),c[1]+R*Math.sin(t)]};
+   var A=P(0),B=P(2),s8=S.circle(c,R,{w:2})+'<path d="M'+A[0]+' '+A[1]+' A'+R+' '+R+' 0 0 1 '+B[0]+' '+B[1]+' Z" fill="#d9d9d9" stroke="#222" stroke-width="2"/>'+S.line(c,A,{dash:'5 4',w:1.4})+S.line(c,B,{dash:'5 4',w:1.4});
+   for(var k=0;k<8;k++)s8+=S.dot(P(k),3.5);s8+=S.dot(c)+S.text([c[0]-12,c[1]+14],'O',{size:14,bold:true})+S.text([(c[0]+A[0])/2-14,(c[1]+A[1])/2],r0+'cm',{size:13,a:'end'})+S.text([A[0],A[1]-10],'A',{size:14,bold:true})+S.text([B[0]+12,B[1]],'B',{size:14,bold:true});
+   var sec=r0*r0*3.14/4,tri=r0*r0/2,seg=Math.round((sec-tri)*100)/100;
+   return {lead:'下の図のように、点Oを中心とする半径'+r0+'cmの円の周を8等分する点をとり、点Aと点Bを直線で結びました。円周率は3.14とします。次の問いに答えなさい。',fig:S.svg(320,240,s8),
+    parts:[{q:'角AOBは何度ですか。',ans:90,unit:'度',steps:['1つ分は 360÷8＝45度','A から B までは2つ分 → 45×2＝90度']},
+     {q:'三角形AOBの面積は何cm²ですか。',ans:tri,unit:'cm²',hints:['角AOBが直角なので、OAを底辺、OBを高さと考えられる。'],steps:[r0+'×'+r0+'÷2＝'+tri]},
+     {q:'色のついた部分（弓形）の面積は何cm²ですか。',ans:seg,unit:'cm²',hints:['おうぎ形OABから、三角形AOBをひく。'],steps:['おうぎ形：'+r0+'×'+r0+'×3.14÷4＝'+fmt(sec),fmt(sec)+'−'+tri+'＝'+fmt(seg)]}]}}
+  if(Math.random()<.5){var s0=pick([4,6,8,10,12]);
    var sc=200/s0,ox=60,oy=20,A=[ox,oy],B=[ox,oy+s0*sc],C=[ox+s0*sc,oy+s0*sc],D=[ox+s0*sc,oy],r=s0*sc;
    var sq=s0*s0,qu=s0*s0*3.14/4,ans=sq-qu;
    var s='<rect x="'+ox+'" y="'+oy+'" width="'+r+'" height="'+r+'" fill="#d9d9d9"/>'+'<path d="M'+B[0]+' '+B[1]+' L'+A[0]+' '+A[1]+' A'+r+' '+r+' 0 0 1 '+C[0]+' '+C[1]+' Z" fill="#fff" stroke="#222" stroke-width="2"/>'+S.poly([A,B,C,D])+
