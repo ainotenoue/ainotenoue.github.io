@@ -4,7 +4,7 @@ function r4(x){return Math.round(x*10000)/10000}
 function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
 function table(head,rows){var s='<table class="tb" style="border-collapse:collapse;margin:6px auto;font-size:15px">';[head].concat(rows).forEach(function(r,i){s+='<tr>'+r.map(function(c){return '<td style="border:1.5px solid #555;padding:6px 12px;text-align:center;'+(i===0?'background:#f1f1f6;font-weight:700':'')+'">'+c+'</td>'}).join('')+'</tr>'});return s+'</table>'}
 var steps=[
-/* 1 */{name:'単位のかん算',lv:'w',desc:'一行題のウォームアップ。1km＝1000m、1m＝100cm、1kg＝1000g、1L＝10dL＝1000mL、1m²＝10000cm²。',
+/* 1 */{name:'単位のかん算',lv:'w',desc:'単位のウォームアップ。1km＝1000m、1m＝100cm、1kg＝1000g、1L＝10dL＝1000mL、1m²＝10000cm²。',
  gen:function(){var T=[
   function(){var a=pick([1.2,2,3.5,0.8,4.25,0.06]);return {q:fmt(a)+'kmは何mですか。',ans:r4(a*1000),unit:'m',steps:['1km＝1000m',fmt(a)+'×1000＝'+fmt(r4(a*1000))]}},
   function(){var a=pick([2,0.3,1.5,0.07]);return {q:fmt(a)+'kmは何cmですか。',ans:r4(a*100000),unit:'cm',hints:['1km＝1000m、1m＝100cm だから 1km＝100000cm。'],steps:[fmt(a)+'km＝'+fmt(r4(a*1000))+'m',fmt(r4(a*1000))+'×100＝'+fmt(r4(a*100000))]}},
@@ -76,5 +76,5 @@ var steps=[
     {q:'表のアにあてはまる数を答えなさい。',ans:x3,steps:['x＝□÷y',K+'÷'+y3+'＝'+x3]},
     {q:'x が'+x4+'のとき、y はいくつですか。',ans:K/x4,hints:['y＝'+K+'÷x'],steps:[K+'÷'+x4+'＝'+(K/x4)]}]}})}}
 ];
-DH.boot({id:'ichigyo',icon:'📏',title:'一行題（単位・比例・平均）',lead:'鎌倉国際の大問2で毎年出る一行題。単位のかん算から反比例まで8レベル。',steps:steps});
+DH.boot({id:'ichigyo',icon:'📏',title:'単位・比例・平均',lead:'鎌倉国際の大問2で毎年出る小問。単位のかん算から反比例まで8レベル。',steps:steps});
 })();
