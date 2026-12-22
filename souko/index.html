@@ -72,7 +72,7 @@ document.getElementById('list').innerHTML=[0].map(()=>{
  return '<section class="stage"><div class="grid">'+g.map(x=>x.empty?'<div class="card empty" aria-hidden="true"></div>':x.img?
   '<a class="card pic" href="'+BASE+esc(x.repo)+'/" style="background:'+x.a+'"><img src="'+esc(x.img)+'" alt="'+esc(x.name)+'：'+esc(x.desc)+'" width="900" height="539"></a>':
   '<a class="card'+(x.tall?' tall':'')+'" href="'+BASE+esc(x.repo)+'/" style="background:linear-gradient(145deg,'+x.a+','+x.b+')">'+
-  '<span class="ic" aria-hidden="true">'+x.icon+'</span><span class="tx"><span class="nm">'+esc(x.name)+'</span><div class="ds">'+esc(x.desc)+'</div></span><span class="go" aria-hidden="true">›</span></a>').join('')+'</div></section>';
+  '<span class="ic" aria-hidden="true">'+x.icon+'</span><span class="tx"><span class="nm">'+esc(x.name)+'</span></span><span class="go" aria-hidden="true">›</span></a>').join('')+'</div></section>';
 }).join('');
 </script>
 </body>
