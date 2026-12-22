@@ -1488,7 +1488,7 @@ body:has(#start.active) header{
   <header>
     <h1 class="logo-s"><span class="logo-crop"><img src="../img/kanji-candy-logo.png" alt="KANJI CANDY" class="brand-logo-img"></span></h1>
     <div class="meta">
-      <a class="pill home" href="https://ainotenoue.github.io/">ひろばへ戻る</a>
+      <a class="pill home" id="homePill" href="https://ainotenoue.github.io/">ひろばへ戻る</a>
       <span class="pill" id="penPill">指でも書けます</span>
       <span class="pill" id="score">★ 0</span>
     </div>
@@ -1595,7 +1595,7 @@ body:has(#start.active) header{
       <div class="bar">
         <button id="retryWrongBtn" class="primary">まちがえた問題だけ</button>
         <button id="moreBtn" class="primary">もう10問</button>
-        <button id="againBtn">ホームへ</button>
+        <button id="againBtn">お店へ戻る</button>
       </div>
     </div>
   </section>
@@ -1940,7 +1940,13 @@ let queue=[], idx=0, okCount=0, wrong=[], sess={newZ:0};
 let cells=[], undoStack=[], penSeen=false;
 const $=id=>document.getElementById(id);
 
-function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('active',s.id===id))}
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('active',s.id===id));
+  $('homePill').textContent=id==='start'?'ひろばへ戻る':'お店へ戻る';}   // お店の中 → お店へ、お店の前 → ひろばへ
+/* 戻るボタン：お店の前（start）にいるときだけ ひろばへ。ほかの画面では まずお店へ戻る */
+$('homePill').addEventListener('click',e=>{
+  if($('start').classList.contains('active'))return;
+  e.preventDefault();$('bar').style.width='0';$('modal').classList.remove('on');renderHome();show('start');
+});
 function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a}
 
 // ===== おまかせ出題（10問）=====
