@@ -1,4 +1,4 @@
-/* 合格まいにちドリル　プリント（B4横・PDF）と、紙の結果の記録 */
+/* まいにちドリル　プリント（B4横・PDF）と、紙の結果の記録 */
 (function(){
 'use strict';
 var REG=window.__REG,IDS=[],LVN={w:'ウォームアップ',k:'鎌倉国際',y1:'山手 小問',y2:'山手 大問'};
@@ -115,7 +115,7 @@ function pageSVG(items,head,pn,np){var s='<svg xmlns="http://www.w3.org/2000/svg
 function makePages(doc){FIGN=0;var qb=doc.Q.map(function(it,i){return qBlock(it,i+1)}),ab=doc.Q.map(function(it,i){return aBlock(it,i+1)});
  var qp=pack(qb,150),ap=pack(ab,0),np=qp.length+ap.length,out=[],k=0;
  var sub=doc.label+'　'+doc.Q.length+'問　'+doc.date;
- qp.forEach(function(p){out.push(pageSVG(p,{title:'合格まいにちドリル　プリント',sub:sub,no:doc.no,name:true},++k,np))});
+ qp.forEach(function(p){out.push(pageSVG(p,{title:'まいにちドリル　プリント',sub:sub,no:doc.no,name:true},++k,np))});
  ap.forEach(function(p){out.push(pageSVG(p,{title:'答えと解き方',sub:sub+'　（問題を解いてから見よう）',no:doc.no},++k,np))});return {pages:out,nq:qp.length}}
 
 /* ---------- PDF（JPEG画像のページ）を作る ---------- */

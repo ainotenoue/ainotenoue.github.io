@@ -1,4 +1,4 @@
-/* 合格まいにちドリル 共通エンジン */
+/* まいにちドリル 共通エンジン */
 (function(){
 'use strict';
 var KEY='mdrill-v1';
@@ -101,18 +101,23 @@ function parse(v){v=String(v).trim().replace(/[０-９]/g,function(c){return Str
 
 var LV={w:['ウォームアップ','lw'],k:['鎌倉国際','lk'],y1:['山手 小問','ly'],y2:['山手 大問','ly2']};
 
+/* 「おしい」：考えた結果として近い答え（正解の10%以内、または単位の取りちがえで10倍・100倍・1000倍ずれた答え） */
+function near(v,a){if(!isFinite(v)||v===a)return false;var d=Math.abs(v-a),r=Math.abs(a);if(r>0&&d<=r*0.1)return true;if(v!==0&&a!==0&&v/a>0){var q=Math.log(Math.abs(v/a))/Math.LN10;if(Math.abs(q-Math.round(q))<1e-9&&Math.round(q)!==0&&Math.abs(Math.round(q))<=3)return true}return false}
 /* ---------- 画面 ---------- */
 function boot(U){
  var store=migrate3(migrate2(migrate(load())));store[U.id]=store[U.id]||{};
  var root=document.getElementById('app');
  function cleared(i){return store[U.id]['s'+(i+1)]||0}
+ /* 前のレベルをクリアすると次のレベルが開く（一度クリアしたレベルはいつでも解ける） */
+ function open(i){return i===0||cleared(i-1)>0||cleared(i)>0}
  function list(){
   var next=-1;for(var i=0;i<U.steps.length;i++)if(!cleared(i)){next=i;break}
   var n=U.steps.filter(function(_,i){return cleared(i)}).length;
-  root.innerHTML='<header class="uh"><a class="back" href="../">‹ 合格まいにちドリル</a><h1>'+U.icon+' '+esc(U.title)+'</h1><p class="lead">'+esc(U.lead)+'</p>'+
+  root.innerHTML='<header class="uh"><a class="back" href="../">‹ まいにちドリル</a><h1>'+U.icon+' '+esc(U.title)+'</h1><p class="lead">'+esc(U.lead)+'</p>'+
    '<div class="prog"><div style="width:'+(n/U.steps.length*100)+'%"></div></div><p class="pn">クリアしたレベル　'+n+' / '+U.steps.length+'</p></header>'+
    '<ol class="steps">'+U.steps.map(function(st,i){var c=cleared(i),lv=LV[st.lv];
-    return '<li><a class="step'+(c?' ok':'')+(i===next?' nx':'')+'" href="#s'+(i+1)+'"><span class="no">'+(c?'★':(i+1))+'</span><span class="bd"><b>レベル'+(i+1)+'　'+esc(st.name)+'</b><small>'+esc(st.desc)+'</small><span class="lv '+lv[1]+'">'+lv[0]+'</span>'+(c?'<span class="cnt">クリア '+c+'回</span>':'')+(i===next?'<span class="nxt">つぎはここ</span>':'')+'</span></a></li>'}).join('')+'</ol>';
+    if(!open(i))return '<li><span class="step lk"><span class="no">🔒</span><span class="bd"><b>レベル'+(i+1)+'　'+esc(st.name)+'</b><small>'+esc(st.desc)+'</small><span class="lv '+lv[1]+'">'+lv[0]+'</span><span class="lkm">レベル'+i+'をクリアすると解けます</span></span></span></li>';
+    return '<li><a class="step'+(c?' ok':'')+(i===next?' nx':'')+'" href="#s'+(i+1)+'"><span class="no">'+(c?'★':(i+1))+'</span><span class="bd"><b>レベル'+(i+1)+'　'+esc(st.name)+'</b><small>'+esc(st.desc)+'</small><span class="lv '+lv[1]+'">'+lv[0]+'</span>'+(c?'<span class="cnt">クリア '+c+'回</span>':'')+(i===next?'<span class="nxt">次はここ</span>':'')+'</span></a></li>'}).join('')+'</ol>';
   window.scrollTo(0,0);
  }
  function prob(i){
@@ -121,18 +126,22 @@ function boot(U){
    '<div class="ph"><span class="lv '+lv[1]+'">'+lv[0]+'</span><h2>レベル'+(i+1)+'　'+esc(st.name)+'</h2></div>'+
    '<section class="exam"><p class="ld">'+esc(P.lead)+'</p>'+(P.fig?'<div class="fw">'+P.fig+'</div>':'')+(P.note?'<p class="nt">'+esc(P.note)+'</p>':'')+'</section>'+
    '<div id="parts">'+P.parts.map(function(pt,j){return '<div class="part'+(j?' lock':'')+'" id="pt'+j+'"><p class="pq"><b>（'+(j+1)+'）</b>'+(pt.qh||esc(pt.q))+'</p>'+
-    '<div class="row">'+(pt.pre?'<span class="u">'+esc(pt.pre)+'</span>':'')+'<input class="ans" inputmode="decimal" autocomplete="off" aria-label="（'+(j+1)+'）のこたえ"'+(j?' disabled':'')+'>'+(frac?'<span class="kb"><button type="button" class="kbt" data-ch="/"'+(j?' disabled':'')+' aria-label="分数の線">／</button><button type="button" class="kbt" data-ch="と"'+(j?' disabled':'')+' aria-label="帯分数の「と」">と</button></span>':'')+'<span class="u">'+esc(pt.unit||'')+'</span><button class="go"'+(j?' disabled':'')+'>こたえる</button></div>'+
+    '<div class="row">'+(pt.pre?'<span class="u">'+esc(pt.pre)+'</span>':'')+'<input class="ans" inputmode="decimal" autocomplete="off" aria-label="（'+(j+1)+'）の答え"'+(j?' disabled':'')+'>'+(frac?'<span class="kb"><button type="button" class="kbt" data-ch="/"'+(j?' disabled':'')+' aria-label="分数の線">／</button><button type="button" class="kbt" data-ch="と"'+(j?' disabled':'')+' aria-label="帯分数の「と」">と</button></span>':'')+'<span class="u">'+esc(pt.unit||'')+'</span><button class="go"'+(j?' disabled':'')+'>答える</button></div>'+
     (pt.hints?'<div class="hs"><button class="hb"'+(j?' disabled':'')+'>ヒント（1/'+pt.hints.length+'）</button></div>':'')+'<div class="fb"></div></div>'}).join('')+'</div><div id="end"></div>';
   P.parts.forEach(function(pt,j){
-   var el=document.getElementById('pt'+j),inp=el.querySelector('.ans'),go=el.querySelector('.go'),fb=el.querySelector('.fb'),hb=el.querySelector('.hb'),hn=0;
+   var el=document.getElementById('pt'+j),inp=el.querySelector('.ans'),go=el.querySelector('.go'),fb=el.querySelector('.fb'),hb=el.querySelector('.hb'),hn=0,tries=0,first='',shown=false;
    function steps(){return '<ol>'+pt.steps.map(function(s){return '<li>'+esc(s)+'</li>'}).join('')+'</ol>'}
    function check(){
     var v=parse(inp.value);
-    if(isNaN(v)){fb.className='fb ng';fb.innerHTML='数字を入れてね。分数は 3/4、帯分数は 1と3/4 のように入力できます。';return}
+    if(isNaN(v)){fb.className='fb ng';fb.innerHTML='数字を入力してください。分数は 3/4、帯分数は 1と3/4 のように入力します。';return}
+    var ok=Math.abs(v-pt.ans)<1e-6;tries++;
+    if(!ok){if(tries===1){wrong++;first=inp.value.trim()}
+     fb.className='fb ng';fb.innerHTML='<b class="big">'+(near(v,pt.ans)?'おしい':'もう一度')+'</b>'+(tries>=3&&!shown?'<button type="button" class="hw">考え方を見る</button>':'');
+     var hw=fb.querySelector('.hw');if(hw)hw.onclick=function(){shown=true;hw.outerHTML='<div class="hint">'+steps()+'</div>'};
+     try{inp.select()}catch(e){}return}
     inp.disabled=true;go.disabled=true;if(hb)hb.disabled=true;[].forEach.call(el.querySelectorAll('.kbt'),function(b){b.disabled=true});
-    if(Math.abs(v-pt.ans)<1e-6){fb.className='fb ok';fb.innerHTML='<b class="big">せいかい！</b><details><summary>考え方を見る</summary>'+steps()+'</details>'}
-    else{wrong++;fb.className='fb ng';fb.innerHTML='<b class="big">おしい！</b>　こたえは <b>'+esc((pt.pre||'')+(pt.ansText||fmt(pt.ans))+(pt.unit||''))+'</b>'+steps()}
-    LOG.part(rec,{j:j+1,q:pt.qh?plain(pt.qh):pt.q,a:inp.value.trim(),c:(pt.pre||'')+(pt.ansText||fmt(pt.ans))+(pt.unit||''),ok:Math.abs(v-pt.ans)<1e-6,h:hn});
+    fb.className='fb ok';fb.innerHTML='<b class="big">正解</b><details><summary>考え方を見る</summary>'+steps()+'</details>';
+    LOG.part(rec,{j:j+1,q:pt.qh?plain(pt.qh):pt.q,a:tries>1?first:inp.value.trim(),c:(pt.pre||'')+(pt.ansText||fmt(pt.ans))+(pt.unit||''),ok:tries===1,h:hn,n:tries});
     done++;
     if(j+1<P.parts.length){var nx=document.getElementById('pt'+(j+1));nx.classList.remove('lock');[].forEach.call(nx.querySelectorAll('input,button'),function(b){b.disabled=false});try{nx.querySelector('.ans').focus({preventScroll:true})}catch(e){}}
     else finish();
@@ -148,15 +157,14 @@ function boot(U){
   try{root.querySelector('.ans').focus({preventScroll:true})}catch(e){}
   window.scrollTo(0,0);
   function finish(){
-   var E=document.getElementById('end'),last=i+1>=U.steps.length;LOG.end(rec,!wrong);
-   if(!wrong){store[U.id]['s'+(i+1)]=(store[U.id]['s'+(i+1)]||0)+1;save(store);
-    E.innerHTML='<div class="res ok"><b>レベル'+(i+1)+' クリア！ ★</b><p>'+(cleared(i)>1?'これで'+cleared(i)+'回目のクリア。この型は自分のものになってきたね。':'この型はもうだいじょうぶ。')+'</p><div class="btns">'+(last?'<a class="b1" href="#">レベル一覧へ</a>':'<a class="b1" href="#s'+(i+2)+'">つぎのレベルへ</a>')+'<button class="b2" id="again">数字をかえてもう1回</button></div></div>'}
-   else E.innerHTML='<div class="res ng"><b>おしかった！</b><p>考え方を読んだら、数字をかえてもう1回。ぜんぶ正解でクリアだよ。</p><div class="btns"><button class="b1" id="again">数字をかえてもう1回</button><a class="b2" href="#">レベル一覧へ</a></div></div>';
+   var E=document.getElementById('end'),last=i+1>=U.steps.length;LOG.end(rec,true);
+   store[U.id]['s'+(i+1)]=(store[U.id]['s'+(i+1)]||0)+1;save(store);
+   E.innerHTML='<div class="res ok"><b>クリア！</b><div class="btns">'+(last?'<a class="b1" href="#">レベル一覧へ</a>':'<a class="b1" href="#s'+(i+2)+'">次のレベルへ</a>')+'<button class="b2" id="again">数字を変えてもう1回</button></div></div>';
    document.getElementById('again').onclick=function(){prob(i)};
    E.scrollIntoView({behavior:'smooth',block:'nearest'});
   }
  }
- function route(){var m=location.hash.match(/^#s(\d+)$/);if(m&&U.steps[+m[1]-1])prob(+m[1]-1);else list()}
+ function route(){var m=location.hash.match(/^#s(\d+)$/);if(m&&U.steps[+m[1]-1]&&open(+m[1]-1))prob(+m[1]-1);else{if(m&&location.hash!=='#'){history.replaceState(null,'',location.pathname)}list()}}
  window.addEventListener('hashchange',route);route();
 }
 

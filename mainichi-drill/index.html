@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>合格まいにちドリル</title>
+<title>まいにちドリル</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="drill.css">
@@ -65,7 +65,7 @@ a.unit:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
 .trophy{display:inline-block;margin-left:8px;font-size:13px;font-weight:900;color:#8a5a00;background:linear-gradient(90deg,#fff3b0,#ffd84d);border-radius:99px;padding:2px 10px;box-shadow:0 2px 8px #d9a51455;vertical-align:2px}
 </style></head><body><main>
 <a class="back" href="../">‹ ひろば</a>
-<header class="hero"><h1><span>合格まいにちドリル</span></h1><p>鎌倉国際文理・山手学院の合格へ。小さなステップを1つずつ。</p><div class="mtot" id="mtot"></div></header>
+<header class="hero"><h1><span>まいにちドリル</span></h1><div class="mtot" id="mtot"></div></header>
 
 <section class="menu" id="menu" aria-label="きょうのメニュー">
  <div class="mh"><h2>📌 きょうのメニュー</h2><button class="edit" id="editBtn" type="button">✏️ メニューをえらぶ</button></div>
@@ -133,7 +133,7 @@ a.unit:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
  document.getElementById('mtot').innerHTML=['g','s','b'].map(function(t){return '<span title="'+NM[t]+'メダル">'+MEDAL.svg(t)+'×'+tot[t]+'</span>'}).join('');
  /* 区分の単元がすべて金ならトロフィー */
  [].forEach.call(document.querySelectorAll('.units[data-g]'),function(g){var ms=g.querySelectorAll('[data-m]'),all=ms.length&&[].every.call(ms,function(m){return m.dataset.t==='g'});var h=g.previousElementSibling;if(all&&h&&h.classList.contains('grp')&&!h.querySelector('.trophy'))h.insertAdjacentHTML('beforeend','<span class="trophy">🏆 コンプリート</span>')});
- [].forEach.call(document.querySelectorAll('[data-p]'),function(el){var u=d[el.dataset.p]||{},n=+el.dataset.n,c=0;for(var i=1;i<=n;i++)if(u['s'+i])c++;el.textContent='★ '+c+' / '+n+' レベル'});
+ [].forEach.call(document.querySelectorAll('[data-p]'),function(el){var u=d[el.dataset.p]||{},n=+el.dataset.n,c=0;for(var i=1;i<=n;i++)if(u['s'+i])c++;el.textContent=c+' / '+n});
 })();
 </script>
 <script>

@@ -11,7 +11,7 @@ a{color:var(--lav)}
 .prog div{height:100%;background:linear-gradient(90deg,var(--pink),var(--lav));border-radius:99px}
 .pn{margin:0;font-size:13px;font-weight:700;color:var(--sub)}
 ol.steps{list-style:none;padding:0;margin:18px 0 0;display:grid;gap:12px}
-a.step{display:flex;gap:14px;align-items:flex-start;text-decoration:none;color:var(--ink);background:#fff;border:2px solid #f1e6f6;border-radius:20px;padding:14px 16px;box-shadow:0 6px 18px #c497c514}
+a.step,span.step{display:flex;gap:14px;align-items:flex-start;text-decoration:none;color:var(--ink);background:#fff;border:2px solid #f1e6f6;border-radius:20px;padding:14px 16px;box-shadow:0 6px 18px #c497c514}
 a.step:active{transform:scale(.99)}
 a.step.nx{border-color:var(--sun);box-shadow:0 0 0 4px #fff0cf}
 a.step:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
@@ -61,3 +61,11 @@ button:disabled{opacity:.4;cursor:default}
 .fr>span:first-child{border-bottom:1.6px solid currentColor;padding:0 3px}
 .ex{font-size:21px;letter-spacing:.02em}
 @media(max-width:520px){.exam{padding:14px}.exam .ld{font-size:16px}}
+/* 前のレベルをクリアするまで開かないレベル */
+.step.lk{opacity:.55;cursor:default;filter:grayscale(.7);box-shadow:none}
+.step.lk .no{background:#ddd;font-size:16px}
+.lkm{display:block;font-size:12px;font-weight:700;color:var(--sub,#777);margin-top:4px}
+/* 3回目のまちがいで出す「考え方を見る」 */
+.fb .hw{margin-left:12px;font:inherit;font-weight:700;font-size:14px;border:1.5px solid #ccc;background:#fff;border-radius:10px;padding:4px 12px;cursor:pointer}
+.fb .hint ol{margin:6px 0 0}
+.res .btns{margin-top:12px}
