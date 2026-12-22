@@ -49,6 +49,9 @@
   .qhead{flex:none;text-align:center}
   .qno{display:inline-block;font-size:13px;font-weight:700;color:#fff;background:var(--purple);border-radius:99px;padding:2px 12px}
   .q{font-family:"Klee One",serif;font-size:28px;line-height:1.5;margin:4px 0 8px;color:var(--ink)}
+  .q .yomiK{font-weight:700;padding:0 2px;border-bottom:4px solid var(--hot);color:var(--ink,#2c2626)}
+  .qtag.yomi{background:#d9ecff;color:#245b9a}
+  .zc .y{font-size:12px;color:#7a6f88;font-weight:700;line-height:1.2}
   .q .kata{color:var(--hot);font-weight:600;padding:0 4px;border-radius:6px;
     background:linear-gradient(transparent 62%,var(--yellow) 62%)}
   .stage{flex:1;min-height:0;display:flex;justify-content:center;align-items:flex-start;gap:28px}
@@ -1278,6 +1281,9 @@ body:has(#start.active) header .logo-s{
  #start .rewardrow #zukanBtn{font-size:clamp(14px,1.45vw,19px)!important}
 }
 
+/* v6.0 — お店は12店：6こずつ2段にならべる */
+#start .shops{grid-template-columns:repeat(6,minmax(0,1fr))!important}
+#start #pens{display:grid!important;grid-template-columns:repeat(6,max-content);justify-content:start;gap:8px 10px}
 /* v4.6 — lower jar and progress badge; unify darker storefront outer walls */
 #start .shopcard .jar{
  transform:translateY(20px)!important;
@@ -1657,25 +1663,255 @@ const BANK = [
   ["会議に[ユウシキシャ]を招く","有識者"],
 ];
 
-// ===== お店（100問ごとに1店・全20店）=====
+// ===== 5〜12店（各25問）=====
+// 書き: [問題文, 答え, ペア読み]  読み: [問題文（[漢字]）, ひらがな, ペア名, "r"]
+const BANK2=[
+  // ── 5店 メロン：鎌倉国際レベルの書き
+  [
+    ["校庭を地域の人に[カイホウ]する", "開放", "かいほう"],
+    ["病気が[カイホウ]に向かう", "快方", "かいほう"],
+    ["工場の[キカイ]が動き出す", "機械", "きかい"],
+    ["発表の[キカイ]をのがす", "機会", "きかい"],
+    ["台風に[ソナ]える", "備", "そなえる"],
+    ["仏だんに花を[ソナ]える", "供", "そなえる"],
+    ["[センサバンベツ]の意見が出る", "千差万別"],
+    ["[ジキュウジソク]の生活を送る", "自給自足"],
+    ["[シンキイッテン]してがんばる", "心機一転"],
+    ["銀行にお金を[アズ]ける", "預"],
+    ["雲の間から月が姿を[アラワ]す", "現"],
+    ["重い責任を[オ]う", "負"],
+    ["[イキオ]いよく走り出す", "勢"],
+    ["自分の考えを[ノ]べる", "述"],
+    ["世界の平和を[ネガ]う", "願"],
+    ["道路のはばを[カクチョウ]する", "拡張"],
+    ["くわしい説明を[ショウリャク]する", "省略"],
+    ["学級新聞を[ヘンシュウ]する", "編集"],
+    ["[ケイサツ]官に道をたずねる", "警察"],
+    ["町の人口が[ゾウカ]する", "増加"],
+    ["遠足の[ジュンビ]をする", "準備"],
+    ["[ドクソウ]的な作品をつくる", "独創"],
+    ["[カチ]のある古い絵", "価値"],
+    ["事故の[ゲンイン]を調べる", "原因"],
+    ["めずらしい[ケイケン]をする", "経験"]
+  ],
+  // ── 6店 ピーチ：鎌倉国際レベルの書き
+  [
+    ["自動車を[セイサン]する工場", "生産", "せいさん"],
+    ["電車の運賃を[セイサン]する", "精算", "せいさん"],
+    ["問題を[ト]く", "解", "とく"],
+    ["命の大切さを[ト]く", "説", "とく"],
+    ["[コウメイセイダイ]な試合", "公明正大"],
+    ["[タイキバンセイ]の人", "大器晩成"],
+    ["[デンコウセッカ]の早わざ", "電光石火"],
+    ["友だちに[アヤマ]る", "謝"],
+    ["新しい方法を[ココロ]みる", "試"],
+    ["友だちを家に[マネ]く", "招"],
+    ["畑を[タガヤ]す", "耕"],
+    ["虫歯が[イタ]む", "痛"],
+    ["川に[ソ]って歩く", "沿"],
+    ["[セイジ]のしくみを学ぶ", "政治"],
+    ["[サイバン]所を見学する", "裁判"],
+    ["自動車を外国に[ユシュツ]する", "輸出"],
+    ["大[キボ]な工事が始まる", "規模"],
+    ["科学技術が[ハッテン]する", "発展"],
+    ["図書室の本を[カンリ]する", "管理"],
+    ["機械を[ソウサ]する", "操作"],
+    ["公園の[ジュモク]", "樹木"],
+    ["食品を冷とうで[ホゾン]する", "保存"],
+    ["友だちの作文を[ヒヒョウ]する", "批評"],
+    ["家庭[ホウモン]の日", "訪問"],
+    ["予算を[シュクショウ]する", "縮小"]
+  ],
+  // ── 7店 オレンジ：鎌倉国際レベルの書き
+  [
+    ["夜が[ア]ける", "明", "あける"],
+    ["まどを[ア]けて空気を入れかえる", "開", "あける"],
+    ["米から酒を[ツク]る", "造", "つくる"],
+    ["夕食のカレーを[ツク]る", "作", "つくる"],
+    ["実験の[カテイ]を記録する", "過程", "かてい"],
+    ["[カテイ]科の授業", "家庭", "かてい"],
+    ["[イシンデンシン]で通じ合う", "以心伝心"],
+    ["[ユウメイムジツ]の決まり", "有名無実"],
+    ["[シンショウボウダイ]に話す", "針小棒大"],
+    ["キャプテンがチームを[ヒキ]いる", "率"],
+    ["二人の意見が[コト]なる", "異"],
+    ["かぜを[フセ]ぐ", "防"],
+    ["宿題を先に[ス]ませる", "済"],
+    ["雨で運動会が[ノ]びる", "延"],
+    ["料理の[ザイリョウ]を買う", "材料"],
+    ["[エイセイ]に気をつける", "衛生"],
+    ["みんなで[キョウリョク]する", "協力"],
+    ["中学校の[セイフク]", "制服"],
+    ["[ギモン]をもつ", "疑問"],
+    ["[ヒョウジュン]的な大きさ", "標準"],
+    ["大雨で[ソンガイ]が出る", "損害"],
+    ["やり方を[カイゼン]する", "改善"],
+    ["[ゼンアク]の区別", "善悪"],
+    ["絵の[テンラン]会", "展覧"],
+    ["二つの国が[ジョウヤク]を結ぶ", "条約"]
+  ],
+  // ── 8店 アップル：鎌倉国際レベルの書き
+  [
+    ["桜のさく[ジキ]", "時期", "じき"],
+    ["[ジキ]をおびた鉄", "磁気", "じき"],
+    ["文章を[シュウセイ]する", "修正", "しゅうせい"],
+    ["動物の[シュウセイ]を調べる", "習性", "しゅうせい"],
+    ["作家の[コウエン]を聞く", "講演", "こうえん"],
+    ["市民[コウエン]で遊ぶ", "公園", "こうえん"],
+    ["[ムガムチュウ]で走る", "無我夢中"],
+    ["[オンコチシン]の心", "温故知新"],
+    ["[ゼンダイミモン]の出来事", "前代未聞"],
+    ["遠くの友に心を[ヨ]せる", "寄"],
+    ["おぼれた子を[スク]う", "救"],
+    ["人数を[タシ]かめる", "確"],
+    ["世界[イサン]に登録される", "遺産"],
+    ["冬の夜空の[セイザ]", "星座"],
+    ["おこづかいを[チョキン]する", "貯金"],
+    ["[シボウ]校に合格する", "志望"],
+    ["二つの国が[ドウメイ]を結ぶ", "同盟"],
+    ["祭りを[ケンブツ]する", "見物"],
+    ["相手の意見を[ソンチョウ]する", "尊重"],
+    ["[ハイク]をよむ", "俳句"],
+    ["先生の[キョカ]をもらう", "許可"],
+    ["やかんから[ジョウキ]が出る", "蒸気"],
+    ["[ゲキジョウ]で劇を見る", "劇場"],
+    ["病院で[ケンサ]を受ける", "検査"],
+    ["国語[ジテン]で意味を調べる", "辞典"]
+  ],
+  // ── 9店 ミルク：読み（音読み・訓読みのペア、とくべつな読み）
+  [
+    ["[積雪]が一メートルをこえる", "せきせつ", "積", "r"],
+    ["屋根に雪が[積もる]", "つもる", "積", "r"],
+    ["説明を聞いて[納得]する", "なっとく", "納", "r"],
+    ["税金を[納める]", "おさめる", "納", "r"],
+    ["[貴重]な体験をする", "きちょう", "貴", "r"],
+    ["命は[貴い]ものだ", "とうとい", "貴", "r"],
+    ["選手が[退場]する", "たいじょう", "退", "r"],
+    ["一歩[退く]", "しりぞく", "退", "r"],
+    ["駅前の[群衆]", "ぐんしゅう", "群", "r"],
+    ["羊の[群れ]", "むれ", "群", "r"],
+    ["店の[営業]時間", "えいぎょう", "営", "r"],
+    ["祖父は旅館を[営む]", "いとなむ", "営", "r"],
+    ["[容易]な問題", "ようい", "易", "r"],
+    ["[易しい]問題", "やさしい", "易", "r"],
+    ["今日は[快晴]だ", "かいせい", "快", "r"],
+    ["[快い]風がふく", "こころよい", "快", "r"],
+    ["[果物]を買う", "くだもの", "", "r"],
+    ["山の上からの[景色]", "けしき", "", "r"],
+    ["[眼鏡]をかける", "めがね", "", "r"],
+    ["自分の[部屋]をかたづける", "へや", "", "r"],
+    ["[時計]を見る", "とけい", "", "r"],
+    ["[迷子]を案内する", "まいご", "", "r"],
+    ["[博士]の研究室", "はかせ", "", "r"],
+    ["[七夕]の短ざく", "たなばた", "", "r"],
+    ["[今朝]は早く起きた", "けさ", "", "r"]
+  ],
+  // ── 10店 チョコミント：読み（とくべつな読み、むずかしい読み）
+  [
+    ["[損失]が出る", "そんしつ", "損", "r"],
+    ["体の調子を[損なう]", "そこなう", "損", "r"],
+    ["自転車を[修理]する", "しゅうり", "修", "r"],
+    ["学問を[修める]", "おさめる", "修", "r"],
+    ["[厳格]な父", "げんかく", "厳", "r"],
+    ["[厳か]な式", "おごそか", "厳", "r"],
+    ["ピアノが[上手]だ", "じょうず", "", "r"],
+    ["[河原]で石を拾う", "かわら", "", "r"],
+    ["顔が[真っ赤]になる", "まっか", "", "r"],
+    ["わき出る[清水]", "しみず", "", "r"],
+    ["八月[二十日]", "はつか", "", "r"],
+    ["[大人]になる", "おとな", "", "r"],
+    ["[養蚕]がさかんな地方", "ようさん", "", "r"],
+    ["[貧富]の差", "ひんぷ", "", "r"],
+    ["[机上]の計画", "きじょう", "", "r"],
+    ["神社の[境内]", "けいだい", "", "r"],
+    ["[風情]のある町なみ", "ふぜい", "", "r"],
+    ["[納屋]に道具をしまう", "なや", "", "r"],
+    ["[仮病]を使う", "けびょう", "", "r"],
+    ["食事の[作法]", "さほう", "", "r"],
+    ["候補者が[遊説]する", "ゆうぜい", "", "r"],
+    ["人の[指図]を受ける", "さしず", "", "r"],
+    ["小さな道具を[重宝]する", "ちょうほう", "", "r"],
+    ["[声色]をまねる", "こわいろ", "", "r"],
+    ["町が[再興]される", "さいこう", "", "r"]
+  ],
+  // ── 11店 キャラメル：山手学院レベルの書き
+  [
+    ["社長の[キョシュウ]が注目される", "去就"],
+    ["人口の[スイイ]をグラフにする", "推移"],
+    ["けが人に[ショチ]をする", "処置"],
+    ["計算の[ゴサ]", "誤差"],
+    ["[キチョウ]な資料", "貴重"],
+    ["学校の[エンカク]を調べる", "沿革"],
+    ["友に[チュウコク]する", "忠告"],
+    ["計画を[ショウニン]する", "承認"],
+    ["人間の[ソンゲン]を守る", "尊厳"],
+    ["家計の[シュウシ]", "収支"],
+    ["開会を[センゲン]する", "宣言"],
+    ["工場を[シサツ]する", "視察"],
+    ["クラスで[トウロン]する", "討論"],
+    ["地しんの[タイサク]", "対策"],
+    ["国の[ソンボウ]にかかわる", "存亡"],
+    ["負けて[フンキ]する", "奮起"],
+    ["動物の[ケイトウ]図", "系統"],
+    ["政府を[ヒハン]する", "批判"],
+    ["[カンケツ]に述べる", "簡潔"],
+    ["研究に[センネン]する", "専念"],
+    ["[セイジツ]な人がら", "誠実"],
+    ["先生に[ケイイ]をはらう", "敬意"],
+    ["国民の[ケンリ]", "権利"],
+    ["納税の[ギム]", "義務"],
+    ["[コンナン]を乗りこえる", "困難"]
+  ],
+  // ── 12店 レインボー：山手学院レベルの書き
+  [
+    ["絶めつの[キキ]", "危機"],
+    ["[リンジ]列車が出る", "臨時"],
+    ["[チョメイ]な作家", "著名"],
+    ["将来の[テンボウ]", "展望"],
+    ["書類に[ショメイ]する", "署名"],
+    ["会長に[シュウニン]する", "就任"],
+    ["車の速度を[キセイ]する", "規制"],
+    ["電力を[キョウキュウ]する", "供給"],
+    ["新しい案を[テイアン]する", "提案"],
+    ["決定に[イギ]をとなえる", "異議"],
+    ["生活と[ミッセツ]な関係", "密接"],
+    ["[ゲンミツ]に調べる", "厳密"],
+    ["町を[ジュウオウ]に走る道", "縦横"],
+    ["[カンソ]な式", "簡素"],
+    ["新記録を[ジュリツ]する", "樹立"],
+    ["時代の[チョウリュウ]", "潮流"],
+    ["温泉の[ゲンセン]", "源泉"],
+    ["日本の[コクソウ]地帯", "穀倉"],
+    ["画家の[バンネン]の作品", "晩年"],
+    ["議会の[トウハ]", "党派"],
+    ["仏教の[シュウハ]", "宗派"],
+    ["[キョウド]の料理", "郷土"],
+    ["会議の時間を[エンチョウ]する", "延長"],
+    ["作品を[ハイケン]する", "拝見"],
+    ["説明の一部を[カツアイ]する", "割愛"]
+  ],
+];
+
+// ===== お店（25問ごとに1店・全12店／20問でクリア）=====
+// いまの100問（BANK）は、型がまざるように4店に分ける。5店目からは新しい問題
 const SHOP_DEF=[
-  ['いちご','🍓'],['ぶどう','🍇'],['ソーダ','🫧'],['レモン','🍋'],['メロン','🍈'],
-  ['もも','🍑'],['みかん','🍊'],['りんご','🍎'],['ミルク','🥛'],['チョコミント','🌿'],
-  ['キャラメル','🍮'],['ブルーベリー','🫐'],['さくら','🌸'],['マンゴー','🥭'],['ラムネ','💎'],
-  ['はちみつ','🍯'],['ココア','☕'],['ゆず','🟡'],['パイン','🍍'],['にじいろ','🌈']];
-const SHOP_BANKS=[BANK];               // 2店目以降は問題ができしだい追加
-const SHOP_DISPLAY_NAMES=['ストロベリー','グレープ','ソーダ','レモン','メロン','ピーチ','オレンジ','アップル','ミルク','チョコミント','キャラメル','ブルーベリー','チェリー','マンゴー','ラムネ','ハニー','ココア','ユズ','パイナップル','レインボー'];
+  ['いちご','🍓'],['ぶどう','🍇'],['ソーダ','🫧'],['レモン','🍋'],['メロン','🍈'],['もも','🍑'],
+  ['みかん','🍊'],['りんご','🍎'],['ミルク','🥛'],['チョコミント','🌿'],['キャラメル','🍮'],['にじいろ','🌈']];
+const SHOP_DISPLAY_NAMES=['ストロベリー','グレープ','ソーダ','レモン','メロン','ピーチ','オレンジ','アップル','ミルク','チョコミント','キャラメル','レインボー'];
+const BK={pair:BANK.slice(0,20),yoji:BANK.slice(20,30),kun:BANK.slice(30,55),juku:BANK.slice(55,100)};
+const cut=(a,ns)=>{let k=0;return ns.map(n=>a.slice(k,k+=n));};
+const P1=cut(BK.pair,[6,6,4,4]),P2=cut(BK.yoji,[2,2,3,3]),P3=cut(BK.kun,[6,6,6,7]),P4=cut(BK.juku,[11,11,12,11]);
+const SHOP_BANKS=[0,1,2,3].map(i=>[...P1[i],...P2[i],...P3[i],...P4[i]]).concat(typeof BANK2!=='undefined'?BANK2:[]);
 const SHOPS=SHOP_DEF.map(([name,ic],i)=>({name:SHOP_DISPLAY_NAMES[i]||name,ic,qs:(SHOP_BANKS[i]||[])}));
 const ALL=[];
-SHOPS.forEach((sh,si)=>sh.qs.forEach(q=>ALL.push({s:q[0],a:q[1],g:q[2]||'',shop:si,
+SHOPS.forEach((sh,si)=>sh.qs.forEach(q=>ALL.push({s:q[0],a:q[1],g:q[2]||'',yomi:q[3]==='r',shop:si,
   key:q[1]+'|'+(q[0].match(/\[(.+?)\]/)||['',''])[1]})));
-const need=si=>Math.min(80,Math.ceil(SHOPS[si].qs.length*0.8));  // クリア条件：80問
+const need=si=>Math.min(20,Math.ceil(SHOPS[si].qs.length*0.8));  // クリア条件：25問中20問
 
 // ===== ペンの色（お店クリアで1色ずつ増える）=====
 const PENS=[['くろ','#1d1a17'],['ピンク','#e0559a'],['むらさき','#7a5af0'],['そらいろ','#3d8fe0'],['みどり','#2e9e62'],
-  ['オレンジ','#e8792c'],['あか','#d93a3a'],['こげちゃ','#7b4a2a'],['ふかみどり','#1f6f5c'],['ラベンダー','#9b7fe0'],
-  ['マゼンタ','#c2289b'],['ネイビー','#2b3f8f'],['ターコイズ','#12a3a3'],['ゴールド','#c9971a'],['ローズ','#d9466f'],
-  ['ぶどういろ','#6b2fa3'],['ライム','#6aa31f'],['ココア','#8a5a44'],['さくらいろ','#e57ba8'],['にじいろ','rainbow']];
+  ['オレンジ','#e8792c'],['あか','#d93a3a'],['ネイビー','#2b3f8f'],['ターコイズ','#12a3a3'],['ゴールド','#c9971a'],
+  ['ローズ','#d9466f'],['にじいろ','rainbow']];
 
 // ===== 記録（iPadのブラウザ内に保存）=====
 const SKEY='kanjiCandy.v1';
@@ -1689,8 +1925,16 @@ const yesterday=()=>{const d=new Date();d.setDate(d.getDate()-1);return dstr(d)}
 function markStudyDay(){if(!Array.isArray(S.studyDays))S.studyDays=[];const d=today();if(!S.studyDays.includes(d)){S.studyDays.push(d);save()}}
 const P=q=>S.p[q.key]||(S.p[q.key]={c:0,d:'',w:0});
 const isDone=q=>(S.p[q.key]||{}).c>=2;               // 図鑑入り
+/* v2：一発正解で図鑑入りに変えたので、前の記録で「まちがえずに1回正解」の語を図鑑へ。お店のクリアもつけ直す */
+if((S.v||1)<2){
+  for(const k in S.p){const r=S.p[k];if(r&&r.c===1&&!(r.w>0))r.c=2;}
+  S.cleared=[];S.v=2;
+}
 const curShop=()=>Math.min(S.cleared.length,SHOPS.length-1);
 const doneIn=si=>ALL.filter(q=>q.shop===si&&isDone(q)).length;
+/* クリア済みのお店を、図鑑の数からつけ直す（前から順に） */
+(()=>{const c=[];for(let i=0;i<SHOPS.length;i++){if(SHOPS[i].qs.length&&doneIn(i)>=need(i))c.push(i);else break;}
+  if(c.length>S.cleared.length){S.cleared=c;}save();})();
 
 let queue=[], idx=0, okCount=0, wrong=[], sess={newZ:0};
 let cells=[], undoStack=[], penSeen=false;
@@ -1781,17 +2025,17 @@ $('pens').addEventListener('click',e=>{const b=e.target.closest('[data-pen]');if
 $('startBtn').onclick=()=>begin(omakase());
 $('moreBtn').onclick=()=>begin(omakase());
 $('againBtn').onclick=()=>{$('bar').style.width='0';renderHome();show('start')};
-$('retryWrongBtn').onclick=()=>begin(wrong.slice());
+$('retryWrongBtn').onclick=()=>begin(wrong.slice(),true);   // まちがえた問題のやり直しは「同じ回」として数える
 
 // ===== 図鑑（2回目の正解を「次の日以降」にした問題だけが並ぶ）=====
-const kind=q=>q.g?'💗':[...q.a].length>=4?'🧁':/\]./.test(q.s)&&[...q.a].length===1?'🍬':'🍭';
+const kind=q=>q.yomi?'🍩':q.g?'💗':[...q.a].length>=4?'🧁':/\]./.test(q.s)&&[...q.a].length===1?'🍬':'🍭';
 $('zukanBtn').onclick=()=>{
   const got=ALL.filter(isDone);
   $('zCount').textContent=`${got.length} / ${ALL.length} 個`;
   $('zList').innerHTML=got.length?SHOPS.map((sh,i)=>{
     const g=got.filter(q=>q.shop===i);if(!g.length)return'';
     return `<div class="zshop">${sh.ic} ${sh.name}（${g.length}個）</div><div class="zgrid">`+
-      g.map(q=>`<div class="zc"><div class="e">${kind(q)}</div><div class="k">${q.a}</div></div>`).join('')+'</div>'}).join(''):
+      g.map(q=>q.yomi?`<div class="zc"><div class="e">${kind(q)}</div><div class="k">${(q.s.match(/\[(.+?)\]/)||['',''])[1]}</div><div class="y">${q.a}</div></div>`:`<div class="zc"><div class="e">${kind(q)}</div><div class="k">${q.a}</div></div>`).join('')+'</div>'}).join(''):
     '<div class="zempty">まだキャンディはありません。<br>どんどん解いて、キャンディを集めよう！</div>';
   show('zukan');
 };
@@ -1839,7 +2083,7 @@ $('backupBtn').onclick=()=>{
   };
 };
 
-function begin(list){if(!list.length)return;markStudyDay();queue=list;idx=0;okCount=0;wrong=[];sess={newZ:0};updateScore();show('play');renderQ()}
+function begin(list,retry){if(!list.length)return;markStudyDay();queue=list;idx=0;okCount=0;wrong=[];sess={newZ:0,id:retry&&sess.id?sess.id:Date.now()};updateScore();show('play');renderQ()}
 function updateScore(){$('score').textContent='★ '+okCount}
 
 // 1画面に収まるようにマスの大きさを計算（縦に並べる）
@@ -1858,10 +2102,10 @@ function fitBox(){
 function renderQ(){
   const q=queue[idx],s=q.s,a=q.a,pr=S.p[q.key]||{c:0};
   setState('write');setOverlay(false);$('msg').textContent='';missed=false;
-  $('qno').innerHTML=`第 ${idx+1} 問 / ${queue.length}`+(q.g?'　♪ 同じ読みペア':'')+
+  $('qno').innerHTML=`第 ${idx+1} 問 / ${queue.length}`+(q.yomi?'<span class="qtag yomi">読み：ひらがなで書こう</span>':'')+(q.g?(q.yomi?'　♪ 同じ漢字ペア':'　♪ 同じ読みペア'):'')+
     (pr.c>=2?'<span class="qtag">図鑑にあるよ</span>':'');
   $('bar').style.width=(idx/queue.length*100)+'%';
-  $('qtext').innerHTML=s.replace(/\[(.+?)\]/,'<span class="kata">$1</span>');
+  $('qtext').innerHTML=s.replace(/\[(.+?)\]/,q.yomi?'<span class="yomiK">$1</span>':'<span class="kata">$1</span>');
   const chars=[...a];
   const wc=$('writeCol'), ac=$('ansCol');
   wc.innerHTML='';ac.innerHTML='';cells=[];undoStack=[];
@@ -1935,7 +2179,7 @@ document.querySelectorAll('[data-act]').forEach(b=>b.addEventListener('click',()
 $('checkBtn').onclick=()=>setState('judge');
 $('redoBtn').onclick=()=>{
   if(!missed){missed=true;wrong.push(queue[idx]);  // 1回目でまちがえた問題は記録
-    const r=P(queue[idx]);if(r.c<2){r.c=0;r.d=''}r.w=(r.w||0)+1;save()}
+    const r=P(queue[idx]);r.w=(r.w||0)+1;save()}   // まちがえても、それまでの正解は残す
   clearAll();setState('rewrite');setOverlay(false);
   $('msg').textContent='左の正しい字を見て書き直そう（「重ねる」でお手本が書く欄に出ます）';
 };
@@ -1959,14 +2203,16 @@ function chime(big){
 }
 function stamp(msg){$('stampMsg').textContent=msg||'';const s=$('stamp');s.classList.remove('go');void s.offsetWidth;s.classList.add('go')}
 // 正解の記録（ルールは画面に出さない）
-// ・正解が2回つづいたら図鑑入り。ただし2回目は1回目と別の日でないと数えない
-// ・1回正解したあとにまちがえたら、カウントは0から（まちがいの記録は「書き直す」で行う）
+// ・はじめて出た問題で正解 → すぐ図鑑入り
+// ・一度まちがえた問題 → そのあと正解2回で図鑑入り。2回目は別の回（同じ回のやり直しは数えない）
+// ・まちがえても、それまでの正解は残す
 function record(q){
   const r=P(q),t=today();
   if(r.c>=2)return '';
-  if(r.c===1&&r.d<t){r.c=2;r.d=t;save();sess.newZ++;return '🍭 図鑑に入ったよ！'}
-  if(r.c===1)return '';            // 同じ日の2回目：数えない
-  r.c=1;r.d=t;save();return '';
+  if(r.c===0&&!(r.w>0)){r.c=2;r.d=t;save();sess.newZ++;return '🍭 図鑑に入ったよ！'}
+  if(r.c>=1&&r.sid!==sess.id){r.c=2;r.d=t;save();sess.newZ++;return '🍭 図鑑に入ったよ！'}
+  if(r.c>=1)return '';             // 同じ回の2回目：数えない
+  r.c=1;r.d=t;r.sid=sess.id;save();return '';
 }
 $('okBtn').onclick=()=>{let m='';if(!missed){okCount++;updateScore();m=record(queue[idx])}chime(false);stamp(m);next()}; // ★は1回目で正解したときだけ
 $('doneBtn').onclick=()=>{chime(false);next()};
@@ -1980,7 +2226,7 @@ function next(){
   const n=queue.length;
   $('resScore').textContent=`${okCount} / ${n}`;
   $('resMsg').textContent=okCount===n?'全問正解！すばらしい！':okCount>=n*0.7?'よくできました。まちがえた字をもう一回！':'まちがえた字を練習しよう';
-  $('wrongList').innerHTML=wrong.map(q=>`<div>${q.s.replace(/\[(.+?)\]/,'$1')}<b>${q.a}</b></div>`).join('');
+  $('wrongList').innerHTML=wrong.map(q=>`<div>${q.s.replace(/\[(.+?)\]/,'$1')}<b>${q.yomi?(q.s.match(/\[(.+?)\]/)||['',''])[1]+'（'+q.a+'）':q.a}</b></div>`).join('');
   $('retryWrongBtn').style.display=wrong.length?'':'none';
   const gain=[];
   if(sess.newZ)gain.push(`📖 図鑑に +${sess.newZ} 個`);
