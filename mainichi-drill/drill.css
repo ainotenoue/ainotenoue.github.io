@@ -65,7 +65,13 @@ button:disabled{opacity:.4;cursor:default}
 .step.lk{opacity:.55;cursor:default;filter:grayscale(.7);box-shadow:none}
 .step.lk .no{background:#ddd;font-size:16px}
 .lkm{display:block;font-size:12px;font-weight:700;color:var(--sub,#777);margin-top:4px}
-/* 3回目のまちがいで出す「考え方を見る」 */
+/* 3回目のまちがいで出す「考え方」 */
 .fb .hw{margin-left:12px;font:inherit;font-weight:700;font-size:14px;border:1.5px solid #ccc;background:#fff;border-radius:10px;padding:4px 12px;cursor:pointer}
 .fb .hint ol{margin:6px 0 0}
 .res .btns{margin-top:12px}
+/* 「おしい」は青。答えるたびに判定らんが一瞬光り、何回目の答えかを表示 */
+.fb.ng .big.nr{color:#2f6fd6}
+.fb .yt{margin-left:12px;font-size:13px;font-weight:700;color:var(--sub,#777)}
+.fb.flash{animation:fbf .45s ease-out}
+@keyframes fbf{0%{transform:scale(.97);filter:brightness(1.12)}100%{transform:none;filter:none}}
+.hint.kh b{display:block;margin-bottom:2px}

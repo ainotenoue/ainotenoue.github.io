@@ -131,16 +131,21 @@ function boot(U){
   P.parts.forEach(function(pt,j){
    var el=document.getElementById('pt'+j),inp=el.querySelector('.ans'),go=el.querySelector('.go'),fb=el.querySelector('.fb'),hb=el.querySelector('.hb'),hn=0,tries=0,first='',shown=false;
    function steps(){return '<ol>'+pt.steps.map(function(s){return '<li>'+esc(s)+'</li>'}).join('')+'</ol>'}
+   /* 正解する前に見る「考え方」：答えの数は「？」にかくす */
+   function hidden(){var keys=[],a=fmt(pt.ans);if(pt.ansText)String(pt.ansText).split(/[（()）]/).forEach(function(t){t=t.trim();if(t&&/[0-9]/.test(t))keys.push(t)});keys.push(a);
+    keys.sort(function(x,y){return y.length-x.length});
+    return '<ol>'+pt.steps.map(function(s){s=String(s);keys.forEach(function(k){var e=k.replace(/[.*+?^${}()|[\]\\\/]/g,'\\$&');s=s.replace(new RegExp('(^|[^0-9./と])'+e+'(?![0-9./])','g'),'$1？')});return '<li>'+esc(s)+'</li>'}).join('')+'</ol>'}
    function check(){
     var v=parse(inp.value);
     if(isNaN(v)){fb.className='fb ng';fb.innerHTML='数字を入力してください。分数は 3/4、帯分数は 1と3/4 のように入力します。';return}
     var ok=Math.abs(v-pt.ans)<1e-6;tries++;
     if(!ok){if(tries===1){wrong++;first=inp.value.trim()}
-     fb.className='fb ng';fb.innerHTML='<b class="big">'+(near(v,pt.ans)?'おしい':'もう一度')+'</b>'+(tries>=3&&!shown?'<button type="button" class="hw">考え方を見る</button>':'');
-     var hw=fb.querySelector('.hw');if(hw)hw.onclick=function(){shown=true;hw.outerHTML='<div class="hint">'+steps()+'</div>'};
+     var nr=near(v,pt.ans);fb.className='fb ng';fb.innerHTML='<b class="big'+(nr?' nr':'')+'">'+(nr?'おしい':'もう一度')+'</b><span class="yt">'+tries+'回目の答え：'+esc((pt.pre||'')+inp.value.trim()+(pt.unit||''))+'</span>'+(tries>=3&&!shown?'<button type="button" class="hw">考え方</button>':'');
+     fb.classList.remove('flash');void fb.offsetWidth;fb.classList.add('flash');
+     var hw=fb.querySelector('.hw');if(hw)hw.onclick=function(){shown=true;hw.remove();var d=document.createElement('div');d.className='hint kh';d.innerHTML='<b>考え方</b>'+hidden();fb.parentNode.insertBefore(d,fb.nextSibling)};
      try{inp.select()}catch(e){}return}
     inp.disabled=true;go.disabled=true;if(hb)hb.disabled=true;[].forEach.call(el.querySelectorAll('.kbt'),function(b){b.disabled=true});
-    fb.className='fb ok';fb.innerHTML='<b class="big">正解</b><details><summary>考え方を見る</summary>'+steps()+'</details>';
+    fb.className='fb ok';fb.innerHTML='<b class="big">正解</b><details><summary>考え方</summary>'+steps()+'</details>';var kh=el.querySelector('.kh');if(kh)kh.remove();
     LOG.part(rec,{j:j+1,q:pt.qh?plain(pt.qh):pt.q,a:tries>1?first:inp.value.trim(),c:(pt.pre||'')+(pt.ansText||fmt(pt.ans))+(pt.unit||''),ok:tries===1,h:hn,n:tries});
     done++;
     if(j+1<P.parts.length){var nx=document.getElementById('pt'+(j+1));nx.classList.remove('lock');[].forEach.call(nx.querySelectorAll('input,button'),function(b){b.disabled=false});try{nx.querySelector('.ans').focus({preventScroll:true})}catch(e){}}
