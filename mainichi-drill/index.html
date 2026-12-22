@@ -158,7 +158,7 @@ a.unit:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
 
  }
  function setEdit(on){if(!on){var f=menu.items.filter(Boolean);while(f.length<MAX)f.push(null);if(f.join()!==menu.items.join()){menu.items=f;save()}}editing=on;root.classList.toggle('editing',on);document.body.classList.toggle('editing',on);
-  document.getElementById('editBtn').innerHTML=on?'✓ できあがり':'✏️ 単元を選ぶ';render()}
+  document.getElementById('editBtn').innerHTML=on?'✓ 決定':'✏️ 単元を選ぶ';render()}
  document.getElementById('editBtn').onclick=function(){setEdit(!editing)};
  function place(id,i,from){if(from!==undefined&&from!==null){var t=menu.items[i];menu.items[i]=id;menu.items[from]=t}else{var dup=menu.items.indexOf(id);if(dup>=0&&dup!==i)menu.items[dup]=null;menu.items[i]=id}save();render()}
  function addFirst(id){if(menu.items.indexOf(id)>=0)return;var i=menu.items.indexOf(null);if(i<0)return;place(id,i)}
