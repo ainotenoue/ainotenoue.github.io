@@ -67,8 +67,8 @@ a.unit:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
 <a class="back" href="../">‹ ひろば</a>
 <header class="hero"><h1><span>まいにちドリル</span></h1><div class="mtot" id="mtot"></div></header>
 
-<section class="menu" id="menu" aria-label="今日のメニュー">
- <div class="mh"><h2>📌 今日のメニュー</h2><button class="edit" id="editBtn" type="button">✏️ メニューを選ぶ</button></div>
+<section class="menu" id="menu" aria-label="今日の単元">
+ <div class="mh"><h2>📌 今日の単元</h2><button class="edit" id="editBtn" type="button">✏️ 単元を選ぶ</button></div>
  <div class="slots" id="slots"></div>
  <p class="mhint" id="mhint">長押しでドラッグ、またはタップで追加。✕で外す。</p>
 </section>
@@ -151,14 +151,14 @@ a.unit:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
   slots.innerHTML='';var any=false;
   menu.items.forEach(function(id,i){var sl=document.createElement('div');sl.className='slot';sl.dataset.slot=i;
    if(id&&card(id)){any=true;var c=card(id).cloneNode(true);c.classList.add('in-slot');c.dataset.from=i;var no=document.createElement('span');no.className='no';no.textContent=i+1;c.appendChild(no);sl.appendChild(c);
-    var rm=document.createElement('button');rm.className='rm';rm.type='button';rm.setAttribute('aria-label','メニューから外す');rm.textContent='✕';rm.onclick=function(e){e.preventDefault();menu.items[i]=null;save();render()};sl.appendChild(rm)}
+    var rm=document.createElement('button');rm.className='rm';rm.type='button';rm.setAttribute('aria-label','今日の単元から外す');rm.textContent='✕';rm.onclick=function(e){e.preventDefault();menu.items[i]=null;save();render()};sl.appendChild(rm)}
    else sl.textContent=editing?'＋ ここに入れる':'';
    slots.appendChild(sl)});
-  if(!any&&!editing){var m=document.createElement('p');m.className='empty-msg';m.textContent='まだメニューがありません。「メニューを選ぶ」で、今日やる部屋を決めよう。';slots.innerHTML='';slots.appendChild(m)}
+  if(!any&&!editing){var m=document.createElement('p');m.className='empty-msg';m.textContent='まだ単元がありません。「単元を選ぶ」で今日の単元を決めます。';slots.innerHTML='';slots.appendChild(m)}
 
  }
  function setEdit(on){if(!on){var f=menu.items.filter(Boolean);while(f.length<MAX)f.push(null);if(f.join()!==menu.items.join()){menu.items=f;save()}}editing=on;root.classList.toggle('editing',on);document.body.classList.toggle('editing',on);
-  document.getElementById('editBtn').innerHTML=on?'✓ できあがり':'✏️ メニューを選ぶ';render()}
+  document.getElementById('editBtn').innerHTML=on?'✓ できあがり':'✏️ 単元を選ぶ';render()}
  document.getElementById('editBtn').onclick=function(){setEdit(!editing)};
  function place(id,i,from){if(from!==undefined&&from!==null){var t=menu.items[i];menu.items[i]=id;menu.items[from]=t}else{var dup=menu.items.indexOf(id);if(dup>=0&&dup!==i)menu.items[dup]=null;menu.items[i]=id}save();render()}
  function addFirst(id){if(menu.items.indexOf(id)>=0)return;var i=menu.items.indexOf(null);if(i<0)return;place(id,i)}
