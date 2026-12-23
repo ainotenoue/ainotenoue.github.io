@@ -80,3 +80,12 @@ button:disabled{opacity:.4;cursor:default}
 .ha .hw.kx{margin-top:8px;border-color:#b9a7e0}
 .hint.kz{background:#f1eefb}.hint .ka{margin:6px 0 0;font-weight:800}
 .res.kz{background:#f1eefb;border-color:#d8cff3}.res.kz b{color:var(--ink,#333)}.res.kz p{margin:6px 0 0;font-size:14px}
+/* 例題・穴埋め */
+.hint.ex{background:#f4f7fb}.hint.ex .exl,.hint.ex .exq{margin:6px 0;font-weight:600}.hint.ex .exf svg{max-width:100%;height:auto}
+.ha .exn{margin:10px 0 6px;font-size:14px;font-weight:700;color:var(--ink,#333)}
+.hint.gd{background:#f6f3fd;margin-top:10px}.gl{margin:6px 0 0;padding-left:22px}.gl li{margin:6px 0;line-height:1.7}
+.gl .ga{width:84px;font:inherit;font-size:17px;font-weight:700;text-align:right;padding:2px 8px;margin:0 4px;border:2px solid #b9a7e0;border-radius:8px;background:#fff}
+.gl .gb{margin-left:6px;font:inherit;font-size:13px;font-weight:700;border:0;border-radius:8px;padding:4px 10px;background:#8b6fd1;color:#fff;cursor:pointer}
+.gl .gf{margin-left:8px;font-weight:800}.gl .gf.ok{color:var(--mint,#2e9c7a)}.gl .gf.ng{color:var(--ng,#d0584a)}
+.fb.gd{display:block;background:#f1eefb}.fb.gd .big{color:#6b55b5}
+.hint.ex .exl{font-size:14px;font-weight:600;line-height:1.7}.hint.ex .exq{font-size:15px}.hint.ex ol{font-size:14px}.hint.ex .exv{color:#6b55b5;padding:0 2px}

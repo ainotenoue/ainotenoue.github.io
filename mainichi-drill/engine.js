@@ -101,6 +101,29 @@ function parse(v){v=String(v).trim().replace(/[０-９]/g,function(c){return Str
 
 var LV={w:['ウォームアップ','lw'],k:['鎌倉国際','lk'],y1:['山手 小問','ly'],y2:['山手 大問','ly2']};
 
+/* ---------- 穴埋め：解き方を小さな問いに分ける ----------
+   小問に guide があればそれを使う（文字列＝説明、{t:'…□…',a:数}＝穴埋め。□を文として残したいときは、答えらんの場所を {} で書く）。
+   なければ steps から自動で作る：2つ以上の計算がある式は1回ずつの計算に分け、そのほかは最後の数を□にする。
+   最後は必ず答えの□にする */
+function evalExpr(e){var t=e.replace(/＋/g,'+').replace(/−|－/g,'-').replace(/×/g,'*').replace(/÷/g,'/').replace(/（/g,'(').replace(/）/g,')').replace(/\s/g,'');
+ if(!/^[0-9.+\-*/()]+$/.test(t))return null;
+ var out=[],ops=[],tk=t.match(/\d+(?:\.\d+)?|[+\-*/()]/g),pr={'+':1,'-':1,'*':2,'/':2};
+ tk.forEach(function(x){if(/\d/.test(x))out.push(+x);else if(x==='(')ops.push(x);else if(x===')'){while(ops.length&&ops[ops.length-1]!=='(')out.push(ops.pop());ops.pop()}else{while(ops.length&&ops[ops.length-1]!=='('&&pr[ops[ops.length-1]]>=pr[x])out.push(ops.pop());ops.push(x)}});
+ while(ops.length)out.push(ops.pop());var st=[],steps=[],SY={'+':'＋','-':'−','*':'×','/':'÷'};
+ for(var i=0;i<out.length;i++){var x=out[i];if(typeof x==='number'){st.push(x);continue}var b=st.pop(),a=st.pop();if(a==null||b==null)return null;var r=x==='+'?a+b:x==='-'?a-b:x==='*'?a*b:a/b;r=+r.toFixed(8);steps.push({t:fmt(a)+SY[x]+fmt(b)+'＝□',a:r});st.push(r)}
+ return st.length===1?{v:st[0],steps:steps}:null}
+function autoGuide(pt){var items=[];
+ (pt.steps||[]).forEach(function(s0){var s=String(s0),re=/([0-9（(][0-9.＋−－×÷（）()\s]*[0-9）)])\s*＝\s*(\d+(?:\.\d+)?)(?![0-9./])/g,m,last=0,used=false;
+  while((m=re.exec(s))){var E=evalExpr(m[1]);if(!E||Math.abs(E.v-(+m[2]))>1e-6||!E.steps.length)continue;used=true;var pre=s.slice(last,m.index).trim();if(pre&&!/^[、,\s]*$/.test(pre)){var lb2=items[items.length-1];if(last>0&&lb2&&typeof lb2==='object'&&pre.length<=5&&!/[0-9]/.test(pre))lb2.t+=pre;else items.push(pre)}
+   if(E.steps.length>=2)E.steps.forEach(function(x){items.push(x)});else items.push({t:m[1].trim()+'＝□',a:+m[2]});last=re.lastIndex}
+  if(used){var rest=s.slice(last).trim();if(rest&&!/^[、,\s]*$/.test(rest)){var lb=items[items.length-1];if(lb&&typeof lb==='object'&&rest.length<=5&&!/[0-9]/.test(rest))lb.t+=rest;else items.push(rest)}return}
+  var mm=s.match(/^(.*[＝→：の\s])(\d+と\d+\/\d+|\d+\/\d+|\d+(?:\.\d+)?)([^0-9]{0,6})$/);
+  if(mm&&!/[□]/.test(mm[1])){items.push({t:mm[1]+'□'+mm[3],a:parse(mm[2])});return}
+  items.push(s)});
+ return items}
+function guideOf(pt){var g=(pt.guide||autoGuide(pt)).slice(),lastA=null;for(var i=g.length-1;i>=0;i--)if(typeof g[i]==='object'){lastA=g[i].a;break}
+ if(lastA==null||Math.abs(lastA-pt.ans)>1e-6)g.push({t:'答え：'+(pt.pre||'')+'□'+(pt.unit||''),a:pt.ans,fin:1});else for(var j=g.length-1;j>=0;j--)if(typeof g[j]==='object'){g[j].fin=1;break}
+ return g}
 /* 「おしい」：考えた結果として近い答え（正解の10%以内、または単位の取りちがえで10倍・100倍・1000倍ずれた答え） */
 function near(v,a){if(!isFinite(v)||v===a)return false;var d=Math.abs(v-a),r=Math.abs(a);if(r>0&&d<=r*0.1)return true;if(v!==0&&a!==0&&v/a>0){var q=Math.log(Math.abs(v/a))/Math.LN10;if(Math.abs(q-Math.round(q))<1e-9&&Math.round(q)!==0&&Math.abs(Math.round(q))<=3)return true}return false}
 /* ---------- 画面 ---------- */
@@ -129,22 +152,35 @@ function boot(U){
     '<div class="row">'+(pt.pre?'<span class="u">'+esc(pt.pre)+'</span>':'')+'<input class="ans" inputmode="decimal" autocomplete="off" aria-label="（'+(j+1)+'）の答え"'+(j?' disabled':'')+'>'+(frac?'<span class="kb"><button type="button" class="kbt" data-ch="/"'+(j?' disabled':'')+' aria-label="分数の線">／</button><button type="button" class="kbt" data-ch="と"'+(j?' disabled':'')+' aria-label="帯分数の「と」">と</button></span>':'')+'<span class="u">'+esc(pt.unit||'')+'</span><button class="go"'+(j?' disabled':'')+'>答える</button></div>'+
     (pt.hints?'<div class="hs"><button class="hb"'+(j?' disabled':'')+'>ヒント（1/'+pt.hints.length+'）</button></div>':'')+'<div class="fb"></div></div>'}).join('')+'</div><div id="end"></div>';
   P.parts.forEach(function(pt,j){
-   var el=document.getElementById('pt'+j),inp=el.querySelector('.ans'),go=el.querySelector('.go'),fb=el.querySelector('.fb'),hb=el.querySelector('.hb'),hn=0,tries=0,first='',shown=false;
+   var el=document.getElementById('pt'+j),inp=el.querySelector('.ans'),go=el.querySelector('.go'),fb=el.querySelector('.fb'),hb=el.querySelector('.hb'),hn=0,tries=0,first='',shown=false,assisted=false;
    function steps(){return '<ol>'+pt.steps.map(function(s){return '<li>'+esc(s)+'</li>'}).join('')+'</ol>'}
    /* 正解する前に見る「考え方」：答えの数は「？」にかくす */
    function hidden(){var keys=[],a=fmt(pt.ans);if(pt.ansText)String(pt.ansText).split(/[（()）]/).forEach(function(t){t=t.trim();if(t&&/[0-9]/.test(t))keys.push(t)});keys.push(a);
     keys.sort(function(x,y){return y.length-x.length});
     return '<ol>'+pt.steps.map(function(s){s=String(s);keys.forEach(function(k){var e=k.replace(/[.*+?^${}()|[\]\\\/]/g,'\\$&');s=s.replace(new RegExp('(^|[^0-9./と])'+e+'(?![0-9./])','g'),'$1？')});return '<li>'+esc(s)+'</li>'}).join('')+'</ol>'}
-   /* 手助けの順番：ヒントを全部見て、1回以上答えたら「考え方」（答えは？）。
-      それでもわからなければ「解説」（答えまで）。解説を見た問題はクリアにならず、類題（数字を変えた同じ形の問題）を解いて進む */
+   /* 手助けの順番：ヒントを全部見て、1回以上答えたら「例題」（数字の違う同じ形の問題を、答えまで解いた例）。
+      次に「穴埋めで解く」（自分の問題を小さな問いに分けて、一つずつ自分で答える）。
+      例題・穴埋めを使った問題はクリアにならず、最後に類題をヒントだけで解くとクリア */
    function offerHelp(){if(shown||!tries||(pt.hints&&hn<pt.hints.length))return;if(el.querySelector('.ha'))return;
-    var d=document.createElement('div');d.className='ha';d.innerHTML='<button type="button" class="hw">考え方</button>';fb.parentNode.insertBefore(d,fb.nextSibling);
-    d.querySelector('.hw').onclick=function(){shown=true;d.innerHTML='<div class="hint kh"><b>考え方</b>'+hidden()+'</div><button type="button" class="hw kx">解説を見る</button>';
-     d.querySelector('.kx').onclick=function(){d.innerHTML='<div class="hint kh kz"><b>解説</b>'+steps()+'<p class="ka">答え：'+esc((pt.pre||'')+(pt.ansText||fmt(pt.ans))+(pt.unit||''))+'</p></div>';giveUp()}}}
-   function giveUp(){[].forEach.call(document.querySelectorAll('#parts input,#parts button'),function(b){b.disabled=true});
-    rec.kaisetsu=j+1;LOG.part(rec,{j:j+1,q:pt.qh?plain(pt.qh):pt.q,a:first||inp.value.trim(),c:(pt.pre||'')+(pt.ansText||fmt(pt.ans))+(pt.unit||''),ok:false,h:hn,n:tries,kaisetsu:true});LOG.end(rec,false);
-    var E=document.getElementById('end');E.innerHTML='<div class="res kz"><b>類題</b><p>解説を見た問題はクリアになりません。数字を変えた同じ形の問題を解くと、クリアになります。</p><div class="btns"><button class="b1" id="ruidai">類題を解く</button><a class="b2" href="#">レベル一覧へ</a></div></div>';
-    document.getElementById('ruidai').onclick=function(){prob(i)};setTimeout(function(){try{E.scrollIntoView({behavior:'smooth',block:'center'})}catch(e){}},50)}
+    var d=document.createElement('div');d.className='ha';d.innerHTML='<button type="button" class="hw">例題を見る</button>';fb.parentNode.insertBefore(d,fb.nextSibling);
+    d.querySelector('.hw').onclick=function(){shown=true;assisted=true;var E=null;try{for(var k=0;k<12&&!E;k++){var Q=st.gen(),q=Q.parts[j];if(q&&Math.abs(q.ans-pt.ans)>1e-9)E={P:Q,q:q}}}catch(x){}
+     var h='<div class="hint ex"><b>例題</b><p class="exl">'+esc(E?E.P.lead:'')+'</p>'+(E&&E.P.fig?'<div class="fw exf">'+E.P.fig+'</div>':'')+(E?'<p class="exq">（'+(j+1)+'）'+(E.q.qh||esc(E.q.q))+'</p><ol>'+guideOf(E.q).map(function(x){if(typeof x==='string')return '<li>'+esc(x)+'</li>';var v='<b class="exv">'+esc(fmt(x.a))+'</b>',ps=x.t.indexOf('{}')>=0?x.t.split('{}'):x.t.split('□');return '<li>'+esc(ps[0])+v+esc(ps.slice(1).join('□'))+'</li>'}).join('')+'</ol>':'')+'</div>';
+     d.innerHTML=h+'<p class="exn">自分の問題に戻って、同じやり方で解く。わからなければ、穴埋めで一つずつ。</p><button type="button" class="hw kx">穴埋めで解く</button>';
+     d.querySelector('.kx').onclick=function(){this.remove();fill(d)}}}
+   function fill(d){var G=guideOf(pt),k=0,box=document.createElement('div');box.className='hint gd';box.innerHTML='<b>穴埋めで解く</b><ol class="gl"></ol>';d.appendChild(box);var ol=box.querySelector('ol');
+    [].forEach.call(el.querySelectorAll('.row input,.row button,.hs button'),function(b){b.disabled=true});
+    function maskT(t){if(pt.guide)return t;var keys=[fmt(pt.ans)];if(pt.ansText)String(pt.ansText).split(/[（()）]/).forEach(function(x){x=x.trim();if(x&&/[0-9]/.test(x))keys.push(x)});keys.sort(function(x,y){return y.length-x.length});
+     keys.forEach(function(k){var e=k.replace(/[.*+?^${}()|[\]\\\/]/g,'\\$&');t=t.replace(new RegExp('(^|[^0-9./と])'+e+'(?![0-9./])','g'),'$1？')});return t}
+    function next(){while(k<G.length&&typeof G[k]==='string'){var li=document.createElement('li');li.textContent=maskT(G[k]);ol.appendChild(li);k++}
+     if(k>=G.length){solvedBy();return}var g=G[k],li=document.createElement('li'),ps=g.t.indexOf('{}')>=0?g.t.split('{}'):g.t.split('□'),n=0;li.className='gq';
+     if(!g.fin){ps=ps.map(maskT)}li.innerHTML=esc(ps[0])+'<input class="ga" inputmode="decimal" autocomplete="off" aria-label="空らん">'+esc(ps.slice(1).join('□'))+' <button type="button" class="gb">答える</button><span class="gf"></span>';ol.appendChild(li);
+     var gi=li.querySelector('.ga'),gb=li.querySelector('.gb'),gf=li.querySelector('.gf');try{gi.focus({preventScroll:true})}catch(e){}
+     function ck(){var v=parse(gi.value);if(isNaN(v)){gf.textContent='数字を入力';return}n++;
+      if(Math.abs(v-g.a)<1e-6){gi.disabled=true;gb.remove();gf.className='gf ok';gf.textContent='✓';k++;next();return}
+      gf.className='gf ng';gf.textContent=n>=3?'＝'+fmt(g.a):'もう一度';if(n>=3){gi.value=fmt(g.a);gi.disabled=true;gb.remove();k++;setTimeout(next,600)}else try{gi.select()}catch(e){}}
+     gb.onclick=ck;gi.addEventListener('keydown',function(e){if(e.key==='Enter')ck()})}
+    next()}
+   function solvedBy(){inp.value=(pt.ansText&&!/[（(]/.test(pt.ansText))?pt.ansText:fmt(pt.ans);complete(true)}
    function check(){
     var v=parse(inp.value);
     if(isNaN(v)){fb.className='fb ng';fb.innerHTML='数字を入力してください。分数は 3/4、帯分数は 1と3/4 のように入力します。';return}
@@ -153,9 +189,14 @@ function boot(U){
      var nr=near(v,pt.ans);fb.className='fb ng';fb.innerHTML='<b class="big'+(nr?' nr':'')+'">'+(nr?'おしい':'もう一度')+'</b><span class="yt">'+tries+'回目の答え：'+esc((pt.pre||'')+inp.value.trim()+(pt.unit||''))+'</span>'; 
      fb.classList.remove('flash');void fb.offsetWidth;fb.classList.add('flash');offerHelp();
      try{inp.select()}catch(e){}return}
+    complete(false);
+   }
+   function complete(byGuide){
     inp.disabled=true;go.disabled=true;if(hb)hb.disabled=true;[].forEach.call(el.querySelectorAll('.kbt'),function(b){b.disabled=true});
-    fb.className='fb ok';fb.innerHTML='<b class="big">正解</b><details><summary>考え方</summary>'+steps()+'</details>';var kh=el.querySelector('.ha');if(kh)kh.remove();
-    LOG.part(rec,{j:j+1,q:pt.qh?plain(pt.qh):pt.q,a:tries>1?first:inp.value.trim(),c:(pt.pre||'')+(pt.ansText||fmt(pt.ans))+(pt.unit||''),ok:tries===1,h:hn,n:tries});
+    if(byGuide){fb.className='fb gd';fb.innerHTML='<b class="big">穴埋めで解いた</b>'}
+    else{fb.className='fb ok';fb.innerHTML='<b class="big">正解</b><details><summary>考え方</summary>'+steps()+'</details>';var kh=el.querySelector('.ha');if(kh)kh.remove()}
+    LOG.part(rec,{j:j+1,q:pt.qh?plain(pt.qh):pt.q,a:tries>0?first||inp.value.trim():inp.value.trim(),c:(pt.pre||'')+(pt.ansText||fmt(pt.ans))+(pt.unit||''),ok:tries===1&&!byGuide,h:hn,n:tries,assist:assisted||undefined});
+    if(assisted)rec.assist=true;
     done++;
     if(j+1<P.parts.length){var nx=document.getElementById('pt'+(j+1));nx.classList.remove('lock');[].forEach.call(nx.querySelectorAll('input,button'),function(b){b.disabled=false});try{nx.querySelector('.ans').focus({preventScroll:true})}catch(e){}}
     else finish();
@@ -171,7 +212,9 @@ function boot(U){
   try{root.querySelector('.ans').focus({preventScroll:true})}catch(e){}
   window.scrollTo(0,0);
   function finish(){
-   var E=document.getElementById('end'),last=i+1>=U.steps.length;LOG.end(rec,true);
+   var E=document.getElementById('end'),last=i+1>=U.steps.length;
+   if(rec.assist){LOG.end(rec,false);E.innerHTML='<div class="res kz"><b>類題</b><p>例題・穴埋めを使った問題はクリアになりません。数字を変えた同じ形の問題を解くと、クリアになります。</p><div class="btns"><button class="b1" id="ruidai">類題を解く</button><a class="b2" href="#">レベル一覧へ</a></div></div>';document.getElementById('ruidai').onclick=function(){prob(i)};return}
+   LOG.end(rec,true);
    store[U.id]['s'+(i+1)]=(store[U.id]['s'+(i+1)]||0)+1;save(store);
    E.innerHTML='<div class="res ok"><b>クリア！</b><div class="btns">'+(last?'<a class="b1" href="#">レベル一覧へ</a>':'<a class="b1" href="#s'+(i+2)+'">次のレベルへ</a>')+'<button class="b2" id="again">数字を変えてもう1回</button></div></div>';
    document.getElementById('again').onclick=function(){prob(i)};
@@ -182,5 +225,5 @@ function boot(U){
  window.addEventListener('hashchange',route);route();
 }
 
-window.DH={ri:ri,pick:pick,gcd:gcd,lcm:lcm,fmt:fmt,search:search,S:S,fit:fit,graph:graph,unit:unit,boot:boot,KEY:KEY,LOG:LOG,plain:plain,migrate:function(){return migrate3(migrate2(migrate(load())))}};
+window.DH={guideOf:guideOf,ri:ri,pick:pick,gcd:gcd,lcm:lcm,fmt:fmt,search:search,S:S,fit:fit,graph:graph,unit:unit,boot:boot,KEY:KEY,LOG:LOG,plain:plain,migrate:function(){return migrate3(migrate2(migrate(load())))}};
 })();

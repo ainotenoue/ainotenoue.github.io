@@ -66,7 +66,7 @@ td.n{text-align:right;white-space:nowrap}
 
 <section class="box"><h2>単元ごとの取り組み</h2><div class="tw"><table id="units"></table></div></section>
 
-<section class="box"><h2>取り組んだ順番</h2><p class="sub">緑＝全問正解（クリア）、赤＝まちがいあり、灰＝とちゅうでやめた。📄＝プリント（紙）で解いた記録、📖＝解説を見た（類題へ）</p><div id="seq"></div></section>
+<section class="box"><h2>取り組んだ順番</h2><p class="sub">緑＝全問正解（クリア）、赤＝まちがいあり、灰＝とちゅうでやめた。📄＝プリント（紙）で解いた記録、📖＝例題・穴埋めを使った（類題へ）</p><div id="seq"></div></section>
 
 <section class="box"><h2>まちがえた問題</h2><div id="mis"></div></section>
 
@@ -113,7 +113,7 @@ td.n{text-align:right;white-space:nowrap}
   document.getElementById('units').innerHTML='<tr><th>単元</th><th>挑戦</th><th>クリア</th><th>小問のまちがい</th><th>取り組んだ回数（クリア/挑戦）</th></tr>'+Object.keys(U).map(function(n){var u=U[n];
    return '<tr><td>'+esc(n)+'</td><td class="n">'+u.n+'</td><td class="n">'+u.c+'</td><td class="n'+(u.w?' ng':'')+'">'+u.w+' / '+u.p+'</td><td>'+Object.keys(u.steps).sort(function(a,b){return a-b}).map(function(s){var x=u.steps[s];return '<span class="tag" title="'+esc(x.name)+'">'+(n==='食塩水'?esc(x.name.split('：')[1]||x.name):'S'+s)+' '+x.c+'/'+x.n+'</span>'}).join(' ')+'</td></tr>'}).join('');
   /* 順番 */
-  document.getElementById('seq').innerHTML='<div class="seq">'+rs.map(function(r){var st=status(r);return '<span class="'+st+'" title="'+esc(r.sn)+'">'+hm(r.t)+' '+(r.src==='paper'?'📄':'')+(r.kaisetsu?'📖':'')+esc(r.ut)+((r.u==='shokuensui'&&/：/.test(r.sn))?'':' S'+r.s)+'</span>'}).join('')+'</div>';
+  document.getElementById('seq').innerHTML='<div class="seq">'+rs.map(function(r){var st=status(r);return '<span class="'+st+'" title="'+esc(r.sn)+'">'+hm(r.t)+' '+(r.src==='paper'?'📄':'')+((r.kaisetsu||r.assist)?'📖':'')+esc(r.ut)+((r.u==='shokuensui'&&/：/.test(r.sn))?'':' S'+r.s)+'</span>'}).join('')+'</div>';
   /* まちがい */
   var ms=[];rs.forEach(function(r){r.parts.forEach(function(p){if(!p.ok)ms.push([r,p])})});
   document.getElementById('mis').innerHTML=ms.length?ms.map(function(x){var r=x[0],p=x[1];
