@@ -117,7 +117,7 @@ function boot(U){
    '<div class="prog"><div style="width:'+(n/U.steps.length*100)+'%"></div></div><p class="pn">クリアしたレベル　'+n+' / '+U.steps.length+'</p></header>'+
    '<ol class="steps">'+U.steps.map(function(st,i){var c=cleared(i),lv=LV[st.lv];
     if(!open(i))return '<li><span class="step lk"><span class="no">🔒</span><span class="bd"><b>レベル'+(i+1)+'　'+esc(st.name)+'</b><small>'+esc(st.desc)+'</small><span class="lv '+lv[1]+'">'+lv[0]+'</span><span class="lkm">レベル'+i+'をクリアすると解けます</span></span></span></li>';
-    return '<li><a class="step'+(c?' ok':'')+(i===next?' nx':'')+'" href="#s'+(i+1)+'"><span class="no">'+(c?'★':(i+1))+'</span><span class="bd"><b>レベル'+(i+1)+'　'+esc(st.name)+'</b><small>'+esc(st.desc)+'</small><span class="lv '+lv[1]+'">'+lv[0]+'</span>'+(c?'<span class="cnt">クリア '+c+'回</span>':'')+(i===next?'<span class="nxt">次はここ</span>':'')+'</span></a></li>'}).join('')+'</ol>';
+    return '<li><a class="step'+(c?' ok':'')+(i===next?' nx':'')+'" href="#s'+(i+1)+'"><span class="no">'+(c?'★':(i+1))+'</span><span class="bd"><b>レベル'+(i+1)+'　'+esc(st.name)+'</b><small>'+esc(st.desc)+'</small><span class="lv '+lv[1]+'">'+lv[0]+'</span>'+(c?'<span class="cnt">クリア '+c+'回</span>':'')+''+'</span></a></li>'}).join('')+'</ol>';
   window.scrollTo(0,0);
  }
  function prob(i){
