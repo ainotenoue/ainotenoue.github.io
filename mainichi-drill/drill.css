@@ -75,3 +75,8 @@ button:disabled{opacity:.4;cursor:default}
 .fb.flash{animation:fbf .45s ease-out}
 @keyframes fbf{0%{transform:scale(.97);filter:brightness(1.12)}100%{transform:none;filter:none}}
 .hint.kh b{display:block;margin-bottom:2px}
+/* 手助け：考え方（答えは？）→ 解説（答えまで）→ 類題 */
+.ha{margin-top:8px}.ha .hw{margin:0;font:inherit;font-weight:700;font-size:14px;border:1.5px solid #ccc;background:#fff;border-radius:10px;padding:5px 14px;cursor:pointer}
+.ha .hw.kx{margin-top:8px;border-color:#b9a7e0}
+.hint.kz{background:#f1eefb}.hint .ka{margin:6px 0 0;font-weight:800}
+.res.kz{background:#f1eefb;border-color:#d8cff3}.res.kz b{color:var(--ink,#333)}.res.kz p{margin:6px 0 0;font-size:14px}
