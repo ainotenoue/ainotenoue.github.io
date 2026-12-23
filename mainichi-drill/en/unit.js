@@ -24,9 +24,9 @@ var steps=[
   var g=DH.gcd(th,360),fr=(th/g)+'/'+(360/g),area=r*r*3.14*th/360,arc=2*r*3.14*th/360;
   var xs=[O[0],A[0],B[0]],ys=[O[1],A[1],B[1]],minx=Math.min.apply(0,xs),maxx=Math.max.apply(0,xs),miny=Math.min.apply(0,ys);
   return {lead:'下の図は、半径'+r+'cm、中心角'+th+'°のおうぎ形です。円周率は3.14とします。次の問いに答えなさい。',fig:'<svg class="fig" viewBox="'+Math.floor(minx-50)+' '+Math.floor(Math.min(miny,O[1]-rr)-20)+' '+Math.ceil(maxx-minx+100)+' '+Math.ceil(O[1]-Math.min(miny,O[1]-rr)+50)+'" role="img" aria-label="問題の図" style="max-width:380px">'+s+'</svg>',
-   parts:[{q:'個のおうぎ形の面積は何cm²ですか。',ans:area,unit:'cm²',steps:['中心角'+th+'°は、円の '+th+'/360＝'+fr,r+'×'+r+'×3.14×'+fr+'＝'+DH.fmt(area)]},
+   parts:[{q:'このおうぎ形の面積は何cm²ですか。',ans:area,unit:'cm²',steps:['中心角'+th+'°は、円の '+th+'/360＝'+fr,r+'×'+r+'×3.14×'+fr+'＝'+DH.fmt(area)]},
     {q:'曲線部分（弧）の長さは何cmですか。',ans:arc,unit:'cm',steps:[(2*r)+'×3.14×'+fr+'＝'+DH.fmt(arc)]},
-    {q:'個のおうぎ形の周りの長さは何cmですか。',ans:arc+2*r,unit:'cm',hints:['周りは、弧と半径2本でできている。'],steps:[DH.fmt(arc)+'＋'+r+'×2＝'+DH.fmt(arc+2*r)]}]}})}},
+    {q:'このおうぎ形の周りの長さは何cmですか。',ans:arc+2*r,unit:'cm',hints:['周りは、弧と半径2本でできている。'],steps:[DH.fmt(arc)+'＋'+r+'×2＝'+DH.fmt(arc+2*r)]}]}})}},
 
 /* 7 円・おうぎ形 */{name:'円とおうぎ形の面積',lv:'k',desc:'大きい図形から、いらない部分を引く。3.14は最後にまとめてかける。',
  gen:function(){if(Math.random()<1/3){var r0=pick([4,6,8,10,12]),R=95,c=[160,115],P=function(k){var t=(-90+45*k)*Math.PI/180;return [c[0]+R*Math.cos(t),c[1]+R*Math.sin(t)]};
@@ -63,8 +63,8 @@ var steps=[
   var cv=2*r*3.14,per=cv+2*L,ar=2*r*L+r*r*3.14;
   return {lead:'下の図は、縦'+(2*r)+'cm、横'+L+'cmの長方形の両はしに、半円をつけた図形です。円周率は3.14とします。次の問いに答えなさい。',fig:S.svg(Math.round(x2+rr+60),Math.round(oy+2*rr+24),s),
    parts:[{q:'両はしの曲線部分の長さの和は何cmですか。',ans:cv,unit:'cm',hints:['両はしの半円を合わせると、直径'+(2*r)+'cmの円が1つできる。'],steps:['2つの半円で直径'+(2*r)+'cmの円1つ分',(2*r)+'×3.14＝'+DH.fmt(cv)]},
-    {q:'個の図形の周りの長さは何cmですか。',ans:per,unit:'cm',steps:['まっすぐな部分は'+L+'cmが2本',DH.fmt(cv)+'＋'+L+'×2＝'+DH.fmt(per)]},
-    {q:'個の図形の面積は何cm²ですか。',ans:ar,unit:'cm²',steps:['長方形：'+(2*r)+'×'+L+'＝'+(2*r*L),'円1つ分：'+r+'×'+r+'×3.14＝'+DH.fmt(r*r*3.14),(2*r*L)+'＋'+DH.fmt(r*r*3.14)+'＝'+DH.fmt(ar)]}]}}},
+    {q:'この図形の周りの長さは何cmですか。',ans:per,unit:'cm',steps:['まっすぐな部分は'+L+'cmが2本',DH.fmt(cv)+'＋'+L+'×2＝'+DH.fmt(per)]},
+    {q:'この図形の面積は何cm²ですか。',ans:ar,unit:'cm²',steps:['長方形：'+(2*r)+'×'+L+'＝'+(2*r*L),'円1つ分：'+r+'×'+r+'×3.14＝'+DH.fmt(r*r*3.14),(2*r*L)+'＋'+DH.fmt(r*r*3.14)+'＝'+DH.fmt(ar)]}]}}},
 
 /* E 3.14まとめ */{name:'3.14をまとめる計算',lv:'y1',desc:'3.14は最後に1回だけかける。計算ミスがへって速くなる。',
  gen:function(){return search(function(){var Rr=ri(5,12),r=ri(2,Rr-2);var band=(Rr*Rr-r*r)*3.14/4,per=2*(Rr-r)+(2*Rr+2*r)*3.14/4;

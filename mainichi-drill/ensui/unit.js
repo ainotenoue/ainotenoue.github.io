@@ -72,6 +72,6 @@ steps.splice(5,0,
   var s='<path d="M'+cx+' '+cy+' L'+A[0]+' '+A[1]+' A'+Rr+' '+Rr+' 0 '+(a>180?1:0)+' 1 '+B[0]+' '+B[1]+' Z" fill="#fff6e0" stroke="#222" stroke-width="2"/>'+S.dot([cx,cy],2.5)+S.text([cx,cy-18],a+'°',{size:14,bold:true})+S.text([(cx+B[0])/2+12,(cy+B[1])/2+12],l+'cm',{size:14});
   return {lead:'円すいの展開図をかいたところ、側面のおうぎ形は半径'+l+'cm、中心角'+a+'°になりました。次の問いに答えなさい。ただし、円周率は3.14とします。',fig:S.svg(2*Rr+40,Math.round(cy+(a>180?Rr*Math.max(0,-Math.cos(a/2*Math.PI/180)):0)+30),s,'側面のおうぎ形'),
    parts:[{q:'底面の円の半径は何cmですか。',ans:r,unit:'cm',hints:['おうぎ形の弧の長さ＝底面の円周。','中心角/360 ＝ 半径/母線。'],steps:[l+'×'+a+'÷360＝'+r]},
-    {q:'個の円すいの表面積は何cm²ですか。',ans:pi(l*r+r*r),unit:'cm²',steps:['側面：'+l+'×'+r+'×3.14','底面：'+r+'×'+r+'×3.14','（'+(l*r)+'＋'+(r*r)+'）×3.14＝'+pi(l*r+r*r)]}]}})}});
+    {q:'この円すいの表面積は何cm²ですか。',ans:pi(l*r+r*r),unit:'cm²',steps:['側面：'+l+'×'+r+'×3.14','底面：'+r+'×'+r+'×3.14','（'+(l*r)+'＋'+(r*r)+'）×3.14＝'+pi(l*r+r*r)]}]}})}});
 DH.boot({id:'ensui',icon:'🍦',title:'円すい・回転体',lead:'円すいの体積のウォームアップから、台形の回転体まで8レベル。',steps:steps});
 })();

@@ -19,8 +19,8 @@ var steps=[
 /* 1 */{name:'水そうの容積とリットル',lv:'w',desc:'水そうのウォームアップ。1L＝1000cm³。',
  gen:function(){return search(function(){var a=10*ri(3,8),b=10*ri(2,5),c=10*ri(2,5),V=a*b*c,Lt=V/1000,q=pick([2,3,4,5,6,8,10,12]);if(Lt%q)return null;
   return {lead:'下の図のような、内のりが横'+a+'cm、おく行き'+b+'cm、深さ'+c+'cmの直方体の水そうがあります。次の問いに答えなさい。',fig:tank(a,b,c,0),
-   parts:[{q:'個の水そうの容積は何cm³ですか。',ans:V,unit:'cm³',steps:[a+'×'+b+'×'+c+'＝'+V]},
-    {q:'個の水そうの容積は何Lですか。',ans:Lt,unit:'L',steps:['1L＝1000cm³',V+'÷1000＝'+Lt+'L']},
+   parts:[{q:'この水そうの容積は何cm³ですか。',ans:V,unit:'cm³',steps:[a+'×'+b+'×'+c+'＝'+V]},
+    {q:'この水そうの容積は何Lですか。',ans:Lt,unit:'L',steps:['1L＝1000cm³',V+'÷1000＝'+Lt+'L']},
     {q:'からの水そうに毎分'+q+'Lずつ水を入れると、何分でいっぱいになりますか。',ans:Lt/q,unit:'分',steps:[Lt+'÷'+q+'＝'+(Lt/q)+'分']}]}})}},
 
 /* 2 */{name:'水の深さの変わり方',lv:'w',desc:'1分で上がる高さ＝1分に入る水の量÷底面積。',
