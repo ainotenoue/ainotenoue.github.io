@@ -140,7 +140,7 @@ function boot(U){
    '<div class="prog"><div style="width:'+(n/U.steps.length*100)+'%"></div></div><p class="pn">クリアしたレベル　'+n+' / '+U.steps.length+'</p></header>'+
    '<ol class="steps">'+U.steps.map(function(st,i){var c=cleared(i),lv=LV[st.lv];
     if(!open(i))return '<li><span class="step lk"><span class="no">🔒</span><span class="bd"><b>レベル'+(i+1)+'　'+esc(st.name)+'</b><small>'+esc(st.desc)+'</small><span class="lv '+lv[1]+'">'+lv[0]+'</span><span class="lkm">レベル'+i+'をクリアすると解けます</span></span></span></li>';
-    return '<li><a class="step'+(c?' ok':'')+(i===next?' nx':'')+'" href="#s'+(i+1)+'"><span class="no">'+(c?'★':(i+1))+'</span><span class="bd"><b>レベル'+(i+1)+'　'+esc(st.name)+'</b><small>'+esc(st.desc)+'</small><span class="lv '+lv[1]+'">'+lv[0]+'</span>'+(c?'<span class="cnt">クリア '+c+'回</span>':'')+''+'</span></a></li>'}).join('')+'</ol>';
+    var bl=c&&(store[U.id]['a'+(i+1)]||0)>=c;return '<li><a class="step'+(c?(bl?' ok okb':' ok'):'')+(i===next?' nx':'')+'" href="#s'+(i+1)+'"><span class="no">'+(c?'★':(i+1))+'</span><span class="bd"><b>レベル'+(i+1)+'　'+esc(st.name)+'</b><small>'+esc(st.desc)+'</small><span class="lv '+lv[1]+'">'+lv[0]+'</span>'+(c?'<span class="cnt">クリア '+c+'回</span>':'')+''+'</span></a></li>'}).join('')+'</ol>';
   window.scrollTo(0,0);
  }
  function prob(i){
@@ -158,14 +158,14 @@ function boot(U){
    function hidden(){var keys=[],a=fmt(pt.ans);if(pt.ansText)String(pt.ansText).split(/[（()）]/).forEach(function(t){t=t.trim();if(t&&/[0-9]/.test(t))keys.push(t)});keys.push(a);
     keys.sort(function(x,y){return y.length-x.length});
     return '<ol>'+pt.steps.map(function(s){s=String(s);keys.forEach(function(k){var e=k.replace(/[.*+?^${}()|[\]\\\/]/g,'\\$&');s=s.replace(new RegExp('(^|[^0-9./と])'+e+'(?![0-9./])','g'),'$1？')});return '<li>'+esc(s)+'</li>'}).join('')+'</ol>'}
-   /* 手助けの順番：ヒントを全部見て、1回以上答えたら「例題」（数字の違う同じ形の問題を、答えまで解いた例）。
-      次に「穴埋めで解く」（自分の問題を小さな問いに分けて、一つずつ自分で答える）。
-      例題・穴埋めを使った問題はクリアにならず、最後に類題をヒントだけで解くとクリア */
+   /* 手助けの順番：ヒントを全部見て、1回以上答えたら「解説」（この問題の手順を一段ずつ）。
+      次に「穴埋めで解く」（同じ手順を、空らんに自分で答えながら進む）。
+      解説・穴埋めを使って解いてもクリア（★は薄い青）。次のレベルへそのまま進める */
    function offerHelp(){if(shown||!tries||(pt.hints&&hn<pt.hints.length))return;if(el.querySelector('.ha'))return;
-    var d=document.createElement('div');d.className='ha';d.innerHTML='<button type="button" class="hw">例題を見る</button>';fb.parentNode.insertBefore(d,fb.nextSibling);
-    d.querySelector('.hw').onclick=function(){shown=true;assisted=true;var E=null;try{for(var k=0;k<12&&!E;k++){var Q=st.gen(),q=Q.parts[j];if(q&&Math.abs(q.ans-pt.ans)>1e-9)E={P:Q,q:q}}}catch(x){}
-     var h='<div class="hint ex"><b>例題</b><p class="exl">'+esc(E?E.P.lead:'')+'</p>'+(E&&E.P.fig?'<div class="fw exf">'+E.P.fig+'</div>':'')+(E?'<p class="exq">（'+(j+1)+'）'+(E.q.qh||esc(E.q.q))+'</p><ol>'+guideOf(E.q).map(function(x){if(typeof x==='string')return '<li>'+esc(x)+'</li>';var v='<b class="exv">'+esc(fmt(x.a))+'</b>',ps=x.t.indexOf('{}')>=0?x.t.split('{}'):x.t.split('□');return '<li>'+esc(ps[0])+v+esc(ps.slice(1).join('□'))+'</li>'}).join('')+'</ol>':'')+'</div>';
-     d.innerHTML=h+'<p class="exn">自分の問題に戻って、同じやり方で解く。わからなければ、穴埋めで一つずつ。</p><button type="button" class="hw kx">穴埋めで解く</button>';
+    var d=document.createElement('div');d.className='ha';d.innerHTML='<button type="button" class="hw">解説を見る</button>';fb.parentNode.insertBefore(d,fb.nextSibling);
+    d.querySelector('.hw').onclick=function(){shown=true;assisted=true;
+     var h='<div class="hint ex"><b>解説</b><ol>'+guideOf(pt).map(function(x){if(typeof x==='string')return '<li>'+esc(x)+'</li>';var v='<b class="exv">'+esc(fmt(x.a))+'</b>',ps=x.t.indexOf('{}')>=0?x.t.split('{}'):x.t.split('□');return '<li>'+esc(ps[0])+v+esc(ps.slice(1).join('□'))+'</li>'}).join('')+'</ol></div>';
+     d.innerHTML=h+'<p class="exn">解説を読んだら、穴埋めで自分の手で解く。</p><button type="button" class="hw kx">穴埋めで解く</button>';
      d.querySelector('.kx').onclick=function(){this.remove();fill(d)}}}
    function fill(d){var G=guideOf(pt),k=0,box=document.createElement('div');box.className='hint gd';box.innerHTML='<b>穴埋めで解く</b><ol class="gl"></ol>';d.appendChild(box);var ol=box.querySelector('ol');
     [].forEach.call(el.querySelectorAll('.row input,.row button,.hs button'),function(b){b.disabled=true});
@@ -213,9 +213,8 @@ function boot(U){
   window.scrollTo(0,0);
   function finish(){
    var E=document.getElementById('end'),last=i+1>=U.steps.length;
-   if(rec.assist){LOG.end(rec,false);E.innerHTML='<div class="res kz"><b>類題</b><p>例題・穴埋めを使った問題はクリアになりません。数字を変えた同じ形の問題を解くと、クリアになります。</p><div class="btns"><button class="b1" id="ruidai">類題を解く</button><a class="b2" href="#">レベル一覧へ</a></div></div>';document.getElementById('ruidai').onclick=function(){prob(i)};return}
    LOG.end(rec,true);
-   store[U.id]['s'+(i+1)]=(store[U.id]['s'+(i+1)]||0)+1;save(store);
+   store[U.id]['s'+(i+1)]=(store[U.id]['s'+(i+1)]||0)+1;if(rec.assist)store[U.id]['a'+(i+1)]=(store[U.id]['a'+(i+1)]||0)+1;save(store);
    E.innerHTML='<div class="res ok"><b>クリア！</b><div class="btns">'+(last?'<a class="b1" href="#">レベル一覧へ</a>':'<a class="b1" href="#s'+(i+2)+'">次のレベルへ</a>')+'<button class="b2" id="again">数字を変えてもう1回</button></div></div>';
    document.getElementById('again').onclick=function(){prob(i)};
    E.scrollIntoView({behavior:'smooth',block:'nearest'});
