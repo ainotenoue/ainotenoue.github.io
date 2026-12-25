@@ -193,7 +193,7 @@ function boot(U){
    }
    function complete(byGuide){
     inp.disabled=true;go.disabled=true;if(hb)hb.disabled=true;[].forEach.call(el.querySelectorAll('.kbt'),function(b){b.disabled=true});
-    if(byGuide){fb.className='fb gd';fb.innerHTML='<b class="big">穴埋めで解いた</b>'}
+    if(byGuide){fb.className='fb gd';fb.innerHTML='<b class="big">正解</b>'}
     else{fb.className='fb ok';fb.innerHTML='<b class="big">正解</b><details><summary>考え方</summary>'+steps()+'</details>';var kh=el.querySelector('.ha');if(kh)kh.remove()}
     LOG.part(rec,{j:j+1,q:pt.qh?plain(pt.qh):pt.q,a:tries>0?first||inp.value.trim():inp.value.trim(),c:(pt.pre||'')+(pt.ansText||fmt(pt.ans))+(pt.unit||''),ok:tries===1&&!byGuide,h:hn,n:tries,assist:assisted||undefined});
     if(assisted)rec.assist=true;

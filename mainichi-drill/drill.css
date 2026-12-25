@@ -87,7 +87,7 @@ button:disabled{opacity:.4;cursor:default}
 .gl .ga{width:84px;font:inherit;font-size:17px;font-weight:700;text-align:right;padding:2px 8px;margin:0 4px;border:2px solid #b9a7e0;border-radius:8px;background:#fff}
 .gl .gb{margin-left:6px;font:inherit;font-size:13px;font-weight:700;border:0;border-radius:8px;padding:4px 10px;background:#8b6fd1;color:#fff;cursor:pointer}
 .gl .gf{margin-left:8px;font-weight:800}.gl .gf.ok{color:var(--mint,#2e9c7a)}.gl .gf.ng{color:var(--ng,#d0584a)}
-.fb.gd{display:block;background:#f1eefb}.fb.gd .big{color:#6b55b5}
+.fb.gd{display:block;background:#f1eefb}.fb.gd .big{color:#d0342c}
 .hint.ex .exl{font-size:14px;font-weight:600;line-height:1.7}.hint.ex .exq{font-size:15px}.hint.ex ol{font-size:14px}.hint.ex .exv{color:#6b55b5;padding:0 2px}
 /* 解説・穴埋めを使ってクリアしたレベル：薄い青の丸に星 */
 .step.ok.okb .no{background:#bfe0f7;color:#2f6fa8}

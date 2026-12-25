@@ -40,6 +40,10 @@ td.n{text-align:right;white-space:nowrap}
 .seq span{font-size:12px;border-radius:4px;padding:1px 6px;background:#f1f1f4}
 .seq span.c{background:#e3f4ea;color:#1f6d47}
 .seq span.x{background:#fbe5e2;color:#9b3127}
+.seq span.a{background:#dcecf9;color:#2f6fa8}
+.tag.as{background:#dcecf9;color:#2f6fa8}
+td.n.as{color:#2f6fa8;font-weight:700}
+.mx td.c.kb{background:#bfe0f7;color:#1f4f7a}
 @media(max-width:640px){.kpi{grid-template-columns:repeat(2,1fr)}}
 .mx{border-collapse:separate;border-spacing:3px;width:auto;font-size:13px}
 .mx th,.mx td{border:0;padding:0;vertical-align:middle;background:none}
@@ -56,7 +60,7 @@ td.n{text-align:right;white-space:nowrap}
 <h1>学習記録（保護者用）</h1>
 <p class="sub">この端末で解いた記録です。小問ごとの答え・正誤・ヒント使用回数を自動で保存しています（最新3,000件まで）。</p>
 
-<section class="box"><h2>レベルごとの取り組み（全期間）</h2><div class="lg"><span><i style="background:#8fd3ae"></i>クリアしたことがある</span><span><i style="background:#ffd9a8"></i>取り組んだがまだクリアなし</span><span><i style="background:#f1f2f5"></i>まだ</span></div><p class="sub">数字は取り組んだ回数です（プリントで解いた分もふくむ）。</p><p class="sub" id="pts"></p><div class="tw"><table class="mx" id="mx"></table></div></section>
+<section class="box"><h2>レベルごとの取り組み（全期間）</h2><div class="lg"><span><i style="background:#8fd3ae"></i>クリアしたことがある</span><span><i style="background:#bfe0f7"></i>解説ありでのみクリア</span><span><i style="background:#ffd9a8"></i>取り組んだがまだクリアなし</span><span><i style="background:#f1f2f5"></i>まだ</span></div><p class="sub">数字は取り組んだ回数です（プリントで解いた分もふくむ）。</p><p class="sub" id="pts"></p><div class="tw"><table class="mx" id="mx"></table></div></section>
 <section class="box"><h2>日付</h2><div class="days" id="days"></div></section>
 
 <section class="box" id="daybox">
@@ -66,7 +70,7 @@ td.n{text-align:right;white-space:nowrap}
 
 <section class="box"><h2>単元ごとの取り組み</h2><div class="tw"><table id="units"></table></div></section>
 
-<section class="box"><h2>取り組んだ順番</h2><p class="sub">緑＝全問正解（クリア）、赤＝まちがいあり、灰＝とちゅうでやめた。📄＝プリント（紙）で解いた記録、📖＝例題・穴埋めを使った（類題へ）</p><div id="seq"></div></section>
+<section class="box"><h2>取り組んだ順番</h2><p class="sub">緑＝クリア、青＝解説ありでクリア、赤＝まちがいあり、灰＝とちゅうでやめた。📄＝プリント（紙）で解いた記録、📖＝例題・穴埋めを使った（類題へ）</p><div id="seq"></div></section>
 
 <section class="box"><h2>まちがえた問題</h2><div id="mis"></div></section>
 
@@ -84,9 +88,9 @@ td.n{text-align:right;white-space:nowrap}
   ['🏃 速さとグラフ',[['hayasa','速さとグラフ'],['tokei','時計算'],['suiso','水そうとグラフ']]],
   ['📐 平面図形',[['kakudo','角度'],['menseki','面積'],['en','円とおうぎ形'],['hi','比'],['mijika','身近な場面の面積']]],
   ['🧊 立体',[['taiseki','体積と表面積'],['tenkai','展開図とさいころ'],['tsumiki','積み木'],['ensui','円すい・回転体']]]],N=8,C={};
-  LOG.forEach(function(r){if(!r.parts||!r.parts.length||!r.s)return;if(r.u==='shokuensui'&&/：/.test(r.sn))return;var k=r.u+'|'+r.s;C[k]=C[k]||{n:0,c:0};C[k].n++;if(r.end&&r.end.clear)C[k].c++});
+  LOG.forEach(function(r){if(!r.parts||!r.parts.length||!r.s)return;if(r.u==='shokuensui'&&/：/.test(r.sn))return;var k=r.u+'|'+r.s;C[k]=C[k]||{n:0,c:0,a:0};C[k].n++;if(r.end&&r.end.clear){C[k].c++;if(r.assist)C[k].a++}});
   var h='<tr><th></th>';for(var i=1;i<=N;i++)h+='<th class="l">'+i+'</th>';h+='</tr>';
-  G.forEach(function(g){h+='<tr><th class="g" colspan="'+(N+1)+'">'+g[0]+'</th></tr>';g[1].forEach(function(u){h+='<tr><td class="u">'+u[1]+'</td>';for(var i=1;i<=N;i++){var x=C[u[0]+'|'+i];h+='<td class="c'+(x?(x.c?' k':' t'):'')+'" title="'+(x?'取り組み'+x.n+'回・クリア'+x.c+'回':'まだ')+'">'+(x?x.n:'')+'</td>'}h+='</tr>'})});
+  G.forEach(function(g){h+='<tr><th class="g" colspan="'+(N+1)+'">'+g[0]+'</th></tr>';g[1].forEach(function(u){h+='<tr><td class="u">'+u[1]+'</td>';for(var i=1;i<=N;i++){var x=C[u[0]+'|'+i];h+='<td class="c'+(x?(x.c?(x.a>=x.c?' kb':' k'):' t'):'')+'" title="'+(x?'取り組み'+x.n+'回・クリア'+x.c+'回'+(x.a?'（うち解説あり'+x.a+'回）':''):'まだ')+'">'+(x?x.n:'')+'</td>'}h+='</tr>'})});
   document.getElementById('mx').innerHTML=h;
   /* 得点（レベル6＝1点、7＝2点、8＝3点）・GOLD（10点で1枚）・ハンコ（全8レベルクリア） */
   var st={};try{st=JSON.parse(localStorage.getItem('mdrill-v1'))||{}}catch(e){}var pt=0,hk=0;G.forEach(function(g){g[1].forEach(function(u){var x=st[u[0]]||{},all=true;for(var k=1;k<=8;k++)if(!x['s'+k])all=false;if(all)hk++;pt+=(x.s6?1:0)+(x.s7?2:0)+(x.s8?3:0)})});
@@ -99,25 +103,28 @@ td.n{text-align:right;white-space:nowrap}
  var keys=Object.keys(byDay).sort().reverse();
  var dz=document.getElementById('days');
  if(!keys.length){document.querySelector('main').insertAdjacentHTML('beforeend','');dz.innerHTML='<p class="empty">まだ記録がありません。ドリルを解くと、ここに表示されます。</p>';}
- function wrongs(r){return r.parts.filter(function(p){return !p.ok}).length}
- function status(r){return r.end?(r.end.clear?'c':'x'):(wrongs(r)?'x':'')}
+ /* 小問の結果：ok＝1回目で正解、assist＝解説・穴埋めを使って正解、それ以外＝まちがえてから正解 */
+ function wrongs(r){return r.parts.filter(function(p){return !p.ok&&!p.assist}).length}
+ function helps(r){return r.parts.filter(function(p){return p.assist}).length}
+ function status(r){return r.end?(r.end.clear?(r.assist?'a':'c'):'x'):(wrongs(r)?'x':'')}
  function showDay(k){
   [].forEach.call(dz.children,function(b){b.classList.toggle('on',b.dataset.k===k)});
   var rs=byDay[k]||[],parts=[];rs.forEach(function(r){parts=parts.concat(r.parts)});
-  var okN=parts.filter(function(p){return p.ok}).length,clr=rs.filter(function(r){return r.end&&r.end.clear}).length;
+  var okN=parts.filter(function(p){return p.ok}).length,asN=parts.filter(function(p){return p.assist}).length,clr=rs.filter(function(r){return r.end&&r.end.clear}).length;
   var t0=Math.min.apply(0,rs.map(function(r){return r.t})),t1=Math.max.apply(0,rs.map(function(r){var l=r.parts[r.parts.length-1];return (r.end&&r.end.t)||l.t}));
   document.getElementById('dtitle').textContent=wd(k)+'　'+hm(t0)+'〜'+hm(t1);
-  document.getElementById('kpi').innerHTML=[[rs.length,'問題（レベル）'],[clr,'クリア'],[parts.length,'小問'],[parts.length?Math.round(okN/parts.length*100)+'%':'-','正答率'],[parts.length-okN,'まちがえた小問']].map(function(x){return '<div><b>'+x[0]+'</b><span>'+x[1]+'</span></div>'}).join('');
+  document.getElementById('kpi').innerHTML=[[rs.length,'問題（レベル）'],[clr,'クリア'],[parts.length,'小問'],[parts.length?Math.round(okN/parts.length*100)+'%':'-','正答率'],[parts.length-okN-asN,'まちがえた小問'],[asN,'解説ありで正解']].map(function(x){return '<div><b>'+x[0]+'</b><span>'+x[1]+'</span></div>'}).join('');
   /* 単元ごと */
-  var U={};rs.forEach(function(r){var u=U[r.ut]=U[r.ut]||{n:0,c:0,w:0,p:0,steps:{}};u.n++;if(r.end&&r.end.clear)u.c++;u.w+=wrongs(r);u.p+=r.parts.length;var s=u.steps[r.s]=u.steps[r.s]||{n:0,c:0,name:r.sn};s.n++;if(r.end&&r.end.clear)s.c++});
-  document.getElementById('units').innerHTML='<tr><th>単元</th><th>挑戦</th><th>クリア</th><th>小問のまちがい</th><th>取り組んだ回数（クリア/挑戦）</th></tr>'+Object.keys(U).map(function(n){var u=U[n];
-   return '<tr><td>'+esc(n)+'</td><td class="n">'+u.n+'</td><td class="n">'+u.c+'</td><td class="n'+(u.w?' ng':'')+'">'+u.w+' / '+u.p+'</td><td>'+Object.keys(u.steps).sort(function(a,b){return a-b}).map(function(s){var x=u.steps[s];return '<span class="tag" title="'+esc(x.name)+'">'+(n==='食塩水'?esc(x.name.split('：')[1]||x.name):'S'+s)+' '+x.c+'/'+x.n+'</span>'}).join(' ')+'</td></tr>'}).join('');
+  var U={};rs.forEach(function(r){var u=U[r.ut]=U[r.ut]||{n:0,c:0,w:0,p:0,as:0,steps:{}};u.n++;if(r.end&&r.end.clear)u.c++;u.w+=wrongs(r);u.as+=helps(r);u.p+=r.parts.length;var s=u.steps[r.s]=u.steps[r.s]||{n:0,c:0,name:r.sn};s.n++;if(r.end&&r.end.clear)s.c++});
+  document.getElementById('units').innerHTML='<tr><th>単元</th><th>挑戦</th><th>クリア</th><th>小問のまちがい</th><th>解説ありで正解</th><th>取り組んだ回数（クリア/挑戦）</th></tr>'+Object.keys(U).map(function(n){var u=U[n];
+   return '<tr><td>'+esc(n)+'</td><td class="n">'+u.n+'</td><td class="n">'+u.c+'</td><td class="n'+(u.w?' ng':'')+'">'+u.w+' / '+u.p+'</td><td class="n'+(u.as?' as':'')+'">'+u.as+'</td><td>'+Object.keys(u.steps).sort(function(a,b){return a-b}).map(function(s){var x=u.steps[s];return '<span class="tag" title="'+esc(x.name)+'">'+(n==='食塩水'?esc(x.name.split('：')[1]||x.name):'S'+s)+' '+x.c+'/'+x.n+'</span>'}).join(' ')+'</td></tr>'}).join('');
   /* 順番 */
   document.getElementById('seq').innerHTML='<div class="seq">'+rs.map(function(r){var st=status(r);return '<span class="'+st+'" title="'+esc(r.sn)+'">'+hm(r.t)+' '+(r.src==='paper'?'📄':'')+((r.kaisetsu||r.assist)?'📖':'')+esc(r.ut)+((r.u==='shokuensui'&&/：/.test(r.sn))?'':' S'+r.s)+'</span>'}).join('')+'</div>';
   /* まちがい */
   var ms=[];rs.forEach(function(r){r.parts.forEach(function(p){if(!p.ok)ms.push([r,p])})});
+  /* 解説・穴埋めを使った小問も、ここに「解説ありで正解」として出す */
   document.getElementById('mis').innerHTML=ms.length?ms.map(function(x){var r=x[0],p=x[1];
-   return '<div class="mis"><div class="hd">'+hm(p.t)+'　'+(r.src==='paper'?'📄紙　':'')+esc(r.ut)+((r.u==='shokuensui'&&/：/.test(r.sn))?'':'　レベル'+r.s)+'「'+esc(r.sn)+'」<span class="tag">'+esc(r.lv)+'</span>'+(p.h?'<span class="tag">ヒント'+p.h+'回</span>':'')+'</div>'+
+   return '<div class="mis"><div class="hd">'+hm(p.t)+'　'+(r.src==='paper'?'📄紙　':'')+esc(r.ut)+((r.u==='shokuensui'&&/：/.test(r.sn))?'':'　レベル'+r.s)+'「'+esc(r.sn)+'」<span class="tag">'+esc(r.lv)+'</span>'+(p.h?'<span class="tag">ヒント'+p.h+'回</span>':'')+(p.assist?'<span class="tag as">解説ありで正解</span>':'')+'</div>'+
     '<div class="q">（'+p.j+'）'+esc(p.q)+'</div><div class="ans"><span>子どもの答え</span><span class="ng">'+esc(p.a||'（空欄）')+'</span><span>正しい答え</span><span class="ok">'+esc(p.c)+'</span></div>'+
     (r.lead?'<details><summary>問題文</summary>'+esc(r.lead)+'</details>':'')+'</div>'}).join(''):'<p class="empty">この日のまちがいはありません。</p>';
  }
@@ -126,11 +133,11 @@ td.n{text-align:right;white-space:nowrap}
  /* 全期間の弱点 */
  var W={};LOG.forEach(function(r){if(!r.parts||!r.parts.length)return;var k=r.ut+'|'+r.s;var w=W[k]=W[k]||{ut:r.ut,s:r.s,sn:r.sn,n:0,c:0,m:0,p:0,last:0};w.n++;if(r.end&&r.end.clear)w.c++;w.p+=r.parts.length;w.m+=wrongs(r);w.last=Math.max(w.last,r.t)});
  var wl=Object.keys(W).map(function(k){return W[k]}).filter(function(w){return w.m>0}).sort(function(a,b){return b.m-a.m||b.last-a.last}).slice(0,20);
- document.getElementById('weak').innerHTML=wl.length?'<tr><th>単元</th><th>レベル</th><th>挑戦</th><th>クリア</th><th>小問のまちがい</th><th>最後に取り組んだ日</th></tr>'+wl.map(function(w){
+ document.getElementById('weak').innerHTML=wl.length?'<tr><th>単元</th><th>レベル</th><th>挑戦</th><th>クリア</th><th>小問のまちがい</th><th>解説ありで正解</th><th>最後に取り組んだ日</th></tr>'+wl.map(function(w){
   return '<tr><td>'+esc(w.ut)+'</td><td>'+(w.ut==='食塩水'?'':'S'+w.s+' ')+esc(w.sn)+'</td><td class="n">'+w.n+'</td><td class="n">'+w.c+'</td><td class="n ng">'+w.m+' / '+w.p+'</td><td>'+wd(dkey(w.last))+'</td></tr>'}).join(''):'<tr><td class="empty">まちがいの記録はまだありません。</td></tr>';
  /* CSV */
  document.getElementById('csv').onclick=function(){var rows=[['日付','時刻','単元','レベル','レベル名','難易度','小問','問題','子どもの答え','正しい答え','正誤','ヒント回数','レベル結果']];
-  LOG.forEach(function(r){(r.parts||[]).forEach(function(p){rows.push([dkey(p.t),hm(p.t),r.ut,(r.u==='shokuensui'&&/：/.test(r.sn))?'':r.s,r.sn,r.lv,p.j,p.q,p.a,p.c,p.ok?'○':'×',p.h||0,r.end?(r.end.clear?'クリア':'まちがいあり'):'とちゅう'])})});
+  LOG.forEach(function(r){(r.parts||[]).forEach(function(p){rows.push([dkey(p.t),hm(p.t),r.ut,(r.u==='shokuensui'&&/：/.test(r.sn))?'':r.s,r.sn,r.lv,p.j,p.q,p.a,p.c,p.ok?'○':(p.assist?'解説あり':'×'),p.h||0,r.end?(r.end.clear?(r.assist?'クリア（解説あり）':'クリア'):'まちがいあり'):'とちゅう'])})});
   var csv='\ufeff'+rows.map(function(r){return r.map(function(c){c=String(c==null?'':c);return /[",\n]/.test(c)?'"'+c.replace(/"/g,'""')+'"':c}).join(',')}).join('\n');
   var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='まいにちドリル記録_'+dkey(Date.now())+'.csv';document.body.appendChild(a);a.click();a.remove()};
  document.getElementById('clr').onclick=function(){if(confirm('学習記録をすべて消します。★やメニューは消えません。よろしいですか？')){try{localStorage.removeItem('mdrill-log')}catch(e){}location.reload()}};
