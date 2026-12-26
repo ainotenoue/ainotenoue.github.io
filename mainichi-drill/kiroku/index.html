@@ -55,7 +55,7 @@ td.n.as{color:#2f6fa8;font-weight:700}
 .mx td.c.k.m6{background:linear-gradient(135deg,#f3c29a,#b86e3c);color:#fff}.mx td.c.k.m7{background:linear-gradient(135deg,#ffffff,#a8b0bd);color:#2f3744}.mx td.c.k.m8{background:linear-gradient(135deg,#fff3a0,#d9a514);color:#5c3b00}
 .mx th.l.m6{color:#b86e3c}.mx th.l.m7{color:#7d8696}.mx th.l.m8{color:#c48a08}
 .lg{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--sub);margin:6px 0 4px}.lg i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:4px}
-.mx td.c{border-bottom:6px solid #e2e3e8}.mx td.c.bw{border-bottom-color:#e8a35c}.mx td.c.bk{border-bottom-color:#4f74b8}.mx td.c.by1{border-bottom-color:#4fbf9a}.mx td.c.by2{border-bottom-color:#1f6b56}
+.mx td.c{border-bottom:7px solid #e2e3e8}.mx td.c.bw{border-bottom-color:#f5c518}.mx td.c.bk{border-bottom-color:#1fb5d6}.mx td.c.by1{border-bottom-color:#34b44a}.mx td.c.by2{border-bottom-color:#e5483a}
 .mx td.c{cursor:pointer}.mx td.c.sel{outline:2px solid #333;outline-offset:1px}
 .lg2 i{height:5px;border-radius:2px;width:18px}
 #mxinfo{min-height:1.6em;margin:8px 0 0;font-size:13px;color:var(--ink);background:#f6f6f9;border-radius:8px;padding:8px 12px}
@@ -66,7 +66,7 @@ td.n.as{color:#2f6fa8;font-weight:700}
 <h1>学習記録（保護者用）</h1>
 <p class="sub">この端末で解いた記録です。小問ごとの答え・正誤・ヒント使用回数を自動で保存しています（最新3,000件まで）。</p>
 
-<section class="box"><h2>レベルごとの取り組み（全期間）</h2><div class="lg"><span><i style="background:#6b55b5"></i>クリアしたことがある</span><span><i style="background:#cfc4f2"></i>解説ありでのみクリア</span><span><i style="background:#f8d3da"></i>取り組んだがまだクリアなし</span><span><i style="background:#f1f2f5"></i>まだ</span></div><p class="sub">数字は取り組んだ回数です（プリントで解いた分もふくむ）。</p><div class="lg lg2"><span>マスの下の色：</span><span><i style="background:#e8a35c"></i>ウォームアップ</span><span><i style="background:#4f74b8"></i>鎌倉国際</span><span><i style="background:#4fbf9a"></i>山手 小問</span><span><i style="background:#1f6b56"></i>山手 大問</span></div><div class="tw"><table class="mx" id="mx"></table></div><p id="mxinfo">マスをタップすると、問題名と学校レベルが出ます。</p></section>
+<section class="box"><h2>レベルごとの取り組み（全期間）</h2><div class="lg"><span><i style="background:#6b55b5"></i>クリアしたことがある</span><span><i style="background:#cfc4f2"></i>解説ありでのみクリア</span><span><i style="background:#f8d3da"></i>取り組んだがまだクリアなし</span><span><i style="background:#f1f2f5"></i>まだ</span></div><p class="sub">数字は取り組んだ回数です（プリントで解いた分もふくむ）。</p><div class="lg lg2"><span>マスの下の色：</span><span><i style="background:#f5c518"></i>ウォームアップ</span><span><i style="background:#1fb5d6"></i>鎌倉国際</span><span><i style="background:#34b44a"></i>山手 小問</span><span><i style="background:#e5483a"></i>山手 大問</span></div><div class="tw"><table class="mx" id="mx"></table></div><p id="mxinfo">マスをタップすると、問題名と学校レベルが出ます。</p></section>
 <section class="box"><h2>日付</h2><div class="days" id="days"></div></section>
 
 <section class="box" id="daybox">
@@ -109,7 +109,7 @@ var LVN={w:'ウォームアップ',k:'鎌倉国際',y1:'山手 小問',y2:'山�
   var st={};try{st=JSON.parse(localStorage.getItem('mdrill-v1'))||{}}catch(e){}var pt=0,hk=0;G.forEach(function(g){g[1].forEach(function(u){var x=st[u[0]]||{},all=true;for(var k=1;k<=8;k++)if(!x['s'+k])all=false;if(all)hk++;if(x.s8)pt++})});
   /* 学校レベル別：何レベル中いくつクリアしたか（★の記録から） */
   var SUM={k:[0,0,0],y1:[0,0,0],y2:[0,0,0]};G.forEach(function(g){g[1].forEach(function(u){var R=window.__REG[u[0]],x=st[u[0]]||{};if(!R)return;R.steps.forEach(function(sp,k){var z=SUM[sp.lv];if(!z)return;z[0]++;var c=x['s'+(k+1)]||0;if(c){z[1]++;if((x['a'+(k+1)]||0)>=c)z[2]++}})})});
-  document.getElementById('lvsum').innerHTML=[['k','鎌倉国際','#4f74b8'],['y1','山手 小問','#4fbf9a'],['y2','山手 大問','#1f6b56']].map(function(t){var z=SUM[t[0]];return '<div style="border-left-color:'+t[2]+'"><b>'+t[1]+'</b><span>'+z[1]+' / '+z[0]+'</span> レベル<small>'+(z[0]?Math.round(z[1]/z[0]*100):0)+'%クリア'+(z[2]?'（うち解説ありのみ '+z[2]+'）':'')+'</small></div>'}).join('');
+  document.getElementById('lvsum').innerHTML=[['k','鎌倉国際','#1fb5d6'],['y1','山手 小問','#34b44a'],['y2','山手 大問','#e5483a']].map(function(t){var z=SUM[t[0]];return '<div style="border-left-color:'+t[2]+'"><b>'+t[1]+'</b><span>'+z[1]+' / '+z[0]+'</span> レベル<small>'+(z[0]?Math.round(z[1]/z[0]*100):0)+'%クリア'+(z[2]?'（うち解説ありのみ '+z[2]+'）':'')+'</small></div>'}).join('');
 })();
  function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
  function dkey(t){var d=new Date(t);return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
