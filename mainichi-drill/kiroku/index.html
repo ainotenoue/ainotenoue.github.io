@@ -92,9 +92,9 @@ td.n.as{color:#2f6fa8;font-weight:700}
   var h='<tr><th></th>';for(var i=1;i<=N;i++)h+='<th class="l">'+i+'</th>';h+='</tr>';
   G.forEach(function(g){h+='<tr><th class="g" colspan="'+(N+1)+'">'+g[0]+'</th></tr>';g[1].forEach(function(u){h+='<tr><td class="u">'+u[1]+'</td>';for(var i=1;i<=N;i++){var x=C[u[0]+'|'+i];h+='<td class="c'+(x?(x.c?(x.a>=x.c?' kb':' k'):' t'):'')+'" title="'+(x?'取り組み'+x.n+'回・クリア'+x.c+'回'+(x.a?'（うち解説あり'+x.a+'回）':''):'まだ')+'">'+(x?x.n:'')+'</td>'}h+='</tr>'})});
   document.getElementById('mx').innerHTML=h;
-  /* 得点（レベル6＝1点、7＝2点、8＝3点）・GOLD（10点で1枚）・ハンコ（全8レベルクリア） */
-  var st={};try{st=JSON.parse(localStorage.getItem('mdrill-v1'))||{}}catch(e){}var pt=0,hk=0;G.forEach(function(g){g[1].forEach(function(u){var x=st[u[0]]||{},all=true;for(var k=1;k<=8;k++)if(!x['s'+k])all=false;if(all)hk++;pt+=(x.s6?1:0)+(x.s7?2:0)+(x.s8?3:0)})});
-  document.getElementById('pts').textContent='得点 '+pt+'点（レベル6・7・8のクリアで1・2・3点）　GOLD '+Math.floor(pt/10)+'枚（10点で1枚）　ハンコ '+hk+'単元（全8レベルクリア）'})();
+  /* GOLD（レベル8をクリアした単元の数）・ハンコ（全8レベルクリア） */
+  var st={};try{st=JSON.parse(localStorage.getItem('mdrill-v1'))||{}}catch(e){}var pt=0,hk=0;G.forEach(function(g){g[1].forEach(function(u){var x=st[u[0]]||{},all=true;for(var k=1;k<=8;k++)if(!x['s'+k])all=false;if(all)hk++;if(x.s8)pt++})});
+  document.getElementById('pts').textContent='GOLD '+pt+'枚（レベル8をクリアした単元の数）　ハンコ '+hk+'単元（全8レベルクリア）'})();
  function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
  function dkey(t){var d=new Date(t);return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
  function hm(t){var d=new Date(t);return d.getHours()+':'+('0'+d.getMinutes()).slice(-2)}
