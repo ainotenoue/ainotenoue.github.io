@@ -99,7 +99,8 @@ DH.boot({id:'単元ID',icon:'絵文字',title:'表示名',lead:'単元の説明'
 2. `mainichi-drill/index.html` の該当区分に単元カードを足す（他のカードと同じ形。`data-id`・`data-u`・`data-p`・`data-m` に単元ID、`data-n="8"`）
 3. `mainichi-drill/kiroku/index.html` の取り組み表の区分リスト（`var G=[…]`）と unit.js 読みこみ（学校レベル・問題名の表示に使う）
 4. `mainichi-drill/print/index.html` の unit.js 読みこみと、`print/print.js` の `GROUPS`（学校別に出すなら `SCHOOL` も）
-5. `CHANGELOG.md` に追記
+5. シール用のレベル表 `mainichi-drill/kiroku/level-sheet-B4.pdf` を作り直す（元の HTML は `tools/level-sheet.html`。ブラウザで B4 縦 257×364mm・余白なし・背景を印刷 で PDF にする）。単元名や学校レベルを変えたときも同じ
+6. `CHANGELOG.md` に追記
 
 ## 5.5 プリント（print/）の仕組み
 - 各単元の `gen()` を、プリントの **No.** から作った乱数で動かす（`Math.random` を一時的に差しかえる）。同じNo.なら同じ問題になる。**`gen()` の中の乱数の使い方を変えると、過去のNo.の問題も変わる**ので注意。
