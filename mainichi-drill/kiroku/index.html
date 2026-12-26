@@ -55,12 +55,18 @@ td.n.as{color:#2f6fa8;font-weight:700}
 .mx td.c.k.m6{background:linear-gradient(135deg,#f3c29a,#b86e3c);color:#fff}.mx td.c.k.m7{background:linear-gradient(135deg,#ffffff,#a8b0bd);color:#2f3744}.mx td.c.k.m8{background:linear-gradient(135deg,#fff3a0,#d9a514);color:#5c3b00}
 .mx th.l.m6{color:#b86e3c}.mx th.l.m7{color:#7d8696}.mx th.l.m8{color:#c48a08}
 .lg{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--sub);margin:6px 0 4px}.lg i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:4px}
+.mx td.c{border-bottom:5px solid transparent}.mx td.c.bw{border-bottom-color:#e8a35c}.mx td.c.bk{border-bottom-color:#4f74b8}.mx td.c.by1{border-bottom-color:#4fbf9a}.mx td.c.by2{border-bottom-color:#1f6b56}
+.mx td.c{cursor:pointer}.mx td.c.sel{outline:2px solid #333;outline-offset:1px}
+.lg2 i{height:5px;border-radius:2px;width:18px}
+#mxinfo{min-height:1.6em;margin:8px 0 0;font-size:13px;color:var(--ink);background:#f6f6f9;border-radius:8px;padding:8px 12px}
+.lvsum{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:10px 0}
+.lvsum div{border-radius:10px;padding:8px 12px;background:#f6f6f9;border-left:6px solid #ccc}.lvsum b{display:block;font-size:13px}.lvsum span{font-size:20px;font-weight:800}.lvsum small{display:block;font-size:12px;color:var(--sub)}
 </style></head><body><main>
 <a href="../">‹ まいにちドリルへ</a>　<a href="../print/">🖨️ プリントを作る</a>
 <h1>学習記録（保護者用）</h1>
 <p class="sub">この端末で解いた記録です。小問ごとの答え・正誤・ヒント使用回数を自動で保存しています（最新3,000件まで）。</p>
 
-<section class="box"><h2>レベルごとの取り組み（全期間）</h2><div class="lg"><span><i style="background:#8fd3ae"></i>クリアしたことがある</span><span><i style="background:#bfe0f7"></i>解説ありでのみクリア</span><span><i style="background:#ffd9a8"></i>取り組んだがまだクリアなし</span><span><i style="background:#f1f2f5"></i>まだ</span></div><p class="sub">数字は取り組んだ回数です（プリントで解いた分もふくむ）。</p><p class="sub" id="pts"></p><div class="tw"><table class="mx" id="mx"></table></div></section>
+<section class="box"><h2>レベルごとの取り組み（全期間）</h2><div class="lg"><span><i style="background:#8fd3ae"></i>クリアしたことがある</span><span><i style="background:#bfe0f7"></i>解説ありでのみクリア</span><span><i style="background:#ffd9a8"></i>取り組んだがまだクリアなし</span><span><i style="background:#f1f2f5"></i>まだ</span></div><p class="sub">数字は取り組んだ回数です（プリントで解いた分もふくむ）。</p><p class="sub" id="pts"></p><div class="lvsum" id="lvsum"></div><div class="lg lg2"><span>マスの下の色：</span><span><i style="background:#e8a35c"></i>ウォームアップ</span><span><i style="background:#4f74b8"></i>鎌倉国際</span><span><i style="background:#4fbf9a"></i>山手 小問</span><span><i style="background:#1f6b56"></i>山手 大問</span></div><div class="tw"><table class="mx" id="mx"></table></div><p id="mxinfo">マスをタップすると、問題名と学校レベルが出ます。</p></section>
 <section class="box"><h2>日付</h2><div class="days" id="days"></div></section>
 
 <section class="box" id="daybox">
@@ -78,7 +84,11 @@ td.n.as{color:#2f6fa8;font-weight:700}
 
 <section class="box"><h2>データ</h2><div class="tools"><button id="csv">CSVをダウンロード</button><button class="danger" id="clr">記録をすべて消す</button></div></section>
 </main>
+<script src="../engine.js"></script><script src="../solid.js"></script>
+<script>window.__REG={};DH.boot=function(U){window.__REG[U.id]=U};</script>
+<script src="../keisan/unit.js"></script><script src="../ichigyo/unit.js"></script><script src="../yakusu/unit.js"></script><script src="../kimari/unit.js"></script><script src="../baai/unit.js"></script><script src="../wariai/unit.js"></script><script src="../shokuensui/unit.js"></script><script src="../shigoto/unit.js"></script><script src="../tokushu/unit.js"></script><script src="../hayasa/unit.js"></script><script src="../tokei/unit.js"></script><script src="../suiso/unit.js"></script><script src="../kakudo/unit.js"></script><script src="../menseki/unit.js"></script><script src="../en/unit.js"></script><script src="../hi/unit.js"></script><script src="../mijika/unit.js"></script><script src="../taiseki/unit.js"></script><script src="../tenkai/unit.js"></script><script src="../tsumiki/unit.js"></script><script src="../ensui/unit.js"></script>
 <script>
+var LVN={w:'ウォームアップ',k:'鎌倉国際',y1:'山手 小問',y2:'山手 大問'};
 (function(){
  var LOG=[];try{LOG=JSON.parse(localStorage.getItem('mdrill-log'))||[]}catch(e){}
 
@@ -90,11 +100,16 @@ td.n.as{color:#2f6fa8;font-weight:700}
   ['🧊 立体',[['taiseki','体積と表面積'],['tenkai','展開図とさいころ'],['tsumiki','積み木'],['ensui','円すい・回転体']]]],N=8,C={};
   LOG.forEach(function(r){if(!r.parts||!r.parts.length||!r.s)return;if(r.u==='shokuensui'&&/：/.test(r.sn))return;var k=r.u+'|'+r.s;C[k]=C[k]||{n:0,c:0,a:0};C[k].n++;if(r.end&&r.end.clear){C[k].c++;if(r.assist)C[k].a++}});
   var h='<tr><th></th>';for(var i=1;i<=N;i++)h+='<th class="l">'+i+'</th>';h+='</tr>';
-  G.forEach(function(g){h+='<tr><th class="g" colspan="'+(N+1)+'">'+g[0]+'</th></tr>';g[1].forEach(function(u){h+='<tr><td class="u">'+u[1]+'</td>';for(var i=1;i<=N;i++){var x=C[u[0]+'|'+i];h+='<td class="c'+(x?(x.c?(x.a>=x.c?' kb':' k'):' t'):'')+'" title="'+(x?'取り組み'+x.n+'回・クリア'+x.c+'回'+(x.a?'（うち解説あり'+x.a+'回）':''):'まだ')+'">'+(x?x.n:'')+'</td>'}h+='</tr>'})});
+  G.forEach(function(g){h+='<tr><th class="g" colspan="'+(N+1)+'">'+g[0]+'</th></tr>';g[1].forEach(function(u){h+='<tr><td class="u">'+u[1]+'</td>';for(var i=1;i<=N;i++){var x=C[u[0]+'|'+i];var R=window.__REG[u[0]],st=R&&R.steps[i-1],lv=st?st.lv:'',info=st?u[1]+'　レベル'+i+'「'+st.name+'」'+LVN[lv]+'／'+(x?'取り組み'+x.n+'回・クリア'+x.c+'回'+(x.a?'（うち解説あり'+x.a+'回）':''):'まだ取り組んでいない'):'';h+='<td class="c'+(x?(x.c?(x.a>=x.c?' kb':' k'):' t'):'')+(lv?' b'+lv:'')+'" title="'+esc(info)+'" data-info="'+esc(info)+'">'+(x?x.n:'')+'</td>'}h+='</tr>'})});
   document.getElementById('mx').innerHTML=h;
+  [].forEach.call(document.querySelectorAll('#mx td.c'),function(td){td.onclick=function(){[].forEach.call(document.querySelectorAll('#mx td.sel'),function(x){x.classList.remove('sel')});td.classList.add('sel');document.getElementById('mxinfo').textContent=td.dataset.info||''}});
   /* GOLD（レベル8をクリアした単元の数）・ハンコ（全8レベルクリア） */
   var st={};try{st=JSON.parse(localStorage.getItem('mdrill-v1'))||{}}catch(e){}var pt=0,hk=0;G.forEach(function(g){g[1].forEach(function(u){var x=st[u[0]]||{},all=true;for(var k=1;k<=8;k++)if(!x['s'+k])all=false;if(all)hk++;if(x.s8)pt++})});
-  document.getElementById('pts').textContent='GOLD '+pt+'枚（レベル8をクリアした単元の数）　ハンコ '+hk+'単元（全8レベルクリア）'})();
+  document.getElementById('pts').textContent='GOLD '+pt+'枚（レベル8をクリアした単元の数）　ハンコ '+hk+'単元（全8レベルクリア）';
+  /* 学校レベル別：何レベル中いくつクリアしたか（★の記録から） */
+  var SUM={k:[0,0,0],y1:[0,0,0],y2:[0,0,0]};G.forEach(function(g){g[1].forEach(function(u){var R=window.__REG[u[0]],x=st[u[0]]||{};if(!R)return;R.steps.forEach(function(sp,k){var z=SUM[sp.lv];if(!z)return;z[0]++;var c=x['s'+(k+1)]||0;if(c){z[1]++;if((x['a'+(k+1)]||0)>=c)z[2]++}})})});
+  document.getElementById('lvsum').innerHTML=[['k','鎌倉国際','#4f74b8'],['y1','山手 小問','#4fbf9a'],['y2','山手 大問','#1f6b56']].map(function(t){var z=SUM[t[0]];return '<div style="border-left-color:'+t[2]+'"><b>'+t[1]+'</b><span>'+z[1]+' / '+z[0]+'</span> レベル<small>'+(z[0]?Math.round(z[1]/z[0]*100):0)+'%クリア'+(z[2]?'（うち解説ありのみ '+z[2]+'）':'')+'</small></div>'}).join('');
+})();
  function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
  function dkey(t){var d=new Date(t);return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
  function hm(t){var d=new Date(t);return d.getHours()+':'+('0'+d.getMinutes()).slice(-2)}

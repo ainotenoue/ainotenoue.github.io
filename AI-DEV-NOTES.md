@@ -97,7 +97,7 @@ DH.boot({id:'単元ID',icon:'絵文字',title:'表示名',lead:'単元の説明'
 ## 5. 単元を足す・名前を変えるときに直す場所
 1. `mainichi-drill/<ID>/unit.js` と `index.html`（hayasaのコピー、`<title>` を変える）
 2. `mainichi-drill/index.html` の該当区分に単元カードを足す（他のカードと同じ形。`data-id`・`data-u`・`data-p`・`data-m` に単元ID、`data-n="8"`）
-3. `mainichi-drill/kiroku/index.html` の取り組み表の区分リスト（`var G=[…]`）
+3. `mainichi-drill/kiroku/index.html` の取り組み表の区分リスト（`var G=[…]`）と unit.js 読みこみ（学校レベル・問題名の表示に使う）
 4. `mainichi-drill/print/index.html` の unit.js 読みこみと、`print/print.js` の `GROUPS`（学校別に出すなら `SCHOOL` も）
 5. `CHANGELOG.md` に追記
 
