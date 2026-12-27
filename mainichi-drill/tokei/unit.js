@@ -1,6 +1,6 @@
 (function(){
 var ri=DH.ri,pick=DH.pick,search=DH.search,gcd=DH.gcd,fmt=DH.fmt,S=DH.S;
-var NOTE='答えが分数になるときは、横の「／」ボタンを使って入力します。帯分数は「と」ボタンを使って 21と9/11 のように入力できます。';
+var NOTE='答えが分数になるときは、横の「分の」ボタンを使って入力します。帯分数は「21」「と」「11」「分の」「9」の順です。';
 /* 分数（分母11など）の答えを 21と9/11 の形に */
 function mix(n,d){var g=gcd(n,d);n/=g;d/=g;if(d===1)return String(n);var w=Math.floor(n/d),r=n-w*d;return w?w+'と'+r+'/'+d:r+'/'+d}
 /* 時計の図：h時m分 */

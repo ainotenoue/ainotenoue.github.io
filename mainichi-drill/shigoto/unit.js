@@ -1,7 +1,7 @@
 (function(){
 var ri=DH.ri,pick=DH.pick,search=DH.search,gcd=DH.gcd,lcm=DH.lcm,fmt=DH.fmt;
 function frt(n,d){var g=gcd(n,d);n/=g;d/=g;return d===1?String(n):n+'/'+d}
-var NOTE='分数で答えるときは、横の「／」ボタンを使って 3/4 のように入力します。';
+var NOTE='分数で答えるときは、横の「分の」ボタンを使って「4」「分の」「3」の順に入力します。';
 
 var steps=[
 /* 1 */{name:'全体を1とする',lv:'w',desc:'仕事算のウォームアップ。a日で終わる仕事は、1日に全体の1/a。',

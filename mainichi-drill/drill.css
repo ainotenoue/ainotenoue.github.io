@@ -43,6 +43,9 @@ button.go,.b1{background:var(--lav);color:#fff}
 .b2{background:var(--lavL);color:var(--lav)}
 .kb{display:inline-flex;gap:6px}
 button.kbt{background:#fff;color:var(--lav);border:2px solid #ddd2ee;font-size:20px;padding:6px 0;width:46px;border-radius:12px}
+button.kbt.kw{width:auto;padding:6px 10px;font-size:18px}
+.fpv{font-size:22px;font-weight:700;color:var(--lav);min-width:0}
+.fpv:empty{display:none}
 button.kbt:active{background:var(--lavL)}
 button.hb{background:#fff0dd;color:#a65d20;font-size:14px;padding:6px 14px}
 button:disabled{opacity:.4;cursor:default}

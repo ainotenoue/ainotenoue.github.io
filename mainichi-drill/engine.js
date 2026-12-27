@@ -96,7 +96,13 @@ function migrate3(d){if(d._m3)return d;
   for(var key in o){var m=key.match(/^s(\d+)$/);if(m&&map[+m[1]])n['s'+map[+m[1]]]=o[key];else n[key]=o[key]}d[u]=n}
  d._m3=1;save(d);return d}
 
-function parse(v){v=String(v).trim().replace(/[０-９]/g,function(c){return String.fromCharCode(c.charCodeAt(0)-65248)}).replace(/[．。]/g,'.').replace(/[／]/g,'/').replace(/[，,\s]/g,'').replace(/[a-zA-Zｍ％%度分㎝²cm]/g,'');
+/* 分数の入力：「1と3分の2」→ 1 2/3（帯分数）。古い「1と2/3」「2/3」も受けつける */
+function zen(v){return String(v).trim().replace(/[０-９]/g,function(c){return String.fromCharCode(c.charCodeAt(0)-65248)}).replace(/[／]/g,'/').replace(/\s+/g,'')}
+function frParts(v){v=zen(v);var m=v.match(/^(?:(\d+)と)?(\d+)分の(\d+)$/);if(m)return {w:m[1]||'',n:m[3],d:m[2]};m=v.match(/^(?:(\d+)と)?(\d+)\/(\d+)$/);if(m)return {w:m[1]||'',n:m[2],d:m[3]};return null}
+function frText(v){var f=frParts(v);return f?(f.w?f.w+' ':'')+f.n+'/'+f.d:String(v).trim()}
+function frHTML(v){var f=frParts(v);return f?(f.w?esc(f.w):'')+'<span class="fr"><span>'+esc(f.n)+'</span><span>'+esc(f.d)+'</span></span>':''}
+function kidFr(t){return String(t).replace(/(\d+)\/(\d+)/g,function(_,n,d){return d+'分の'+n})}
+function parse(v){var f0=frParts(v);if(f0)return (f0.w?+f0.w:0)+(+f0.n)/(+f0.d);v=String(v).trim().replace(/[０-９]/g,function(c){return String.fromCharCode(c.charCodeAt(0)-65248)}).replace(/[．。]/g,'.').replace(/[／]/g,'/').replace(/[，,\s]/g,'').replace(/[a-zA-Zｍ％%度分㎝²cm]/g,'');
  if(!v)return NaN;var mx=v.match(/^(\d+)と(\d+)\/(\d+)$/);if(mx)return +mx[1]+(+mx[2])/(+mx[3]);if(v.indexOf('/')>=0){var a=v.split('/');return parseFloat(a[0])/parseFloat(a[1])}return parseFloat(v)}
 
 var LV={w:['ウォームアップ','lw'],k:['鎌倉国際','lk'],y1:['山手 小問','ly'],y2:['山手 大問','ly2']};
@@ -149,7 +155,7 @@ function boot(U){
    '<div class="ph"><span class="lv '+lv[1]+'">'+lv[0]+'</span><h2>レベル'+(i+1)+'　'+esc(st.name)+'</h2></div>'+
    '<section class="exam"><p class="ld">'+esc(P.lead)+'</p>'+(P.fig?'<div class="fw">'+P.fig+'</div>':'')+(P.note?'<p class="nt">'+esc(P.note)+'</p>':'')+'</section>'+
    '<div id="parts">'+P.parts.map(function(pt,j){return '<div class="part'+(j?' lock':'')+'" id="pt'+j+'"><p class="pq"><b>（'+(j+1)+'）</b>'+(pt.qh||esc(pt.q))+'</p>'+
-    '<div class="row">'+(pt.pre?'<span class="u">'+esc(pt.pre)+'</span>':'')+'<input class="ans" inputmode="decimal" autocomplete="off" aria-label="（'+(j+1)+'）の答え"'+(j?' disabled':'')+'>'+(frac?'<span class="kb"><button type="button" class="kbt" data-ch="/"'+(j?' disabled':'')+' aria-label="分数の線">／</button><button type="button" class="kbt" data-ch="と"'+(j?' disabled':'')+' aria-label="帯分数の「と」">と</button></span>':'')+'<span class="u">'+esc(pt.unit||'')+'</span><button class="go"'+(j?' disabled':'')+'>答える</button></div>'+
+    '<div class="row">'+(pt.pre?'<span class="u">'+esc(pt.pre)+'</span>':'')+'<input class="ans" inputmode="decimal" autocomplete="off" aria-label="（'+(j+1)+'）の答え"'+(j?' disabled':'')+'>'+(frac?'<span class="kb"><button type="button" class="kbt" data-ch="と"'+(j?' disabled':'')+' aria-label="帯分数の「と」">と</button><button type="button" class="kbt kw" data-ch="分の"'+(j?' disabled':'')+' aria-label="分数の「分の」">分の</button></span>':'')+'<span class="u">'+esc(pt.unit||'')+'</span><button class="go"'+(j?' disabled':'')+'>答える</button>'+(frac?'<span class="fpv"></span>':'')+'</div>'+
     (pt.hints?'<div class="hs"><button class="hb"'+(j?' disabled':'')+'>ヒント（1/'+pt.hints.length+'）</button></div>':'')+'<div class="fb"></div></div>'}).join('')+'</div><div id="end"></div>';
   P.parts.forEach(function(pt,j){
    var el=document.getElementById('pt'+j),inp=el.querySelector('.ans'),go=el.querySelector('.go'),fb=el.querySelector('.fb'),hb=el.querySelector('.hb'),hn=0,tries=0,first='',shown=false,assisted=false;
@@ -180,13 +186,14 @@ function boot(U){
       gf.className='gf ng';gf.textContent=n>=3?'＝'+fmt(g.a):'もう一度';if(n>=3){gi.value=fmt(g.a);gi.disabled=true;gb.remove();k++;setTimeout(next,600)}else try{gi.select()}catch(e){}}
      gb.onclick=ck;gi.addEventListener('keydown',function(e){if(e.key==='Enter')ck()})}
     next()}
-   function solvedBy(){inp.value=(pt.ansText&&!/[（(]/.test(pt.ansText))?pt.ansText:fmt(pt.ans);complete(true)}
+   function pv(){var q=el.querySelector('.fpv');if(!q)return;var h=frHTML(inp.value);q.innerHTML=h?'＝ '+h:''}
+   function solvedBy(){inp.value=kidFr((pt.ansText&&!/[（(]/.test(pt.ansText))?pt.ansText:fmt(pt.ans));pv();complete(true)}
    function check(){
     var v=parse(inp.value);
-    if(isNaN(v)){fb.className='fb ng';fb.innerHTML='数字を入力してください。分数は 3/4、帯分数は 1と3/4 のように入力します。';return}
+    if(isNaN(v)){fb.className='fb ng';fb.innerHTML='数字を入力してください。分数は「4」「分の」「3」、帯分数は「1」「と」「4」「分の」「3」の順に入力します。';return}
     var ok=Math.abs(v-pt.ans)<1e-6;tries++;
-    if(!ok){if(tries===1){wrong++;first=inp.value.trim()}
-     var nr=near(v,pt.ans);fb.className='fb ng';fb.innerHTML='<b class="big'+(nr?' nr':'')+'">'+(nr?'おしい':'もう一度')+'</b><span class="yt">'+tries+'回目の答え：'+esc((pt.pre||'')+inp.value.trim()+(pt.unit||''))+'</span>'; 
+    if(!ok){if(tries===1){wrong++;first=frText(inp.value)}
+     var nr=near(v,pt.ans);fb.className='fb ng';fb.innerHTML='<b class="big'+(nr?' nr':'')+'">'+(nr?'おしい':'もう一度')+'</b><span class="yt">'+tries+'回目の答え：'+esc((pt.pre||'')+frText(inp.value)+(pt.unit||''))+'</span>'; 
      fb.classList.remove('flash');void fb.offsetWidth;fb.classList.add('flash');offerHelp();
      try{inp.select()}catch(e){}return}
     complete(false);
@@ -195,7 +202,7 @@ function boot(U){
     inp.disabled=true;go.disabled=true;if(hb)hb.disabled=true;[].forEach.call(el.querySelectorAll('.kbt'),function(b){b.disabled=true});
     if(byGuide){fb.className='fb gd';fb.innerHTML='<b class="big">正解</b>'}
     else{fb.className='fb ok';fb.innerHTML='<b class="big">正解</b><details><summary>考え方</summary>'+steps()+'</details>';var kh=el.querySelector('.ha');if(kh)kh.remove()}
-    LOG.part(rec,{j:j+1,q:pt.qh?plain(pt.qh):pt.q,a:tries>0?first||inp.value.trim():inp.value.trim(),c:(pt.pre||'')+(pt.ansText||fmt(pt.ans))+(pt.unit||''),ok:tries===1&&!byGuide,h:hn,n:tries,assist:assisted||undefined});
+    LOG.part(rec,{j:j+1,q:pt.qh?plain(pt.qh):pt.q,a:tries>0?first||frText(inp.value):frText(inp.value),c:(pt.pre||'')+(pt.ansText||fmt(pt.ans))+(pt.unit||''),ok:tries===1&&!byGuide,h:hn,n:tries,assist:assisted||undefined});
     if(assisted)rec.assist=true;
     done++;
     if(j+1<P.parts.length){var nx=document.getElementById('pt'+(j+1));nx.classList.remove('lock');[].forEach.call(nx.querySelectorAll('input,button'),function(b){b.disabled=false});try{nx.querySelector('.ans').focus({preventScroll:true})}catch(e){}}
@@ -206,7 +213,8 @@ function boot(U){
    [].forEach.call(el.querySelectorAll('.kbt'),function(b){
     b.addEventListener('pointerdown',function(e){e.preventDefault()});b.addEventListener('mousedown',function(e){e.preventDefault()});
     b.addEventListener('click',function(e){e.preventDefault();if(inp.disabled)return;var s0=inp.selectionStart==null?inp.value.length:inp.selectionStart,s1=inp.selectionEnd==null?s0:inp.selectionEnd;
-     inp.value=inp.value.slice(0,s0)+b.dataset.ch+inp.value.slice(s1);try{inp.focus({preventScroll:true});inp.setSelectionRange(s0+1,s0+1)}catch(x){}})});
+     inp.value=inp.value.slice(0,s0)+b.dataset.ch+inp.value.slice(s1);try{inp.focus({preventScroll:true});inp.setSelectionRange(s0+b.dataset.ch.length,s0+b.dataset.ch.length)}catch(x){}pv()})});
+   inp.addEventListener('input',pv);
    if(hb)hb.onclick=function(){var d=document.createElement('div');d.className='hint';d.textContent='ヒント'+(hn+1)+'：'+pt.hints[hn];el.querySelector('.hs').insertBefore(d,hb);hn++;if(hn>=pt.hints.length){hb.remove();offerHelp()}else hb.textContent='ヒント（'+(hn+1)+'/'+pt.hints.length+'）'};
   });
   try{root.querySelector('.ans').focus({preventScroll:true})}catch(e){}
