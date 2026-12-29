@@ -150,6 +150,7 @@ function boot(U){
   window.scrollTo(0,0);
  }
  function prob(i){
+  var free=cleared(i)>0;/* クリア済みのレベルは（1）（2）…どの問題からでも解ける */
   var st=U.steps[i],P=st.gen(),frac=/分数/.test(P.note||''),lv=LV[st.lv],done=0,wrong=0,rec=LOG.start({u:U.id,ut:U.title,s:i+1,sn:st.name,lv:lv[0],lead:plain(P.lead)});
   root.innerHTML='<div class="nav"><a class="back" href="#">‹ レベル一覧</a><span>レベル'+(i+1)+' / '+U.steps.length+'</span></div>'+
    '<div class="ph"><span class="lv '+lv[1]+'">'+lv[0]+'</span><h2>レベル'+(i+1)+'　'+esc(st.name)+'</h2></div>'+
@@ -205,7 +206,8 @@ function boot(U){
     LOG.part(rec,{j:j+1,q:pt.qh?plain(pt.qh):pt.q,a:tries>0?first||frText(inp.value):frText(inp.value),c:(pt.pre||'')+(pt.ansText||fmt(pt.ans))+(pt.unit||''),ok:tries===1&&!byGuide,h:hn,n:tries,assist:assisted||undefined});
     if(assisted)rec.assist=true;
     done++;
-    if(j+1<P.parts.length){var nx=document.getElementById('pt'+(j+1));nx.classList.remove('lock');[].forEach.call(nx.querySelectorAll('input,button'),function(b){b.disabled=false});try{nx.querySelector('.ans').focus({preventScroll:true})}catch(e){}}
+    if(free){if(done>=P.parts.length)finish()}
+    else if(j+1<P.parts.length){var nx=document.getElementById('pt'+(j+1));nx.classList.remove('lock');[].forEach.call(nx.querySelectorAll('input,button'),function(b){b.disabled=false});try{nx.querySelector('.ans').focus({preventScroll:true})}catch(e){}}
     else finish();
    }
    go.onclick=check;inp.addEventListener('keydown',function(e){if(e.key==='Enter')check()});
@@ -217,6 +219,7 @@ function boot(U){
    inp.addEventListener('input',pv);
    if(hb)hb.onclick=function(){var d=document.createElement('div');d.className='hint';d.textContent='ヒント'+(hn+1)+'：'+pt.hints[hn];el.querySelector('.hs').insertBefore(d,hb);hn++;if(hn>=pt.hints.length){hb.remove();offerHelp()}else hb.textContent='ヒント（'+(hn+1)+'/'+pt.hints.length+'）'};
   });
+  if(free)[].forEach.call(root.querySelectorAll('.part.lock'),function(d){d.classList.remove('lock');[].forEach.call(d.querySelectorAll('input,button'),function(b){b.disabled=false})});
   try{root.querySelector('.ans').focus({preventScroll:true})}catch(e){}
   window.scrollTo(0,0);
   function finish(){
