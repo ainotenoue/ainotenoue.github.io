@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>SOLID LAB｜水そうとグラフ</title>
+<style>
+:root{color-scheme:light;--ink:#304358;--muted:#71869a;--paper:#f2f7fb;--line:#dce8ef;--blue:#74b3d8;--blue-dark:#346b91;--peach:#f6c19c;--violet:#b699db;--mint:#dceee9}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font-family:"Hiragino Sans","Noto Sans JP",system-ui,sans-serif;-webkit-tap-highlight-color:transparent}button,input,a,select{font:inherit}button,a,input{touch-action:manipulation}button{cursor:pointer;color:inherit}button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #efa875;outline-offset:3px}button:disabled{opacity:.45;cursor:default}main{max-width:1350px;margin:auto;padding:12px 18px 16px;display:flex;flex-direction:column;gap:12px;min-height:100svh}header{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:38px}header a{color:var(--blue-dark);text-decoration:none;font-size:14px;font-weight:800;white-space:nowrap}h1{margin:0;font-size:clamp(24px,3.2vw,35px);letter-spacing:-.055em;line-height:1;white-space:nowrap;font-weight:950}h1 small{font-size:12px;letter-spacing:0;color:var(--muted);margin-left:6px}.nav{display:flex;gap:8px;align-items:center}.nav a,.nav strong{padding:8px 10px;border-radius:10px;font-size:13px;white-space:nowrap}.nav a{background:#fff;border:1px solid var(--line)}.nav strong{background:#dceef8;color:#376c91}
+.topbar{display:flex;align-items:center;gap:12px;justify-content:space-between}.types{display:flex;gap:7px;flex:1}.type{display:flex;align-items:center;justify-content:center;gap:7px;flex:1;min-height:50px;background:#fff;border:2px solid transparent;border-radius:14px;font-size:14px;font-weight:850;white-space:nowrap;box-shadow:0 3px 9px #27475a0b}.type.active{background:#e4f2fb;border-color:#82b7d6}.type svg{width:53px;height:29px;flex:none}.type svg path{fill:none;stroke:#819aab;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}.type.active svg path{stroke:#397eaf}
+.workspace{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);gap:12px;flex:1;min-height:0}.card{background:#fff;border:1px solid var(--line);border-radius:20px;box-shadow:0 5px 20px #27475a0b;min-width:0;display:flex;flex-direction:column;overflow:hidden}.card-head{display:flex;align-items:center;justify-content:space-between;padding:12px 14px 4px;gap:8px;flex-wrap:wrap}.card-head h2{font-size:15px;margin:0;font-weight:900}.status{font-weight:800;font-size:12px;color:var(--blue-dark);background:#e7f4fc;border-radius:20px;padding:4px 9px}.tank-stage{position:relative;flex:1;min-height:260px;background:radial-gradient(ellipse at 55% 40%,#fff 40%,#edf5fc 100%);margin:0 9px;border-radius:14px;overflow:hidden}.tank-stage canvas,.graph-stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;padding:8px 12px 12px}.stat{min-width:0;text-align:center;background:#f4f8fb;border-radius:12px;padding:8px 3px}.stat label{display:block;font-size:11px;color:var(--muted);font-weight:800}.stat strong{font-size:clamp(20px,2.6vw,29px);font-weight:950;font-variant-numeric:tabular-nums;white-space:nowrap}.stat small{font-size:12px;margin-left:2px}.stat.blue strong{color:#337aab}.stat.purple strong{color:#9066c1}.area{padding:0 12px 9px;display:flex;justify-content:center;gap:12px;flex-wrap:wrap;font-size:12px;font-weight:800;color:var(--muted)}.area b{color:var(--ink);font-size:14px}
+.graph-stage{position:relative;min-height:235px;flex:1;touch-action:none;cursor:crosshair;margin:0 7px}.seg{display:flex;background:#f0f5f8;border-radius:10px;padding:3px;gap:3px}.seg button{border:0;background:transparent;border-radius:8px;padding:6px 9px;min-height:32px;font-size:12px;font-weight:800}.seg button.active{background:#fff;color:#3678a6;box-shadow:0 1px 5px #354d5817}.timeline{padding:7px 13px 11px;display:grid;gap:5px}.time-row{display:flex;align-items:center;justify-content:space-between;gap:6px;font-weight:850;font-size:12px;color:var(--muted)}.time-row output{font-size:22px;color:var(--ink);font-variant-numeric:tabular-nums}.timeline input{width:100%;height:26px;margin:0;accent-color:#70a9ce;touch-action:none}.buttons{display:grid;grid-template-columns:1.3fr 1fr .8fr 1fr;gap:6px}.buttons button{min-height:43px;border-radius:11px;background:#f0f5f8;border:1px solid #dce7ec;font-weight:850;font-size:13px;white-space:nowrap;padding:5px}.buttons .play{background:#81b7d6;color:#143a53;border:0;box-shadow:0 3px 0 #6195b6}.buttons .reset{background:#fff}.settings{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:12px}.config,.flow{background:#fff;border:1px solid var(--line);border-radius:17px;padding:10px 12px;display:flex;flex-direction:column;gap:7px}.settings h2{font-size:13px;margin:0;font-weight:900;color:var(--muted)}.dim-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}.field{min-width:0;display:flex;flex-direction:column;gap:2px}.field label{font-size:11px;font-weight:800;color:var(--muted);white-space:nowrap}.field output{font-weight:900;font-size:16px;white-space:nowrap}.field input{width:100%;height:22px;margin:0;accent-color:#9cb7c8;touch-action:pan-y}.field[hidden]{display:none}.flow-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.flow-box{border-radius:12px;padding:7px 9px;min-width:0;background:#edf7fc;display:grid;grid-template-columns:auto 1fr;gap:4px 8px;align-items:center}.flow-box.out{background:#fff2e9}.flow-box button{min-width:54px;min-height:36px;border:0;border-radius:9px;background:#fff;font-weight:900;font-size:13px;color:#8094a4}.flow-box button.on{background:#73acd0;color:#173e58}.flow-box.out button.on{background:#f1b98f;color:#74472c}.flow-box label{font-size:12px;font-weight:850;white-space:nowrap}.flow-box output{font-size:16px;font-variant-numeric:tabular-nums;font-weight:900;white-space:nowrap}.flow-box input{grid-column:1/-1;width:100%;height:21px;margin:0;accent-color:#75afd3;touch-action:pan-y}.flow-box.out input{accent-color:#e8aa7c}.foot{font-size:11px;color:var(--muted);text-align:center;margin:0}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media(min-width:850px) and (orientation:landscape){main{height:100svh;min-height:640px;max-height:1000px}.workspace{min-height:0}.tank-stage,.graph-stage{min-height:0}.settings{flex:none}}
+@media(max-width:849px){main{padding:10px;gap:9px}.workspace{grid-template-columns:1fr}.tank-stage{height:330px;flex:none}.graph-stage{height:270px;flex:none}.settings{grid-template-columns:1fr}.nav a,.nav strong{font-size:11px;padding:7px}.topbar{gap:5px}.type{font-size:12px;gap:3px}.type svg{width:40px}.stats strong{font-size:25px}}
+@media(max-width:450px){header{flex-wrap:wrap}h1{font-size:25px}.nav{margin-left:auto}.type{flex-direction:column;gap:1px;padding:5px}.dim-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.tank-stage{height:300px}.flow-grid{gap:5px}.flow-box{padding:5px;gap:4px}.flow-box output{font-size:14px}}
+</style></head>
+<body><main>
+<header><a href="../../">‹ ひろば</a><h1>SOLID LAB <small>FLOW v0.1</small></h1><nav class="nav"><a href="../">ROTATE｜回転</a><strong aria-current="page">FLOW｜水そう</strong></nav></header>
+<div class="topbar"><div class="types" role="group" aria-label="水そうの形">
+<button class="type active" data-type="basic" aria-pressed="true"><svg viewBox="0 0 60 32" aria-hidden="true"><path d="M6 4V27H54V4 M6 27l7 -5h41 M54 4l5 -3v20l-5 6"/></svg>基本型</button>
+<button class="type" data-type="divider" aria-pressed="false"><svg viewBox="0 0 60 32" aria-hidden="true"><path d="M6 4V27H54V4 M30 27V14 M30 14l6 -4 M54 4l5 -3v20l-5 6"/></svg>仕切り型</button>
+<button class="type" data-type="step" aria-pressed="false"><svg viewBox="0 0 60 32" aria-hidden="true"><path d="M6 4V27H30V16H54V4 M30 16l6 -5h18 M54 4l5 -3v10l-5 5"/></svg>段差型</button></div></div>
+<section class="workspace">
+<div class="card"><div class="card-head"><h2>水そう</h2><span class="status" id="status">注水を始めよう</span></div><div class="tank-stage"><canvas id="tank" aria-label="水そうの立体図"></canvas></div>
+<div class="stats"><div class="stat"><label>水の量</label><strong id="volume">0</strong><small>cm³</small></div><div class="stat blue"><label id="levelLabel">水位</label><strong id="leftLevel">0</strong><small>cm</small></div><div class="stat purple"><label id="otherLabel">満水量</label><strong id="otherValue">4000</strong><small id="otherUnit">cm³</small></div></div><div class="area" id="areas"></div></div>
+<div class="card"><div class="card-head"><h2>時間とグラフ</h2><div class="seg" role="group" aria-label="グラフの種類"><button class="active" data-graph="height" aria-pressed="true">水位 cm</button><button data-graph="volume" aria-pressed="false">水量 cm³</button></div></div><div class="graph-stage"><canvas id="graph" aria-label="経過時間と水位または水量のグラフ。指で時間を選べます"></canvas></div>
+<div class="timeline"><div class="time-row"><output id="time">0.0 秒</output><span id="historyLabel">時間を進めてみよう</span></div><input id="seek" type="range" min="0" max="0" value="0" step="1" aria-label="時間を戻す"><div class="buttons"><button class="play" id="play">▶ スタート</button><button id="advance">＋5秒</button><button id="speed">1×</button><button class="reset" id="reset">↺ リセット</button></div></div></div>
+</section>
+<section class="settings"><div class="config"><h2>水そうの大きさ <span style="font-weight:500;font-size:11px">（変更すると最初から）</span></h2><div class="dim-grid">
+<div class="field"><label for="width">横幅</label><output id="widthVal">20 cm</output><input id="width" type="range" min="10" max="30" step="5" value="20"></div>
+<div class="field"><label for="depth">奥行き</label><output id="depthVal">10 cm</output><input id="depth" type="range" min="5" max="20" step="5" value="10"></div>
+<div class="field" id="splitField" hidden><label for="split">左の幅</label><output id="splitVal">10 cm</output><input id="split" type="range" min="5" max="15" step="5" value="10"></div>
+<div class="field" id="wallField" hidden><label for="wall" id="wallLabel">仕切りの高さ</label><output id="wallVal">10 cm</output><input id="wall" type="range" min="5" max="15" step="5" value="10"></div>
+</div></div>
+<div class="flow"><h2>水の出入り <span style="font-weight:500;font-size:11px">（途中でも変更できる）</span></h2><div class="flow-grid">
+<div class="flow-box"><button class="on" id="inlet" aria-pressed="true">ON</button><div><label for="inRate">注水</label><br><output id="inVal">200 cm³/秒</output></div><input id="inRate" type="range" min="50" max="400" step="50" value="200" aria-label="注水速度"></div>
+<div class="flow-box out"><button id="outlet" aria-pressed="false">OFF</button><div><label for="outRate">排水（穴）</label><br><output id="outVal">100 cm³/秒</output></div><input id="outRate" type="range" min="50" max="400" step="50" value="100" aria-label="排水速度"></div>
+</div></div></section><p class="foot">水そうの高さは20cm。排水は、水があるときに一定の速さで抜ける算数モデルです。</p>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id),H=20,DT=.05,MAX=3600;
+let cfg={type:'basic',width:20,depth:10,split:10,wall:10},valves={inlet:true,outlet:false,inRate:200,outRate:100},history=[],cursor=0,playing=false,speed=1,graphMode='height',raf=0,last=0,carry=0;
+function areas(c=cfg){const A=c.width*c.depth,L=c.split*c.depth;return {A,L,R:A-L}}
+function capacity(c=cfg){const {A,R}=areas(c);return A*H-(c.type==='step'?R*c.wall:0)}
+function snapshot(s,c=cfg){const {A,L,R}=areas(c);if(c.type==='divider')return {l:s.a/L,r:s.b/R,v:s.a+s.b};let h=c.type==='step'?(s.a<=L*c.wall?s.a/L:c.wall+(s.a-L*c.wall)/A):s.a/A;return {l:h,r:h,v:s.a};}
+function step(s,dt,v=valves,c=cfg){
+ const {A,L,R}=areas(c);let a=s.a,b=s.b,added=v.inlet?v.inRate*dt:0,requested=v.outlet?v.outRate*dt:0,removed=0,spill=0;
+ if(c.type==='divider'){
+  const CL=L*c.wall,CR=R*c.wall;
+  // The two rates act simultaneously. Water above the partition is shared;
+  // below it, the right-hand chamber cannot drain through the left outlet.
+  removed=Math.min(requested,a+added+Math.max(0,b-CR));
+  a+=added-removed;
+  if(a<0){b+=a;a=0;}
+  if(a>CL||b>CR){let common=a+b-CL-CR;if(common>=0){a=CL+common*L/A;b=CR+common*R/A;}
+    else if(a>CL){b+=a-CL;a=CL;}else if(b>CR){a+=b-CR;b=CR;}}
+  if(a>L*H){spill+=a-L*H;a=L*H}if(b>R*H){spill+=b-R*H;b=R*H}
+ }else{a+=added;removed=Math.min(requested,a);a-=removed;let cap=capacity(c);if(a>cap){spill=a-cap;a=cap}}
+ return {a:Math.max(0,a),b:Math.max(0,b),spill,removed,added,settings:{...v}};
+}
+function newHistory(){history=[{a:0,b:0,spill:0,removed:0,added:0,settings:{...valves}}];cursor=0;}
+function pause(){playing=false;cancelAnimationFrame(raf);last=carry=0;}
+function reset(){pause();newHistory();render();}
+function branch(){if(cursor<history.length-1)history.length=cursor+1}
+function advance(n,record=true){if(record)branch();for(let i=0;i<n&&cursor<MAX;i++){if(cursor<history.length-1){cursor++;valves={...history[cursor].settings};}else{history.push(step(history[cursor],DT));cursor++;}}if(cursor>=MAX)pause();}
+function tick(t){if(!playing)return;if(!last)last=t;carry+=Math.min(0.2,(t-last)/1000)*speed;last=t;let n=Math.floor(carry/DT);if(n){carry-=n*DT;advance(n,false);render();}if(playing)raf=requestAnimationFrame(tick)}
+function setCursor(i){pause();cursor=Math.max(0,Math.min(history.length-1,Math.round(i)));valves={...history[cursor].settings};render()}
+function fmt(n){return Math.abs(n-Math.round(n))<.049?String(Math.round(n)):n.toFixed(1)}
+function toggleValve(name){branch();valves[name]=!valves[name];history[cursor].settings={...valves};render();}
+function bindRange(id,fn){$(id).addEventListener('input',e=>fn(Number(e.target.value)))}
+document.querySelectorAll('[data-type]').forEach(b=>b.onclick=()=>{cfg.type=b.dataset.type;reset()});
+document.querySelectorAll('[data-graph]').forEach(b=>b.onclick=()=>{graphMode=b.dataset.graph;render()});
+bindRange('width',v=>{cfg.width=v;cfg.split=Math.min(cfg.split,v-5);reset()});
+bindRange('depth',v=>{cfg.depth=v;reset()});
+bindRange('split',v=>{cfg.split=v;reset()});
+bindRange('wall',v=>{cfg.wall=v;reset()});
+bindRange('inRate',v=>{branch();valves.inRate=v;history[cursor].settings={...valves};render()});
+bindRange('outRate',v=>{branch();valves.outRate=v;history[cursor].settings={...valves};render()});
+$('inlet').onclick=()=>toggleValve('inlet');$('outlet').onclick=()=>toggleValve('outlet');
+$('play').onclick=()=>{if(playing)pause();else{if(cursor>=MAX)return;playing=true;last=carry=0;raf=requestAnimationFrame(tick)}render()};
+$('advance').onclick=()=>{pause();advance(100,false);render()};$('speed').onclick=()=>{speed=speed===1?3:1;render()};$('reset').onclick=reset;bindRange('seek',setCursor);
+const tank=$('tank'),graph=$('graph');
+function setupCanvas(el){let r=el.getBoundingClientRect(),w=r.width,h=r.height,d=Math.min(2,devicePixelRatio||1);if(w<=0||h<=0)return null;let W=Math.round(w*d),HH=Math.round(h*d);if(el.width!==W||el.height!==HH){el.width=W;el.height=HH}let ctx=el.getContext('2d');ctx.setTransform(d,0,0,d,0,0);ctx.clearRect(0,0,w,h);return {ctx,w,h}}
+function drawTank(s){
+ let o=setupCanvas(tank);if(!o)return;let {ctx,w,h}=o,{width:W,depth:D,split:X,wall:B,type}=cfg;let scale=Math.min((w-102)/(W+.52*D),(h-81)/(H+.38*D));scale=Math.max(1,scale);
+ let ox=(w-(W+.52*D)*scale)/2,oy=(h+(H+.38*D)*scale)/2-3;
+ const p=(x,y,z=0)=>[ox+(x+z*.52)*scale,oy-(y+z*.38)*scale];
+ function poly(points,fill,stroke=null,lw=1){ctx.beginPath();points.forEach((a,i)=>{let q=p(...a);i?ctx.lineTo(...q):ctx.moveTo(...q)});ctx.closePath();if(fill){ctx.fillStyle=fill;ctx.fill()}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=lw;ctx.stroke()}}
+ function line(a,b,color='#8199ab',lw=1.7,dash=[]){ctx.beginPath();ctx.setLineDash(dash);ctx.moveTo(...p(...a));ctx.lineTo(...p(...b));ctx.strokeStyle=color;ctx.lineWidth=lw;ctx.stroke();ctx.setLineDash([])}
+ function label(text,x,y,z=0,dx=0,dy=0,color='#516d85',size=12,align='center'){let q=p(x,y,z);ctx.fillStyle=color;ctx.font='800 '+size+'px system-ui,sans-serif';ctx.textAlign=align;ctx.textBaseline='middle';ctx.fillText(text,q[0]+dx,q[1]+dy)}
+ const rim='#8199ab',glass='rgba(222,239,249,.16)',edge='#78b6d8';
+ const frontBottom=type==='step'?[[0,0,0],[X,0,0],[X,B,0],[W,B,0]]:[[0,0,0],[W,0,0]];
+ // rear glass and the far end, followed by the solid raised floor.
+ poly([[0,0,D],[W,0,D],[W,H,D],[0,H,D]],glass,'#c8dae5');
+ poly([[W,type==='step'?B:0,0],[W,type==='step'?B:0,D],[W,H,D],[W,H,0]],glass,'#c8dae5');
+ poly([[0,0,0],[W,0,0],[W,0,D],[0,0,D]],'#e4eef3','#bccfdc');
+ if(type==='step'){poly([[X,0,0],[W,0,0],[W,B,0],[X,B,0]],'#f6dcaa','#d4b47e');poly([[X,B,0],[W,B,0],[W,B,D],[X,B,D]],'#ffeac4','#d4b47e');poly([[X,0,0],[X,0,D],[X,B,D],[X,B,0]],'#ebca93','#d4b47e');poly([[W,0,0],[W,0,D],[W,B,D],[W,B,0]],'#ecd1a1','#d4b47e')}
+ // Transparent water prisms; a single continuous top is drawn once the
+ // water has crossed the wall or raised floor.
+ function water(a,b,base,height,color,drawTop=true,drawSide=true){if(height<=base+1e-6)return;let top=color==='purple'?'rgba(174,167,231,.76)':'rgba(151,220,247,.84)',f=color==='purple'?'rgba(164,150,220,.72)':'rgba(112,190,233,.72)',side=color==='purple'?'rgba(137,123,205,.72)':'rgba(80,162,208,.66)';
+ if(drawSide)poly([[0+b,base,0],[b,base,D],[b,height,D],[b,height,0]],side,edge,1);
+ if(drawTop)poly([[a,height,0],[b,height,0],[b,height,D],[a,height,D]],top,edge,1);
+ poly([[a,base,0],[b,base,0],[b,height,0],[a,height,0]],f,edge,1);
+ }
+ let shared=type!=='basic'&&s.l>B+1e-4&&Math.abs(s.l-s.r)<1e-4;
+ if(type==='basic')water(0,W,0,s.l,'blue');else{water(X,W,type==='step'?B:0,s.r,type==='divider'&&!shared?'purple':'blue',!shared);water(0,X,0,s.l,'blue',!shared,!shared);if(shared)poly([[0,s.l,0],[W,s.l,0],[W,s.l,D],[0,s.l,D]],'rgba(151,220,247,.84)',edge,1);}
+ if(type==='divider'){poly([[X,0,0],[X,0,D],[X,B,D],[X,B,0]],'rgba(181,151,217,.20)','#a28bc6',1.8);line([X,B,0],[X,B,D],'#916dc2',2.5);line([X,0,0],[X,B,0],'#916dc2',2.5);label(fmt(B)+' cm',X,B,D,6,-9,'#936cc4',11)}
+ // front silhouette and top open rim
+ for(let i=1;i<frontBottom.length;i++)line(frontBottom[i-1],frontBottom[i],rim,2.6);
+ line([0,0,0],[0,H,0],rim,2.5);line([W,type==='step'?B:0,0],[W,H,0],rim,2.5);
+ line([0,H,0],[0,H,D],rim,2.3);line([0,H,D],[W,H,D],rim,2.3);line([W,H,D],[W,H,0],rim,2.3);
+ line([0,H,D],[0,0,D],rim,1.6);line([W,H,D],[W,type==='step'?B:0,D],rim,1.6);
+ line([0,H,0],[W,H,0],'#a4b7c6',1.4,[5,5]);
+ // scale ticks on the front left wall
+ for(let y=0;y<=H;y+=5){line([0,y,0],[-.55,y,0],'#8ba5b8',1.2);label(String(y),0,y,0,-12,0,'#6e879d',10,'right')}
+ label('cm',0,H,0,-19,-12,'#6e879d',9);
+ // dimension guides: actual widths and depth
+ let dimY=-1.8;let segs=type==='basic'?[[0,W]]:[[0,X],[X,W]];
+ for(let [a,b] of segs){line([a,dimY,0],[b,dimY,0],'#8097a9',1);line([a,dimY-.24,0],[a,dimY+.24,0],'#8097a9',1);line([b,dimY-.24,0],[b,dimY+.24,0],'#8097a9',1);label(fmt(b-a)+' cm',(a+b)/2,dimY,0,0,10,'#516d85',11)}
+ line([W+1,0,0],[W+1,0,D],'#8097a9',1);label(D+' cm',W+1,0,D/2,13,5,'#516d85',11);
+ // tap and drain; water only flows when the simulation is running.
+ let fx=type==='basic'?W*.24:X*.45;let q=p(fx,H,D*.38);ctx.strokeStyle='#859cac';ctx.lineWidth=7;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(q[0]+24,q[1]-27);ctx.lineTo(q[0],q[1]-27);ctx.lineTo(q[0],q[1]-9);ctx.stroke();ctx.lineCap='butt';
+ if(playing&&valves.inlet){ctx.lineWidth=4;ctx.strokeStyle='#79c7ef';ctx.setLineDash([6,4]);ctx.beginPath();ctx.moveTo(q[0],q[1]-4);let dest=p(fx,s.l,D*.38);ctx.lineTo(dest[0],dest[1]);ctx.stroke();ctx.setLineDash([])}
+ let hole=p(Math.min(W*.12,X*.35),.65,0);ctx.beginPath();ctx.arc(...hole,5,0,Math.PI*2);ctx.fillStyle=valves.outlet?'#e8a671':'#afc1cd';ctx.fill();ctx.strokeStyle='#7891a5';ctx.lineWidth=1.2;ctx.stroke();
+ if(playing&&valves.outlet&&s.l>0){ctx.strokeStyle='#e9ad82';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(...hole);ctx.quadraticCurveTo(hole[0]-14,hole[1]+9,hole[0]-19,hole[1]+24);ctx.stroke()}
+ if(type==='step')label(B+' cm',X,B,0,12,-9,'#a17b42',11);
+}
+let graphBounds=null;
+function drawGraph(){let o=setupCanvas(graph);if(!o)return;let {ctx,w,h}=o;let left=53,right=w-16,top=28,bottom=h-37;if(right-left<35||bottom-top<35)return;
+ const maxTime=Math.max(20,Math.ceil((history.length-1)*DT/10)*10),maxY=graphMode==='height'?H:Math.ceil(capacity()/1000)*1000;
+ const tx=i=>left+(i*DT/maxTime)*(right-left),ty=v=>bottom-v/maxY*(bottom-top);
+ graphBounds={left,right,maxTime};
+ ctx.font='11px system-ui,sans-serif';ctx.fillStyle='#70869b';ctx.lineWidth=1;
+ const ySteps=4;for(let i=0;i<=ySteps;i++){let v=maxY*i/ySteps,y=ty(v);ctx.beginPath();ctx.moveTo(left,y);ctx.lineTo(right,y);ctx.strokeStyle='#e3ebf2';ctx.stroke();ctx.textAlign='right';ctx.textBaseline='middle';ctx.fillText(fmt(v),left-7,y);}
+ const stepT=maxTime<=40?5:maxTime<=80?10:maxTime<=140?20:30;for(let t=0;t<=maxTime;t+=stepT){let x=tx(t/DT);ctx.beginPath();ctx.moveTo(x,top);ctx.lineTo(x,bottom);ctx.strokeStyle='#e3ebf2';ctx.stroke();ctx.textAlign='center';ctx.textBaseline='top';ctx.fillText(t,x,bottom+6)}
+ ctx.beginPath();ctx.moveTo(left,top);ctx.lineTo(left,bottom);ctx.lineTo(right,bottom);ctx.strokeStyle='#8fa5b8';ctx.lineWidth=1.4;ctx.stroke();
+ ctx.textAlign='left';ctx.textBaseline='middle';ctx.font='800 11px system-ui,sans-serif';ctx.fillText(graphMode==='height'?'水位 (cm)':'水量 (cm³)',left,11);ctx.textAlign='right';ctx.fillText('時間 (秒)',right,h-9);
+ const lines=graphMode==='volume'?[{key:'v',color:'#3785b8',label:'水量'}]:cfg.type==='divider'?[{key:'l',color:'#3785b8',label:'左'},{key:'r',color:'#a17bce',label:'右'}]:[{key:'l',color:'#3785b8',label:'水位'}];
+ for(let k=0;k<lines.length;k++){let obj=lines[k],color=obj.color;ctx.fillStyle=color;ctx.textAlign='right';ctx.fillText('● '+obj.label,right-k*45,11);
+ function path(from,to,dashed){if(to<=from)return;ctx.beginPath();ctx.setLineDash(dashed?[4,4]:[]);ctx.strokeStyle=color;ctx.globalAlpha=dashed?.35:1;ctx.lineWidth=dashed?1.8:2.8;ctx.lineJoin='round';for(let i=from;i<=to;i++){let y=ty(snapshot(history[i])[obj.key]);if(i===from)ctx.moveTo(tx(i),y);else ctx.lineTo(tx(i),y)}ctx.stroke();ctx.setLineDash([]);ctx.globalAlpha=1;}
+ path(0,cursor,false);path(cursor,history.length-1,true);let y=ty(snapshot(history[cursor])[obj.key]);ctx.beginPath();ctx.arc(tx(cursor),y,4,0,Math.PI*2);ctx.fillStyle=color;ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=1.5;ctx.stroke();}
+ let x=tx(cursor);ctx.beginPath();ctx.setLineDash([4,4]);ctx.strokeStyle='#dba278';ctx.moveTo(x,top);ctx.lineTo(x,bottom);ctx.stroke();ctx.setLineDash([]);
+}
+let graphDrag=false;function seekGraph(e){if(!graphBounds)return;let r=graph.getBoundingClientRect(),b=graphBounds;setCursor((e.clientX-r.left-b.left)/(b.right-b.left)*b.maxTime/DT)}
+graph.addEventListener('pointerdown',e=>{graphDrag=true;graph.setPointerCapture(e.pointerId);seekGraph(e)});graph.addEventListener('pointermove',e=>{if(graphDrag)seekGraph(e)});for(let n of ['pointerup','pointercancel','lostpointercapture'])graph.addEventListener(n,()=>graphDrag=false);
+function render(){
+ let s=snapshot(history[cursor]),a=areas();document.querySelectorAll('[data-type]').forEach(b=>{let on=b.dataset.type===cfg.type;b.classList.toggle('active',on);b.setAttribute('aria-pressed',on)});document.querySelectorAll('[data-graph]').forEach(b=>{let on=b.dataset.graph===graphMode;b.classList.toggle('active',on);b.setAttribute('aria-pressed',on)});
+ $('splitField').hidden=$('wallField').hidden=cfg.type==='basic';$('wallLabel').textContent=cfg.type==='step'?'段差の高さ':'仕切りの高さ';
+ $('split').max=cfg.width-5;for(let k of ['width','depth','split','wall']){$(k).value=cfg[k];$(k+'Val').textContent=cfg[k]+' cm'}
+ for(let k of ['inlet','outlet']){$(k).textContent=valves[k]?'ON':'OFF';$(k).classList.toggle('on',valves[k]);$(k).setAttribute('aria-pressed',valves[k])}
+ $('inRate').value=valves.inRate;$('outRate').value=valves.outRate;$('inVal').textContent=valves.inRate+' cm³/秒';$('outVal').textContent=valves.outRate+' cm³/秒';
+ $('volume').textContent=fmt(s.v);$('leftLevel').textContent=fmt(s.l);$('levelLabel').textContent=cfg.type==='divider'?'左の水位':'水位';$('otherLabel').textContent=cfg.type==='divider'?'右の水位':'満水量';$('otherValue').textContent=cfg.type==='divider'?fmt(s.r):fmt(capacity());$('otherUnit').textContent=cfg.type==='divider'?'cm':'cm³';
+ $('areas').innerHTML=cfg.type==='basic'?'底面積 <b>'+a.A+' cm²</b>':'<span>左の底面積 <b>'+a.L+' cm²</b></span><span>右の底面積 <b>'+a.R+' cm²</b></span>';
+ $('time').textContent=(cursor*DT).toFixed(1)+' 秒';$('seek').max=history.length-1;$('seek').value=cursor;$('seek').disabled=history.length===1;$('historyLabel').textContent=cursor<history.length-1?'記録を見返し中':history.length>1?'記録 '+((history.length-1)*DT).toFixed(1)+' 秒':'時間を進めてみよう';
+ $('play').textContent=playing?'Ⅱ 停止':'▶ スタート';$('speed').textContent=speed+'×';$('advance').disabled=cursor>=MAX;$('play').disabled=cursor>=MAX&&!playing;
+ $('status').textContent=cursor===0?'注水を始めよう':s.v>=capacity()-.01?'満水':cfg.type==='divider'&&s.l>=cfg.wall-.001&&s.r<cfg.wall-.001?'左から右へ流れる':cfg.type==='divider'&&s.r>=cfg.wall-.001&&s.l>=cfg.wall-.001?'両方の水位が連動':cfg.type==='step'&&s.l>=cfg.wall?'広い底面積':'水位を観察しよう';
+ drawTank(s);drawGraph();
+}
+newHistory();new ResizeObserver(()=>{drawTank(snapshot(history[cursor]));drawGraph()}).observe(tank.parentElement);new ResizeObserver(drawGraph).observe(graph.parentElement);render();
+</script></body></html>
