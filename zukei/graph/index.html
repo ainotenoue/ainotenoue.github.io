@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>グラフの部屋</title>
+<meta name="claude:search" content="中学受験算数の旅人算・速さとグラフを、グラフを先に見て読み取る学習ゲーム。進む・止まる・折り返す・近づく・すれ違う・追いかける・追いつくの状態を、グラフの形から見分ける。出発点からの距離のグラフと、2人の間の距離のグラフを切りかえて見くらべ、時間の線を動かすと下の道で2人が動く。iPad向け。">
+<style>
+:root{--o:#ff7a2f;--t:#1fb5a8;--pos:#2f4a7a;--gap:#8b5cf6;--ink:#2b2b3a;--mut:#8a8a99;--bg:#fffaf3;--line:#efe3d3;color-scheme:light}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1.55 -apple-system,"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;-webkit-user-select:none;user-select:none;overflow:hidden;touch-action:manipulation}
+button{font:inherit;font-size:16px;font-weight:700;border-radius:14px;padding:10px 14px;min-height:44px;cursor:pointer;background:#fff;color:var(--ink);border:2px solid var(--line);box-shadow:0 2px 0 #e5d9c9}
+button:disabled{opacity:.3}
+button.main{background:var(--o);color:#fff;border-color:var(--o);box-shadow:0 3px 0 #d65f1c}
+.hide{display:none!important}
+.mut{color:var(--mut);font-size:14px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{height:58px;display:flex;align-items:center;gap:8px;padding:0 12px;background:#fff;border-bottom:2px solid var(--line)}
+header a{color:var(--t);font-weight:800;text-decoration:none;font-size:15px;white-space:nowrap;padding:10px 4px}
+.ttl{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ttl b{font-size:22px}.ttl span{margin-left:10px;color:var(--mut);font-size:14px}
+#btnBook b{color:var(--o);font-size:18px}
+</style>
+<header>
+  <a href="../">‹ 図形の部屋</a>
+  <div class="ttl"><b>グラフの部屋</b><span>グラフを見ただけで、2人の動きが見えるように</span></div>
+  <button id="btnIntro">はじめに</button>
+  <button id="btnBook">発見 <b id="cnt">0</b>/11</button>
+</header>
+
+<style>
+main{display:grid;grid-template-columns:minmax(300px,33%) minmax(0,1fr);height:calc(100% - 58px)}
+#left{padding:10px 12px;display:flex;flex-direction:column;gap:10px;overflow-y:auto;border-right:2px solid var(--line)}
+#chips{display:flex;flex-wrap:wrap;gap:5px}
+.chip{padding:6px 9px;font-size:13px;min-height:38px;border-radius:12px}
+.chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.chip.done::after{content:" ★";color:var(--o)}
+.chip.on.done::after{color:#ffd166}
+.chip.free{border-color:var(--t);color:#147d74}
+.chip.free.on{background:var(--t);color:#fff}
+.box{background:#fff;border-radius:16px;border:2px solid var(--line);padding:12px 14px;line-height:1.6}
+#qbox{border:3px solid var(--o)}
+.lab{font-size:13px;color:var(--o);font-weight:800}
+#qtext{font-size:18px;font-weight:800;line-height:1.45;margin:2px 0 10px}
+#qch{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#qch button{font-size:16px;padding:12px 6px}
+.tapnote{font-weight:800;color:var(--o)}
+#scen{display:flex;flex-wrap:wrap;gap:6px}
+#scen button{font-size:13px;padding:6px 10px;min-height:40px}
+#scen button.sel{background:#e4f6f3;border-color:var(--t);color:#147d74}
+.kv{display:flex;justify-content:space-between;border-bottom:1px dashed #eee3d4;padding:2px 0}
+.kv b{font-size:18px}
+</style>
+<main>
+  <section id="left">
+    <div id="chips"></div>
+    <div id="qbox" class="box"><div class="lab" id="qlab">グラフを読もう</div><div id="qtext"></div><div id="qch"></div></div>
+    <div id="freeBox" class="box hide"><div class="lab" style="color:var(--t)">じっくり見る：場面をえらぶ</div><div id="scen" style="margin-top:6px"></div></div>
+    <div class="box" id="info"></div>
+  </section>
+
+<style>
+#right{display:flex;flex-direction:column;min-height:0;padding:8px 10px;gap:8px}
+#tabs{display:flex;gap:6px;flex-wrap:wrap}
+#tabs button{font-size:14px;padding:8px 12px;min-height:42px}
+#tabs button.pos.sel{background:var(--pos);color:#fff;border-color:var(--pos)}
+#tabs button.gap.sel{background:var(--gap);color:#fff;border-color:var(--gap)}
+#tabs button.both.sel{background:var(--ink);color:#fff;border-color:var(--ink)}
+#gwrap{flex:1;min-height:0;display:flex;flex-direction:column;gap:6px}
+.gcard{flex:1;min-height:0;position:relative;border-radius:16px;border:3px solid var(--pos);background:#fff;overflow:hidden}
+.gcard.gapc{border-color:var(--gap);background:#faf6ff}
+.gcard canvas{width:100%;height:100%;display:block;touch-action:none}
+.gname{position:absolute;left:10px;top:6px;font-size:14px;font-weight:900;color:#fff;background:var(--pos);border-radius:10px;padding:2px 10px;pointer-events:none}
+.gapc .gname{background:var(--gap)}
+#roadc{height:118px;border-radius:16px;border:2px solid var(--line);background:#fff;position:relative;flex:none}
+#road{width:100%;height:100%;display:block}
+#roadCover{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:repeating-linear-gradient(45deg,#f6f1ea,#f6f1ea 12px,#fbf8f3 12px,#fbf8f3 24px);border-radius:14px;font-weight:800;color:#9a8f82}
+#bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#tslider{flex:1;min-width:150px;height:44px;accent-color:var(--ink)}
+#tTxt{min-width:64px;font-weight:900;text-align:right}
+@media (orientation:portrait){main{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr)}#left{max-height:36vh;border-right:none;border-bottom:2px solid var(--line)}}
+</style>
+  <section id="right">
+    <div id="tabs"><button class="pos sel" data-m="pos">出発点からの距離のグラフ</button><button class="gap" data-m="gap">2人の間の距離のグラフ</button><button class="both" data-m="both">ならべて見る</button></div>
+    <div id="gwrap">
+      <div class="gcard" id="cardPos"><canvas id="gPos"></canvas><div class="gname">出発点Pからの距離</div></div>
+      <div class="gcard gapc hide" id="cardGap"><canvas id="gGap"></canvas><div class="gname">AとBの間の距離</div></div>
+    </div>
+    <div id="roadc"><canvas id="road"></canvas><div id="roadCover">まずはグラフだけで読みとろう（道はあとで見られる）</div></div>
+    <div id="bar"><button id="play" class="main">▶ 動かす</button><input type="range" id="tslider" min="0" max="1000" value="0" aria-label="時間"><span id="tTxt">0分</span></div>
+  </section>
+</main>
+
+<style>
+#modal{position:fixed;inset:0;background:rgba(40,30,20,.38);display:flex;align-items:center;justify-content:center;z-index:10;padding:16px}
+.card{background:#fff;border-radius:22px;padding:22px;width:min(560px,100%);max-height:88vh;overflow:auto;text-align:center;box-shadow:0 12px 40px rgba(0,0,0,.2)}
+.big{font-size:36px;font-weight:900;margin:2px 0 6px}
+.big.ok{color:var(--o)}.big.ng{color:var(--t)}
+.find{background:#fff5ea;border-radius:14px;padding:12px 14px;text-align:left;margin:12px 0;line-height:1.75}
+.row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.medal{background:var(--o);color:#fff;border-radius:14px;padding:12px;font-size:20px;font-weight:900;margin-bottom:14px}
+.book{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:12px 0;text-align:left}
+.bk{border-radius:12px;border:2px solid var(--line);padding:10px;font-size:13px;line-height:1.5;min-height:90px}
+.bk.got{background:#fff5ea;border-color:#ffd3b4}
+.bk b{display:block;font-size:14px;margin-bottom:2px}
+.bk.no{display:flex;align-items:center;justify-content:center;color:#ccc;font-size:28px;font-weight:900}
+.intro{text-align:left;line-height:1.85;font-size:16px}
+.intro p{margin:6px 0}
+#toast{position:fixed;z-index:12;left:50%;top:70px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:30px;font-weight:700;font-size:15px;pointer-events:none;transition:opacity .4s;opacity:0;white-space:nowrap}
+</style>
+<div id="modal" class="hide"><div class="card" id="mcard"></div></div>
+<div id="toast"></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const fmt=x=>String(Math.round(x*10)/10);
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+
+/* ---------- 場面（道のりは P〜Q が 1200m） ---------- */
+const LEN=1200;
+const S={
+ s1:{name:'1人で進む',T:20,A:[[0,0],[20,1200]]},
+ s2:{name:'休けいあり',T:25,A:[[0,0],[10,600],[15,600],[25,1200]]},
+ s3:{name:'往復',T:40,A:[[0,0],[20,1200],[40,0]]},
+ s4:{name:'すれ違い',T:24,A:[[0,0],[24,1200]],B:[[0,1200],[12,0]]},
+ s5:{name:'追いかけ',T:24,A:[[0,0],[24,1200]],B:[[0,0],[6,0],[21,1200]],bStart:6},
+ v2:{name:'V字（2人）',T:20,A:[[0,0],[20,1200]],B:[[0,1200],[20,400]]},
+ v1:{name:'V字（1人）',T:20,A:[[0,1200],[12,0],[20,800]]},
+ s7:{name:'まとめ',T:33,A:[[0,0],[15,1200],[18,1200],[33,0]],B:[[0,0],[30,1200]]},
+};
+function pos(kf,t){if(t<=kf[0][0])return kf[0][1];for(let i=1;i<kf.length;i++){const[a,x0]=kf[i-1],[b,x1]=kf[i];if(t<=b)return x0+(x1-x0)*(t-a)/(b-a);}return kf[kf.length-1][1];}
+function vel(kf,t){const e=.01;return(pos(kf,t+e)-pos(kf,t-e))/(2*e);}
+
+/* ---------- 発見ミッション ---------- */
+const CH={go:'目的地に向かう',stop:'止まっている',back:'折り返して、もどる',near:'2人が近づく',far:'2人がはなれる',chase:'AをBが追いかける'};
+const M=[
+ {id:1,name:'進む',sc:'s1',g:'pos',type:'seg',seg:[4,12],q:'光っている時間、Aはどうしている？',ch:['go','stop','back','near'],ans:'go',
+  find:'<b>右上がりの線</b>＝時間がたつほど出発点から遠くなる＝目的地に向かっている。かたむきが急なほど速い。'},
+ {id:2,name:'止まる',sc:'s2',g:'pos',type:'seg',seg:[10,15],q:'光っている時間、Aはどうしている？',ch:['go','stop','back','far'],ans:'stop',
+  find:'<b>水平な線</b>＝時間がたっても位置がかわらない＝止まっている（休けい）。'},
+ {id:3,name:'折り返す',sc:'s3',g:'pos',type:'tap',at:20,q:'Aが<b>折り返した</b>しゅんかんは？ グラフの上をタップしよう',
+  find:'<b>山の頂上</b>（上がって→下がる所）で向きがかわる。右下がりの線＝出発点にもどっている。'},
+ {id:4,name:'近づく',sc:'s4',g:'pos',type:'seg',seg:[1,6],q:'光っている時間、2人はどうなっている？',ch:['near','far','chase','stop'],ans:'near',
+  find:'2本の線の<b>たてのすき間</b>（むらさきの帯）が小さくなっていく＝2人が近づいている。'},
+ {id:5,name:'すれ違う',sc:'s4',g:'pos',type:'tap',at:8,q:'AとBが<b>すれ違った</b>しゅんかんは？ タップしよう',
+  find:'<b>上がる線と下がる線が交わる</b>＝反対向きに進む2人が同じ場所にいる＝すれ違い。'},
+ {id:6,name:'追いかける',sc:'s5',g:'pos',type:'seg',seg:[8,14],q:'光っている時間、2人はどうなっている？',ch:['chase','near','far','stop'],ans:'chase',
+  find:'2本とも<b>右上がり（同じ向き）</b>で、すき間がへっていく＝後ろのBが前のAを追いかけている。'},
+ {id:7,name:'追いつく',sc:'s5',g:'pos',type:'tap',at:16,q:'BがAに<b>追いついた</b>しゅんかんは？ タップしよう',
+  find:'<b>同じ向きの2本の線が交わる</b>＝追いつき。すれ違いとのちがいは、<b>線の向きが同じか反対か</b>。'},
+ {id:8,name:'間のグラフ：すれ違い',sc:'s4',g:'gap',type:'tap',at:8,q:'こんどは<b>2人の間の距離</b>のグラフ。すれ違ったしゅんかんは？',
+  find:'間の距離のグラフでは、<b>0になる点</b>が出会い・すれ違い。出発点からの距離のグラフの<b>「交わる点」</b>と同じしゅんかん。'},
+ {id:9,name:'間のグラフ：追いかけ',sc:'s5',g:'gap',type:'seg',seg:[7,15],q:'2人の間の距離のグラフ。光っている時間、2人はどうなっている？',ch:['chase','far','stop','go'],ans:'chase',
+  find:'間の距離が<b>へっていく</b>＝近づいている。かたむきは近づく速さ：追いかけは<b>速さの差</b>（80−50 = 毎分30m）でゆるやか。すれ違い（速さの和、毎分150m）は急。'},
+ {id:10,name:'同じ形、ちがう意味',sc:'v2',g:'gap',type:'seg',seg:[11.5,12.5],q:'たて軸が<b>「2人の間の距離」</b>のとき、このV字の<b>いちばん下</b>は何を表す？',chRaw:['2人が出会った（同じ場所）','Aが出発点にもどった','2人とも止まった','Aが目的地に着いた'],ans:0,extra:true,
+  find:'たて軸が<b>間の距離</b>なら、V字の底は<b>2人が出会った</b>しゅんかん。たて軸が<b>出発点からの距離</b>なら、同じV字でも<b>1人が出発点にもどって折り返した</b>という意味になる。<b>まず、たて軸の名前を見る！</b>'},
+ {id:11,name:'まとめ',sc:'s7',g:'pos',type:'tap',at:22,q:'Aは折り返してもどってくる。AとBが<b>すれ違った</b>しゅんかんは？',
+  find:'左から読むと「A：向かう → 休む（水平）→ 折り返す → Bとすれ違う（交わる）」。<b>形を順に読めば、問題文がなくても動きが見える</b>。'},
+];
+
+/* ---------- 保存 ---------- */
+const ld=(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}};
+const sv=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+let found=ld('graph_found',{});
+const count=()=>Object.keys(found).filter(k=>found[k]).length;
+
+/* ---------- 状態 ---------- */
+let mode='mission',cur=M[0],sc=S.s1,gmode='pos',now=0,answered=false,tapAt=null,freeSc='s4';
+
+/* ---------- グラフをかく ---------- */
+const GM={L:62,R:16,T:40,B:36};
+function gArea(c){return{W:c.clientWidth,H:c.clientHeight,x0:GM.L,x1:c.clientWidth-GM.R,y0:c.clientHeight-GM.B,y1:GM.T};}
+const tx=(a,t)=>a.x0+(a.x1-a.x0)*t/sc.T,ty=(a,v)=>a.y0-(a.y0-a.y1)*v/LEN;
+function gapAt(t){return Math.abs(pos(sc.A,t)-pos(sc.B,t));}
+function drawGraph(c,kind){
+  const W=c.clientWidth,H=c.clientHeight;if(!W||!H)return;const dpr=Math.min(2,window.devicePixelRatio||1);c.width=W*dpr;c.height=H*dpr;
+  const x=c.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,W,H);const a=gArea(c),col=kind==='pos'?'#2f4a7a':'#8b5cf6';
+  // 問題の区間
+  if(mode==='mission'&&cur.type==='seg'&&cur.g===kind){x.fillStyle='rgba(255,196,0,.28)';x.fillRect(tx(a,cur.seg[0]),a.y1,tx(a,cur.seg[1])-tx(a,cur.seg[0]),a.y0-a.y1);}
+  // 目もり
+  x.strokeStyle='#ece5da';x.lineWidth=1;x.fillStyle='#8a8a99';x.font='12px sans-serif';
+  for(let v=0;v<=LEN;v+=200){const y=ty(a,v);x.beginPath();x.moveTo(a.x0,y);x.lineTo(a.x1,y);x.stroke();x.textAlign='right';x.fillText(v,a.x0-6,y+4);}
+  const st=sc.T>30?5:sc.T>20?4:2;for(let t=0;t<=sc.T+1e-9;t+=st){const X=tx(a,t);x.beginPath();x.moveTo(X,a.y0);x.lineTo(X,a.y1);x.stroke();x.textAlign='center';x.fillText(t,X,a.y0+15);}
+  x.strokeStyle=col;x.lineWidth=2;x.beginPath();x.moveTo(a.x0,a.y1-6);x.lineTo(a.x0,a.y0);x.lineTo(a.x1+4,a.y0);x.stroke();
+  x.fillStyle=col;x.font='bold 12px sans-serif';x.textAlign='left';x.fillText('(m)',a.x0-40,a.y1-14);x.textAlign='right';x.fillText('(分)',a.x1+6,a.y0+30);
+  if(kind==='pos'){x.fillText('P',a.x0-44,a.y0+4);x.fillText('Q',a.x0-44,a.y1+4);}
+  // 線
+  const line=(f,color,w)=>{x.strokeStyle=color;x.lineWidth=w;x.lineJoin='round';x.beginPath();for(let i=0;i<=300;i++){const t=sc.T*i/300,X=tx(a,t),Y=ty(a,f(t));i?x.lineTo(X,Y):x.moveTo(X,Y);}x.stroke();};
+  if(kind==='pos'){
+    if(sc.B){const yA=ty(a,pos(sc.A,now)),yB=ty(a,pos(sc.B,now));x.fillStyle='rgba(139,92,246,.35)';x.fillRect(tx(a,now)-5,Math.min(yA,yB),10,Math.abs(yA-yB));}
+    line(t=>pos(sc.A,t),'#ff7a2f',4);if(sc.B)line(t=>pos(sc.B,t),'#1fb5a8',4);
+    const lab=(kf,n,color)=>{const t=sc.T*.97,X=tx(a,t),Y=ty(a,pos(kf,t));x.fillStyle=color;x.font='bold 14px sans-serif';x.textAlign='right';x.fillText(n,X,Y-8);};
+    lab(sc.A,'A','#ff7a2f');if(sc.B)lab(sc.B,'B','#1fb5a8');
+  }else{
+    line(gapAt,'#8b5cf6',4.5);
+    const Y=ty(a,gapAt(now));x.fillStyle='rgba(139,92,246,.35)';x.fillRect(tx(a,now)-5,Y,10,a.y0-Y);
+  }
+  // 時間の線
+  const X=tx(a,now);x.strokeStyle='#2b2b3a';x.lineWidth=2;x.setLineDash([6,4]);x.beginPath();x.moveTo(X,a.y1-4);x.lineTo(X,a.y0);x.stroke();x.setLineDash([]);
+  x.fillStyle='#2b2b3a';x.beginPath();x.arc(X,a.y0,7,0,2*Math.PI);x.fill();
+  // タップの答え
+  if(mode==='mission'&&cur.g===kind&&cur.type==='tap'&&tapAt!=null){x.fillStyle='#e8364f';x.beginPath();x.arc(tx(a,tapAt),a.y0-4,6,0,2*Math.PI);x.fill();
+    if(answered){const ax=tx(a,cur.at),ay=kind==='pos'?ty(a,pos(sc.A,cur.at)):ty(a,gapAt(cur.at));x.strokeStyle='#e8364f';x.lineWidth=3;x.beginPath();x.arc(ax,ay,12,0,2*Math.PI);x.stroke();}}
+}
+/* ---------- 道をかく ---------- */
+function drawRoad(){
+  const c=$('road'),W=c.clientWidth,H=c.clientHeight;if(!W)return;const dpr=Math.min(2,window.devicePixelRatio||1);c.width=W*dpr;c.height=H*dpr;
+  const x=c.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,W,H);
+  const l=44,r=W-44,y=H/2+4,X=v=>l+(r-l)*v/LEN;
+  x.strokeStyle='#cfc4b6';x.lineWidth=8;x.lineCap='round';x.beginPath();x.moveTo(l,y);x.lineTo(r,y);x.stroke();
+  x.fillStyle='#2f4a7a';x.font='bold 15px sans-serif';x.textAlign='center';x.fillText('P',l,y+26);x.fillText('Q',r,y+26);
+  x.fillStyle='#8a8a99';x.font='12px sans-serif';x.fillText('出発点',l,y+41);x.fillText('1200m',r,y+41);
+  const who=(kf,n,color,dy,start)=>{const v=pos(kf,now),vv=vel(kf,now),px=X(v),py=y+dy;
+    x.fillStyle=color;x.beginPath();x.arc(px,py,14,0,2*Math.PI);x.fill();x.fillStyle='#fff';x.font='bold 15px sans-serif';x.fillText(n,px,py+5);
+    x.fillStyle=color;x.font='bold 13px sans-serif';const waiting=start!=null&&now<start;
+    x.fillText(waiting?'まだ出発前':Math.abs(vv)<1?'止まっている':vv>0?'→ 毎分'+Math.round(vv)+'m':'← 毎分'+Math.round(-vv)+'m',px,py+(dy<0?-20:30));};
+  if(sc.B){const a=X(pos(sc.A,now)),b=X(pos(sc.B,now));x.strokeStyle='#8b5cf6';x.lineWidth=4;x.beginPath();x.moveTo(a,y);x.lineTo(b,y);x.stroke();
+    x.fillStyle='#8b5cf6';x.font='bold 13px sans-serif';const g=gapAt(now);if(g<1){x.textAlign='left';x.fillText('← 同じ場所！',a+22,y+5);x.textAlign='center';}else x.fillText('間 '+Math.round(g)+'m',(a+b)/2,y-4);}
+  who(sc.A,'A','#ff7a2f',-14);if(sc.B)who(sc.B,'B','#1fb5a8',14,sc.bStart);
+}
+function drawAll(){if(!$('cardPos').classList.contains('hide'))drawGraph($('gPos'),'pos');if(!$('cardGap').classList.contains('hide'))drawGraph($('gGap'),'gap');drawRoad();updInfo();
+  $('tslider').value=Math.round(now/sc.T*1000);$('tTxt').textContent=fmt(now)+'分';}
+function updInfo(){
+  const A=pos(sc.A,now);let h=`<div class="kv"><span>時間</span><b>${fmt(now)}分</b></div><div class="kv"><span style="color:#ff7a2f">Aの位置（Pから）</span><b>${Math.round(A)}m</b></div>`;
+  if(sc.B)h+=`<div class="kv"><span style="color:#1fb5a8">Bの位置（Pから）</span><b>${Math.round(pos(sc.B,now))}m</b></div><div class="kv"><span style="color:#8b5cf6">2人の間の距離</span><b>${Math.round(gapAt(now))}m</b></div>`;
+  $('info').innerHTML=h+(gmode==='both'?'<div class="mut" style="margin-top:6px">むらさきの帯の長さは、上と下のグラフで同じ。</div>':'');
+}
+function setG(m){if(m!=='pos'&&!sc.B)m='pos';gmode=m;document.querySelectorAll('#tabs button').forEach(b=>{b.classList.toggle('sel',b.dataset.m===m);b.disabled=(b.dataset.m!=='pos'&&!sc.B)||(mode==='mission'&&!answered&&b.dataset.m!==cur.g);});
+  $('cardPos').classList.toggle('hide',m==='gap');$('cardGap').classList.toggle('hide',m==='pos');requestAnimationFrame(drawAll);}
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>setG(b.dataset.m));
+
+/* ---------- 時間の操作 ---------- */
+let anim=null;
+function animT(a,b,dur,done){if(anim)cancelAnimationFrame(anim);const t0=performance.now();anim=requestAnimationFrame(function st(n){const k=Math.min(1,(n-t0)/dur);now=a+(b-a)*k;drawAll();if(k<1)anim=requestAnimationFrame(st);else{anim=null;done&&done();}});}
+$('play').onclick=()=>{const from=now>=sc.T-1e-6?0:now;animT(from,sc.T,(sc.T-from)/sc.T*6000);};
+$('tslider').addEventListener('input',e=>{if(anim){cancelAnimationFrame(anim);anim=null;}now=+e.target.value/1000*sc.T;drawAll();});
+function bindGraph(c,kind){let drag=false;
+  const tAt=e=>{const r=c.getBoundingClientRect(),a=gArea(c);return clamp((e.clientX-r.left-a.x0)/(a.x1-a.x0)*sc.T,0,sc.T);};
+  c.addEventListener('pointerdown',e=>{if(mode==='mission'&&!answered&&cur.type==='tap'&&cur.g===kind){answerTap(tAt(e));return;}
+    drag=true;try{c.setPointerCapture(e.pointerId)}catch(_){}if(anim){cancelAnimationFrame(anim);anim=null;}now=tAt(e);drawAll();});
+  c.addEventListener('pointermove',e=>{if(!drag)return;now=tAt(e);drawAll();});
+  const end=()=>drag=false;c.addEventListener('pointerup',end);c.addEventListener('pointercancel',end);}
+bindGraph($('gPos'),'pos');bindGraph($('gGap'),'gap');
+new ResizeObserver(()=>drawAll()).observe($('gwrap'));window.addEventListener('resize',drawAll);
+
+/* ---------- 問題 ---------- */
+function showQ(){
+  $('qbox').classList.remove('hide');$('freeBox').classList.add('hide');
+  $('qlab').textContent=`No.${cur.id}　${cur.g==='pos'?'出発点からの距離のグラフ':'2人の間の距離のグラフ'}`;$('qlab').style.color=cur.g==='pos'?'#2f4a7a':'#8b5cf6';
+  $('qtext').innerHTML=cur.q;
+  if(cur.type==='tap')$('qch').innerHTML='<div class="tapnote" style="grid-column:1/-1">☝ グラフの上をタップ</div>';
+  else{const list=cur.chRaw?cur.chRaw.map((t,i)=>[i,t]):cur.ch.map(k=>[k,CH[k]]);$('qch').innerHTML=list.map(([k,t])=>`<button data-k="${k}">${t}</button>`).join('');
+    $('qch').querySelectorAll('button').forEach(b=>b.onclick=()=>answerSeg(cur.chRaw?+b.dataset.k:b.dataset.k));}
+}
+function reveal(then){$('roadCover').classList.add('hide');then();}
+function answerSeg(k){if(answered)return;answered=true;const ok=k===cur.ans;setG(cur.g);
+  $('qch').querySelectorAll('button').forEach(b=>{b.disabled=true;const kk=cur.chRaw?+b.dataset.k:b.dataset.k;if(kk===cur.ans){b.style.background='#ffefe3';b.style.borderColor='#ff7a2f';}});
+  reveal(()=>animT(cur.seg[0],cur.seg[1],cur.id===10?2500:3000,()=>result(ok)));}
+function answerTap(t){if(answered)return;tapAt=t;answered=true;const ok=Math.abs(t-cur.at)<=sc.T*.045;setG(cur.g);
+  reveal(()=>animT(Math.max(0,cur.at-4),Math.min(sc.T,cur.at+2),3000,()=>{now=cur.at;drawAll();result(ok);}));}
+function result(ok){
+  const isNew=!found[cur.id];found[cur.id]=true;sv('graph_found',found);renderChips();
+  const right=cur.type==='tap'?`${cur.at}分のところ`:(cur.chRaw?cur.chRaw[cur.ans]:CH[cur.ans]);
+  setTimeout(()=>{
+    modal(`<div class="big ${ok?'ok':'ng'}">${ok?'読めた！':'おしい！'}</div><div>${ok?'':'じつは… '}こたえは <b>${right}</b></div>
+      <div class="find"><div class="lab">★ 発見 No.${cur.id}${isNew?'　ゲット！':''}</div>${cur.find}</div>${medal()}
+      <div class="row"><button class="main" id="mNext">${cur.id<M.length?'つぎへ':'じっくり見るへ'}</button>${cur.extra?'<button id="mV1">同じV字を「出発点からの距離」で見る</button>':''}${sc.B?'<button id="mBoth">2つのグラフをならべて見る</button>':''}<button id="mStay">道をもう一度見る</button></div>`);
+    $('mNext').onclick=()=>{closeModal();cur.id<M.length?select(M[cur.id]):selectFree('s7');};
+    $('mStay').onclick=closeModal;
+    if($('mBoth'))$('mBoth').onclick=()=>{closeModal();setG('both');};
+    if($('mV1'))$('mV1').onclick=()=>{closeModal();selectFree('v1');toast('たて軸が「出発点からの距離」なら、V字の底は「Pにもどって折り返した」');};
+  },400);
+}
+
+/* ---------- 部屋えらび ---------- */
+function renderChips(){
+  $('chips').innerHTML=M.map(m=>`<button class="chip${mode==='mission'&&m===cur?' on':''}${found[m.id]?' done':''}" data-id="${m.id}">${m.id} ${m.name}</button>`).join('')+
+    `<button class="chip free${mode==='free'?' on':''}" data-id="0">じっくり見る</button>`;
+  $('chips').querySelectorAll('button').forEach(b=>b.onclick=()=>{const id=+b.dataset.id;id?select(M[id-1]):selectFree(freeSc);});
+  $('cnt').textContent=count();
+}
+function select(m){if(anim){cancelAnimationFrame(anim);anim=null;}mode='mission';cur=m;sc=S[m.sc];answered=false;tapAt=null;now=0;
+  $('roadCover').classList.remove('hide');showQ();setG(m.g);renderChips();}
+function selectFree(k){if(anim){cancelAnimationFrame(anim);anim=null;}mode='free';freeSc=k;sc=S[k];now=0;answered=true;
+  $('qbox').classList.add('hide');$('freeBox').classList.remove('hide');$('roadCover').classList.add('hide');
+  $('scen').innerHTML=Object.entries(S).map(([kk,s])=>`<button data-k="${kk}" class="${kk===k?'sel':''}">${s.name}</button>`).join('');
+  $('scen').querySelectorAll('button').forEach(b=>b.onclick=()=>selectFree(b.dataset.k));
+  setG(sc.B?(gmode==='pos'?'pos':gmode):'pos');renderChips();}
+
+/* ---------- 図鑑など ---------- */
+function modal(h){$('mcard').innerHTML=h;$('modal').classList.remove('hide');}
+function closeModal(){$('modal').classList.add('hide');}
+$('modal').addEventListener('pointerdown',e=>{if(e.target.id==='modal')closeModal();});
+const medal=()=>count()===M.length?'<div class="medal">★ 11この発見をぜんぶ集めた！ グラフ読みの名人！</div>':'';
+let toastT;function toast(t){const el=$('toast');el.textContent=t;el.style.opacity=1;clearTimeout(toastT);toastT=setTimeout(()=>el.style.opacity=0,3500);}
+$('btnBook').onclick=()=>{
+  modal(`<div class="big ok" style="font-size:28px">発見図鑑 ${count()}/${M.length}</div>${medal()}
+    <div class="book">${M.map(m=>found[m.id]?`<div class="bk got"><b>No.${m.id} ${m.name}</b>${m.find}</div>`:'<div class="bk no">？</div>').join('')}</div>
+    <div class="row"><button class="main" id="mClose">とじる</button><button id="mReset">記録をリセット</button></div>`);
+  $('mClose').onclick=closeModal;
+  $('mReset').onclick=()=>{modal(`<div class="big ng" style="font-size:26px">記録をリセット</div><p>集めた発見をぜんぶ消して、0にもどします。いいですか？</p>
+    <div class="row"><button class="main" id="rYes">消して0にもどす</button><button id="rNo">やめる</button></div>`);
+    $('rNo').onclick=()=>$('btnBook').onclick();
+    $('rYes').onclick=()=>{found={};sv('graph_found',found);renderChips();closeModal();toast('記録をリセットしました');};};
+};
+function intro(){
+  modal(`<div class="big ok" style="font-size:30px">グラフの部屋</div>
+    <div class="intro">
+      <p>旅人算のグラフを、<b>見ただけで</b>読めるようになる部屋。</p>
+      <p>① グラフの光っている所を見て、2人が<b>どうしているか</b>を答える。タップで答える問題もある。</p>
+      <p>② 答えると、下の<b>道</b>で2人が動いて、本当のようすが見える。</p>
+      <p>③ グラフは2種類。<b style="color:#2f4a7a">紺色のわく＝出発点Pからの距離</b>、<b style="color:#8b5cf6">むらさきのわく＝2人の間の距離</b>。たて軸の名前を、いつもまず見よう。</p>
+      <p class="mut">グラフの上をなぞると、時間の線が動いて、道の2人も動くよ。</p>
+    </div>
+    <div class="row" style="margin-top:12px"><button class="main" id="mGo">はじめる</button></div>`);
+  $('mGo').onclick=()=>{closeModal();sv('graph_intro',1);};
+}
+$('btnIntro').onclick=intro;
+
+select(M[0]);
+if(!ld('graph_intro',0))intro();
+}
+</script>
+</body>
+</html>
