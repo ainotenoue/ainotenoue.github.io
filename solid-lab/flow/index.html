@@ -9,9 +9,25 @@
 @media(min-width:850px) and (orientation:landscape){main{height:100svh;min-height:640px;max-height:1000px}.workspace{min-height:0}.tank-stage,.graph-stage{min-height:0}.settings{flex:none}}
 @media(max-width:849px){main{padding:10px;gap:9px}.workspace{grid-template-columns:1fr}.tank-stage{height:330px;flex:none}.graph-stage{height:270px;flex:none}.settings{grid-template-columns:1fr}.nav a,.nav strong{font-size:11px;padding:7px}.topbar{gap:5px}.type{font-size:12px;gap:3px}.type svg{width:40px}.stats strong{font-size:25px}}
 @media(max-width:450px){header{flex-wrap:wrap}h1{font-size:25px}.nav{margin-left:auto}.type{flex-direction:column;gap:1px;padding:5px}.dim-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.tank-stage{height:300px}.flow-grid{gap:5px}.flow-box{padding:5px;gap:4px}.flow-box output{font-size:14px}}
+/* FLOW v0.2 — place the two visualizations first on landscape tablets. */
+@media(min-width:850px) and (orientation:landscape){
+ main{padding:9px 13px 10px;gap:8px;min-height:610px}
+ header{min-height:34px}h1{font-size:clamp(25px,3.1vw,33px)}
+ .type{min-height:42px;border-radius:12px}.type svg{height:25px}
+ .workspace{gap:10px;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr)}
+ .card-head{padding:8px 12px 3px}.tank-stage{margin:0 7px}
+ .stats{padding:5px 9px 5px;gap:5px}.stat{padding:4px 3px}.stat label{font-size:11px}.stat strong{font-size:clamp(20px,2.3vw,26px)}
+ .area{padding:0 10px 5px;font-size:11px;line-height:1.25}
+ .timeline{padding:3px 10px 8px;gap:3px}.timeline input{height:23px}.time-row output{font-size:20px}.buttons button{min-height:39px}
+ .settings{gap:10px}.config,.flow{padding:7px 9px;gap:4px;border-radius:14px}.settings h2{font-size:12px}.dim-grid{gap:6px}
+ .field{gap:0}.field input{height:23px}.field output{font-size:15px}
+ .flow-box{padding:4px 6px;gap:1px 5px}.flow-box button{min-height:33px}.flow-box input{height:20px}.flow-box output{font-size:15px}
+ .foot{font-size:10px;line-height:1.2}
+}
+@media(max-width:849px){.tank-stage{height:380px}.graph-stage{height:300px}}
 </style></head>
 <body><main>
-<header><a href="../../">‹ ひろば</a><h1>SOLID LAB <small>FLOW v0.1</small></h1><nav class="nav"><a href="../">ROTATE｜回転</a><strong aria-current="page">FLOW｜水そう</strong></nav></header>
+<header><a href="../../">‹ ひろば</a><h1>SOLID LAB <small>FLOW v0.2</small></h1><nav class="nav"><a href="../">ROTATE｜回転</a><strong aria-current="page">FLOW｜水そう</strong></nav></header>
 <div class="topbar"><div class="types" role="group" aria-label="水そうの形">
 <button class="type active" data-type="basic" aria-pressed="true"><svg viewBox="0 0 60 32" aria-hidden="true"><path d="M6 4V27H54V4 M6 27l7 -5h41 M54 4l5 -3v20l-5 6"/></svg>基本型</button>
 <button class="type" data-type="divider" aria-pressed="false"><svg viewBox="0 0 60 32" aria-hidden="true"><path d="M6 4V27H54V4 M30 27V14 M30 14l6 -4 M54 4l5 -3v20l-5 6"/></svg>仕切り型</button>
@@ -55,11 +71,30 @@ function step(s,dt,v=valves,c=cfg){
  }else{a+=added;removed=Math.min(requested,a);a-=removed;let cap=capacity(c);if(a>cap){spill=a-cap;a=cap}}
  return {a:Math.max(0,a),b:Math.max(0,b),spill,removed,added,settings:{...v}};
 }
-function newHistory(){history=[{a:0,b:0,spill:0,removed:0,added:0,settings:{...valves}}];cursor=0;}
+function newHistory(){history=[{a:0,b:0,spill:0,removed:0,added:0,settings:{...valves},t:0}];cursor=0;}
 function pause(){playing=false;cancelAnimationFrame(raf);last=carry=0;}
 function reset(){pause();newHistory();render();}
 function branch(){if(cursor<history.length-1)history.length=cursor+1}
-function advance(n,record=true){if(record)branch();for(let i=0;i<n&&cursor<MAX;i++){if(cursor<history.length-1){cursor++;valves={...history[cursor].settings};}else{history.push(step(history[cursor],DT));cursor++;}}if(cursor>=MAX)pause();}
+const total=s=>s.a+s.b;
+const isFull=s=>total(s)>=capacity()-1e-7;
+const netFlow=()=> (valves.inlet?valves.inRate:0)-(valves.outlet?valves.outRate:0);
+function canAdvance(){return cursor<MAX&&(cursor<history.length-1||!isFull(history[cursor])||netFlow()<0)}
+function advance(n,record=true){
+ if(record)branch();
+ for(let i=0;i<n&&canAdvance();i++){
+  let before=history[cursor],wasFull=isFull(before);
+  if(cursor<history.length-1){cursor++;valves={...history[cursor].settings};}
+  else{
+   const net=netFlow(),remaining=capacity()-total(before);
+   const dt=net>0&&remaining>0?Math.min(DT,remaining/net):DT;
+   let next=step(before,dt);next.t=before.t+dt;history.push(next);cursor++;
+  }
+  // End this run precisely when the tank reaches capacity. Rewinding,
+  // resetting or explicitly starting a drainage experiment remain possible.
+  if(!wasFull&&isFull(history[cursor])){pause();break;}
+ }
+ if(!canAdvance())pause();
+}
 function tick(t){if(!playing)return;if(!last)last=t;carry+=Math.min(0.2,(t-last)/1000)*speed;last=t;let n=Math.floor(carry/DT);if(n){carry-=n*DT;advance(n,false);render();}if(playing)raf=requestAnimationFrame(tick)}
 function setCursor(i){pause();cursor=Math.max(0,Math.min(history.length-1,Math.round(i)));valves={...history[cursor].settings};render()}
 function fmt(n){return Math.abs(n-Math.round(n))<.049?String(Math.round(n)):n.toFixed(1)}
@@ -74,13 +109,16 @@ bindRange('wall',v=>{cfg.wall=v;reset()});
 bindRange('inRate',v=>{branch();valves.inRate=v;history[cursor].settings={...valves};render()});
 bindRange('outRate',v=>{branch();valves.outRate=v;history[cursor].settings={...valves};render()});
 $('inlet').onclick=()=>toggleValve('inlet');$('outlet').onclick=()=>toggleValve('outlet');
-$('play').onclick=()=>{if(playing)pause();else{if(cursor>=MAX)return;playing=true;last=carry=0;raf=requestAnimationFrame(tick)}render()};
+$('play').onclick=()=>{if(playing)pause();else{if(!canAdvance())return;playing=true;last=carry=0;raf=requestAnimationFrame(tick)}render()};
 $('advance').onclick=()=>{pause();advance(100,false);render()};$('speed').onclick=()=>{speed=speed===1?3:1;render()};$('reset').onclick=reset;bindRange('seek',setCursor);
 const tank=$('tank'),graph=$('graph');
 function setupCanvas(el){let r=el.getBoundingClientRect(),w=r.width,h=r.height,d=Math.min(2,devicePixelRatio||1);if(w<=0||h<=0)return null;let W=Math.round(w*d),HH=Math.round(h*d);if(el.width!==W||el.height!==HH){el.width=W;el.height=HH}let ctx=el.getContext('2d');ctx.setTransform(d,0,0,d,0,0);ctx.clearRect(0,0,w,h);return {ctx,w,h}}
 function drawTank(s){
- let o=setupCanvas(tank);if(!o)return;let {ctx,w,h}=o,{width:W,depth:D,split:X,wall:B,type}=cfg;let scale=Math.min((w-102)/(W+.52*D),(h-81)/(H+.38*D));scale=Math.max(1,scale);
- let ox=(w-(W+.52*D)*scale)/2,oy=(h+(H+.38*D)*scale)/2-3;
+ let o=setupCanvas(tank);if(!o)return;let {ctx,w,h}=o,{width:W,depth:D,split:X,wall:B,type}=cfg;const projectedW=W+.52*D,projectedH=H+.38*D;
+ // Keep only the space needed for labels, faucet and dimensions; fit to the whole stage.
+ const padL=29,padR=39,padTop=26,padBottom=18,dim=1.8;
+ let scale=Math.max(1,Math.min((w-padL-padR)/(projectedW+1.0),(h-padTop-padBottom)/(projectedH+dim)));
+ let ox=padL+(w-padL-padR-projectedW*scale)/2,oy=padTop+(h-padTop-padBottom-(projectedH+dim)*scale)/2+projectedH*scale;
  const p=(x,y,z=0)=>[ox+(x+z*.52)*scale,oy-(y+z*.38)*scale];
  function poly(points,fill,stroke=null,lw=1){ctx.beginPath();points.forEach((a,i)=>{let q=p(...a);i?ctx.lineTo(...q):ctx.moveTo(...q)});ctx.closePath();if(fill){ctx.fillStyle=fill;ctx.fill()}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=lw;ctx.stroke()}}
  function line(a,b,color='#8199ab',lw=1.7,dash=[]){ctx.beginPath();ctx.setLineDash(dash);ctx.moveTo(...p(...a));ctx.lineTo(...p(...b));ctx.strokeStyle=color;ctx.lineWidth=lw;ctx.stroke();ctx.setLineDash([])}
@@ -123,13 +161,19 @@ function drawTank(s){
  if(type==='step')label(B+' cm',X,B,0,12,-9,'#a17b42',11);
 }
 let graphBounds=null;
-function drawGraph(){let o=setupCanvas(graph);if(!o)return;let {ctx,w,h}=o;let left=53,right=w-16,top=28,bottom=h-37;if(right-left<35||bottom-top<35)return;
- const maxTime=Math.max(20,Math.ceil((history.length-1)*DT/10)*10),maxY=graphMode==='height'?H:Math.ceil(capacity()/1000)*1000;
- const tx=i=>left+(i*DT/maxTime)*(right-left),ty=v=>bottom-v/maxY*(bottom-top);
+function drawGraph(){let o=setupCanvas(graph);if(!o)return;let {ctx,w,h}=o;let top=26,bottom=h-31;
+ const plotH=bottom-top,plotW=Math.min(w-68,plotH*1.48);
+ let left=Math.max(47,(w-plotW)/2+10),right=left+plotW;
+ if(right-left<35||plotH<35)return;
+ // Scale the time axis to the recording, not to a long preset duration.
+ const elapsed=history[history.length-1].t;
+ const stepT=elapsed<=5+1e-7?1:elapsed<=20+1e-7?5:elapsed<=50+1e-7?10:elapsed<=100+1e-7?20:30;
+ const maxTime=Math.max(5,Math.ceil((elapsed-1e-7)/stepT)*stepT),maxY=graphMode==='height'?H:Math.ceil(capacity()/1000)*1000;
+ const timeX=t=>left+t/maxTime*(right-left),tx=i=>timeX(history[i].t),ty=v=>bottom-v/maxY*plotH;
  graphBounds={left,right,maxTime};
  ctx.font='11px system-ui,sans-serif';ctx.fillStyle='#70869b';ctx.lineWidth=1;
  const ySteps=4;for(let i=0;i<=ySteps;i++){let v=maxY*i/ySteps,y=ty(v);ctx.beginPath();ctx.moveTo(left,y);ctx.lineTo(right,y);ctx.strokeStyle='#e3ebf2';ctx.stroke();ctx.textAlign='right';ctx.textBaseline='middle';ctx.fillText(fmt(v),left-7,y);}
- const stepT=maxTime<=40?5:maxTime<=80?10:maxTime<=140?20:30;for(let t=0;t<=maxTime;t+=stepT){let x=tx(t/DT);ctx.beginPath();ctx.moveTo(x,top);ctx.lineTo(x,bottom);ctx.strokeStyle='#e3ebf2';ctx.stroke();ctx.textAlign='center';ctx.textBaseline='top';ctx.fillText(t,x,bottom+6)}
+ for(let t=0;t<=maxTime;t+=stepT){let x=timeX(t);ctx.beginPath();ctx.moveTo(x,top);ctx.lineTo(x,bottom);ctx.strokeStyle='#e3ebf2';ctx.stroke();ctx.textAlign='center';ctx.textBaseline='top';ctx.fillText(t,x,bottom+6)}
  ctx.beginPath();ctx.moveTo(left,top);ctx.lineTo(left,bottom);ctx.lineTo(right,bottom);ctx.strokeStyle='#8fa5b8';ctx.lineWidth=1.4;ctx.stroke();
  ctx.textAlign='left';ctx.textBaseline='middle';ctx.font='800 11px system-ui,sans-serif';ctx.fillText(graphMode==='height'?'水位 (cm)':'水量 (cm³)',left,11);ctx.textAlign='right';ctx.fillText('時間 (秒)',right,h-9);
  const lines=graphMode==='volume'?[{key:'v',color:'#3785b8',label:'水量'}]:cfg.type==='divider'?[{key:'l',color:'#3785b8',label:'左'},{key:'r',color:'#a17bce',label:'右'}]:[{key:'l',color:'#3785b8',label:'水位'}];
@@ -138,7 +182,7 @@ function drawGraph(){let o=setupCanvas(graph);if(!o)return;let {ctx,w,h}=o;let l
  path(0,cursor,false);path(cursor,history.length-1,true);let y=ty(snapshot(history[cursor])[obj.key]);ctx.beginPath();ctx.arc(tx(cursor),y,4,0,Math.PI*2);ctx.fillStyle=color;ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=1.5;ctx.stroke();}
  let x=tx(cursor);ctx.beginPath();ctx.setLineDash([4,4]);ctx.strokeStyle='#dba278';ctx.moveTo(x,top);ctx.lineTo(x,bottom);ctx.stroke();ctx.setLineDash([]);
 }
-let graphDrag=false;function seekGraph(e){if(!graphBounds)return;let r=graph.getBoundingClientRect(),b=graphBounds;setCursor((e.clientX-r.left-b.left)/(b.right-b.left)*b.maxTime/DT)}
+let graphDrag=false;function seekGraph(e){if(!graphBounds)return;let r=graph.getBoundingClientRect(),b=graphBounds;let time=(e.clientX-r.left-b.left)/(b.right-b.left)*b.maxTime;let lo=0,hi=history.length-1;while(lo<hi){let mid=(lo+hi)>>1;if(history[mid].t<time)lo=mid+1;else hi=mid;}if(lo>0&&Math.abs(history[lo-1].t-time)<Math.abs(history[lo].t-time))lo--;setCursor(lo)}
 graph.addEventListener('pointerdown',e=>{graphDrag=true;graph.setPointerCapture(e.pointerId);seekGraph(e)});graph.addEventListener('pointermove',e=>{if(graphDrag)seekGraph(e)});for(let n of ['pointerup','pointercancel','lostpointercapture'])graph.addEventListener(n,()=>graphDrag=false);
 function render(){
  let s=snapshot(history[cursor]),a=areas();document.querySelectorAll('[data-type]').forEach(b=>{let on=b.dataset.type===cfg.type;b.classList.toggle('active',on);b.setAttribute('aria-pressed',on)});document.querySelectorAll('[data-graph]').forEach(b=>{let on=b.dataset.graph===graphMode;b.classList.toggle('active',on);b.setAttribute('aria-pressed',on)});
@@ -148,9 +192,9 @@ function render(){
  $('inRate').value=valves.inRate;$('outRate').value=valves.outRate;$('inVal').textContent=valves.inRate+' cm³/秒';$('outVal').textContent=valves.outRate+' cm³/秒';
  $('volume').textContent=fmt(s.v);$('leftLevel').textContent=fmt(s.l);$('levelLabel').textContent=cfg.type==='divider'?'左の水位':'水位';$('otherLabel').textContent=cfg.type==='divider'?'右の水位':'満水量';$('otherValue').textContent=cfg.type==='divider'?fmt(s.r):fmt(capacity());$('otherUnit').textContent=cfg.type==='divider'?'cm':'cm³';
  $('areas').innerHTML=cfg.type==='basic'?'底面積 <b>'+a.A+' cm²</b>':'<span>左の底面積 <b>'+a.L+' cm²</b></span><span>右の底面積 <b>'+a.R+' cm²</b></span>';
- $('time').textContent=(cursor*DT).toFixed(1)+' 秒';$('seek').max=history.length-1;$('seek').value=cursor;$('seek').disabled=history.length===1;$('historyLabel').textContent=cursor<history.length-1?'記録を見返し中':history.length>1?'記録 '+((history.length-1)*DT).toFixed(1)+' 秒':'時間を進めてみよう';
- $('play').textContent=playing?'Ⅱ 停止':'▶ スタート';$('speed').textContent=speed+'×';$('advance').disabled=cursor>=MAX;$('play').disabled=cursor>=MAX&&!playing;
- $('status').textContent=cursor===0?'注水を始めよう':s.v>=capacity()-.01?'満水':cfg.type==='divider'&&s.l>=cfg.wall-.001&&s.r<cfg.wall-.001?'左から右へ流れる':cfg.type==='divider'&&s.r>=cfg.wall-.001&&s.l>=cfg.wall-.001?'両方の水位が連動':cfg.type==='step'&&s.l>=cfg.wall?'広い底面積':'水位を観察しよう';
+ $('time').textContent=history[cursor].t.toFixed(1)+' 秒';$('seek').max=history.length-1;$('seek').value=cursor;$('seek').disabled=history.length===1;$('historyLabel').textContent=cursor<history.length-1?'記録を見返し中':isFull(history[cursor])?'満水で自動停止':history.length>1?'記録 '+history[history.length-1].t.toFixed(1)+' 秒':'時間を進めてみよう';
+ $('play').textContent=playing?'Ⅱ 停止':'▶ スタート';$('speed').textContent=speed+'×';$('advance').disabled=!canAdvance();$('play').disabled=!canAdvance()&&!playing;
+ $('status').textContent=cursor===0?'注水を始めよう':isFull(history[cursor])?'満水・停止':cfg.type==='divider'&&s.l>=cfg.wall-.001&&s.r<cfg.wall-.001?'左から右へ流れる':cfg.type==='divider'&&s.r>=cfg.wall-.001&&s.l>=cfg.wall-.001?'両方の水位が連動':cfg.type==='step'&&s.l>=cfg.wall?'広い底面積':'水位を観察しよう';
  drawTank(s);drawGraph();
 }
 newHistory();new ResizeObserver(()=>{drawTank(snapshot(history[cursor]));drawGraph()}).observe(tank.parentElement);new ResizeObserver(drawGraph).observe(graph.parentElement);render();
